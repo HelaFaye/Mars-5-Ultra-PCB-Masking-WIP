@@ -4,29 +4,27 @@
 
 This repository develops a reversible PCB masking / contact-lithography station using the Elegoo Mars 5 Ultra's monochrome LCD as a programmable 405 nm exposure source. The design explores registered PCB fixtures, metered UV-resist dispensing, exposure-file generation, vacuum-assisted handling, and ESP32-S3 control.
 
-The supplied refined archive is the starting implementation. It is not a validated build package. Read [AGENTS.md](AGENTS.md) before making changes.
+The supplied refined archive is the implementation baseline. It is not a validated build package. Read [AGENTS.md](AGENTS.md) before making changes.
 
 ## Current state
 
-The initial source review found:
+- The original lid-tube grommet generated empty geometry; its profile has been repaired and both export modes now render non-empty STL locally.
+- Lockout spacer positions have been corrected to the nominal four-post coordinates, but all physical dimensions remain assumptions and rigid spring replacement remains disabled.
+- The flipper is an incomplete mechanical concept; keep it disabled.
+- Canonical firmware is a non-actuating, network-free compile baseline. The original firmware is archived and unsafe; do not build or flash it.
+- The SDCP utility is local-only metadata preflight. It does not contact, upload to, start, or monitor a printer.
+- Automated tests and GitHub Actions cover Python checks, CAD export generation, and PlatformIO compilation; the exact SuperMini board and physical behavior remain unqualified.
 
-- one CAD export that is empty in the archive baseline;
-- lockout spacer placement that does not match the stated carriage hole pattern;
-- a flipper concept that is not a mechanically complete assembly;
-- open / unauthenticated actuator endpoints in the firmware;
-- printer start and status assumptions that are not established for the Mars 5 Ultra firmware;
-- resin processing instructions that exceed or diverge from the resin manufacturer's documented guidance;
-- no reproducible CI, automated test suite, or retained raw evidence for the reported process pass.
-
-See [the refinement plan](docs/REVIEW_AND_REFINEMENT_PLAN.md) and [verification matrix](docs/VERIFICATION_MATRIX.md).
+See the [refinement plan](docs/REVIEW_AND_REFINEMENT_PLAN.md), [verification matrix](docs/VERIFICATION_MATRIX.md), and [progress/handoff](docs/PROGRESS_AND_HANDOFF.md).
 
 ## Repository layout
 
-- `cad/` — vat registration jig, carriage platen, grommet, side enclosure, pump, and exploratory flipper.
-- `firmware/platformio/` — canonical ESP32-S3 PlatformIO project.
-- `firmware/resin_and_vac_webui.ino` — legacy Arduino snapshot; keep synchronized or retire deliberately.
-- `scripts/` — KiCad SVG conversion, calibration coupon generation, and SDCP experiments.
-- `docs/` — BOM, engineering progress, safety and verification records.
+- `cad/` — vat registration jig, carriage platen, grommet, side enclosure, pump and exploratory flipper.
+- `firmware/platformio/` — canonical ESP32-S3 non-actuating PlatformIO baseline.
+- `firmware/archive/` — unsafe historical firmware snapshot; do not build or flash.
+- `firmware/resin_and_vac_webui.ino` — deprecated Arduino entry point that directs builds to PlatformIO.
+- `scripts/` — KiCad SVG conversion, calibration coupon generation, local-only printer-file preflight and CAD validation.
+- `docs/` — BOM, engineering plan, progress/handoff and evidence records.
 
 ## Safe development workflow
 
@@ -34,13 +32,13 @@ See [the refinement plan](docs/REVIEW_AND_REFINEMENT_PLAN.md) and [verification 
 2. Read [AGENTS.md](AGENTS.md), [progress and handoff](docs/PROGRESS_AND_HANDOFF.md), and the [BOM and wiring notes](docs/BOM_and_Wiring.md).
 3. Run local static checks before editing.
 4. Use mocks/fixtures for printer-network tests; CI must never contact or control a live printer.
-5. Keep printer-control, carriage motion, UV exposure, and double-sided automation disabled until the relevant model-specific and physical safety gates pass.
+5. Keep printer-control, carriage motion, UV exposure, pump/vacuum actuation and double-sided automation disabled until the relevant model-specific and physical safety gates pass.
 
 ## Tooling
 
-The Python scripts use Pillow; the printer transport experiment uses Requests and websocket-client. Image conversion also expects an SVG renderer (`rsvg-convert`) and a compatible UVtools CLI. CAD validation uses OpenSCAD. Firmware compilation uses PlatformIO with the configured ESP32-S3 Arduino target.
+Python scripts use Pillow. Image conversion also expects an SVG renderer (`rsvg-convert`) and a compatible UVtools CLI. CAD validation uses OpenSCAD. Firmware compilation uses PlatformIO. The current generic ESP32-S3 board setting is provisional and must be reconciled with the exact SuperMini board revision before hardware use.
 
-The exact commands and installed versions must be recorded in CI and handoff notes. The presence of a tool in a developer environment is not evidence that the target hardware works.
+Record exact tool versions and commands in CI and handoff notes. A tool being available in a developer environment is not evidence that the target hardware works.
 
 ## Important limits
 
