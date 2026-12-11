@@ -1,0 +1,78 @@
+// NEMA 17 3-ROLLER PERISTALTIC PUMP HEAD (2mm ID x 4mm OD SILICONE TUBE)
+tube_id = 2.0; tube_od = 4.0; pinch_gap = 1.75;
+bearing_od = 22.0; bearing_id = 8.0; bearing_h = 7.0;
+rotor_orbit_r = 15.5;
+stator_inner_r = rotor_orbit_r + (bearing_od / 2.0) + pinch_gap;
+housing_outer_w = 64.0; housing_h = bearing_h + 7.0;
+nema_bolt_sp = 31.0; shaft_d = 5.2; shaft_flat_d = 4.65;
+export_part = 1; // 1=Stator Housing, 2=Rotor Carrier, 3=Front Cover
+$fn = 64;
+
+module d_shaft_bore(h) {
+  intersection() {
+    cylinder(d = shaft_d, h = h);
+    translate([-shaft_d, -shaft_d/2, -0.1])
+      cube([shaft_d * 2, shaft_flat_d, h + 0.2]);
+  }
+}
+
+module stator_housing() {
+  difference() {
+    hull() {
+      for (sx = [-1, 1], sy = [-1, 1])
+        translate([sx * (housing_outer_w/2 - 5), sy * (housing_outer_w/2 - 5), 0])
+          cylinder(r = 5, h = housing_h);
+    }
+    translate([0, 0, 3.0]) cylinder(r = stator_inner_r, h = housing_h);
+    translate([0, 0, -1]) cylinder(d = 23.2, h = 5.0);
+    for (sx = [-1, 1]) {
+      translate([sx * (stator_inner_r - tube_od/2), -housing_outer_w/2 - 1, 3.0 + bearing_h/2])
+        rotate([-90, 0, 0]) cylinder(d = tube_od + 0.3, h = housing_outer_w/2 + 2);
+      translate([sx * (stator_inner_r - tube_od/2) - (tube_od*0.42), -housing_outer_w/2 - 1, 3.0 + bearing_h/2])
+        cube([tube_od * 0.84, housing_outer_w/2 + 2, housing_h]);
+    }
+    for (sx = [-1, 1], sy = [-1, 1]) {
+      translate([sx * nema_bolt_sp/2, sy * nema_bolt_sp/2, -1]) cylinder(d = 3.4, h = housing_h + 2);
+      translate([sx * nema_bolt_sp/2, sy * nema_bolt_sp/2, 4.0]) cylinder(d = 6.2, h = housing_h);
+      translate([sx * (housing_outer_w/2 - 4.5), sy * (housing_outer_w/2 - 4.5), 3.0])
+        cylinder(d = 2.8, h = housing_h);
+    }
+  }
+}
+
+module rotor_carrier() {
+  hub_h = bearing_h + 2.5; plate_h = 2.5;
+  difference() {
+    union() {
+      cylinder(d = 15.0, h = hub_h);
+      for (i = [0 : 2]) {
+        rotate([0, 0, i * 120]) hull() {
+          cylinder(d = 14.0, h = plate_h);
+          translate([rotor_orbit_r, 0, 0]) cylinder(d = bearing_id + 4.0, h = plate_h);
+        }
+        rotate([0, 0, i * 120]) translate([rotor_orbit_r, 0, plate_h])
+          cylinder(d = bearing_id - 0.15, h = bearing_h + 0.4);
+      }
+    }
+    translate([0, 0, -1]) d_shaft_bore(hub_h + 2);
+  }
+}
+
+module front_cover() {
+  cover_h = 2.8;
+  difference() {
+    hull() {
+      for (sx = [-1, 1], sy = [-1, 1])
+        translate([sx * (housing_outer_w/2 - 5), sy * (housing_outer_w/2 - 5), 0])
+          cylinder(r = 5, h = cover_h);
+    }
+    translate([0, 0, -1]) cylinder(d = 18.0, h = cover_h + 2);
+    for (sx = [-1, 1], sy = [-1, 1])
+      translate([sx * (housing_outer_w/2 - 4.5), sy * (housing_outer_w/2 - 4.5), -1])
+        cylinder(d = 3.4, h = cover_h + 2);
+  }
+}
+
+if (export_part == 1) stator_housing();
+else if (export_part == 2) rotor_carrier();
+else front_cover();

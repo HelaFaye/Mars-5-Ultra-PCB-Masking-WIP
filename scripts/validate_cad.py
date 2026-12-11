@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Compile every documented OpenSCAD export mode and reject empty/invalid STL."""
+from __future__ import annotations
+import argparse
+import math
+import shutil
+import struct
+import subprocess
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+EXPORTS = {
+    "mars5_ultra_pcb_jig.scad": (0, 1, 2),
+    "mars5_direct_carriage_platen.scad": (1, 2),
+    "mars5_carriage_flipper.scad": (1, 2, 3),
+    "mars5_side_station_enclosure.scad": (1, 2),
+    "mars5_lid_tube_grommet.scad": (1, 2),
+    "nema17_peristaltic_pump.scad": (1, 2, 3),
+}
+
+def inspect_stl(path: Path) -> int:
+    data = path.read_bytes()
+    if len(data) < 84:
+        raise ValueError(f"{path.name}: STL is empty or truncated ({len(data)} bytes)")
+    if data.lstrip().startswith(b"solid"):
+        try:
+            text = data.decode("ascii")
+        except UnicodeDecodeError as exc:
+            raise ValueError(f"{path.name}: malformed ASCII STL") from exc
+        final_line = text.rstrip().splitlines()[-1].strip() if text.strip() else ""
+        if not final_line.startswith("endsolid"):
+            raise ValueError(f"{path.name}: missing endsolid marker")
+        facets = 0
+        for line in text.splitlines():
+            fields = line.strip().split()
+            if fields and fields[0] == "facet":
+                if len(fields) != 5 or fields[1] != "normal":
+                    raise ValueError(f"{path.name}: malformed facet normal")
+                values = [float(value) for value in fields[2:]]
+                if not all(math.isfinite(value) for value in values):
+                    raise ValueError(f"{path.name}: non-finite facet normal")
+                facets += 1
+            elif fields and fields[0] == "vertex":
+                if len(fields) != 4:
+                    raise ValueError(f"{path.name}: malformed vertex")
+                values = [float(value) for value in fields[1:]]
+                if not all(math.isfinite(value) for value in values):
+                    raise ValueError(f"{path.name}: non-finite vertex")
+        if facets < 1:
+            raise ValueError(f"{path.name}: ASCII STL contains no facets")
+        return facets
+    triangle_count = struct.unpack_from("<I", data, 80)[0]
+    expected_size = 84 + triangle_count * 50
+    if triangle_count < 1 or len(data) != expected_size:
+        raise ValueError(f"{path.name}: invalid binary STL length/count ({len(data)} bytes, {triangle_count} triangles, expected {expected_size})")
+    for offset in range(84, len(data), 50):
+        values = struct.unpack_from("<12f", data, offset)
+        if not all(math.isfinite(value) for value in values):
+            raise ValueError(f"{path.name}: non-finite vertex/normal in triangle at byte {offset}")
+    return triangle_count
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--openscad", default=shutil.which("openscad"), help="OpenSCAD executable")
+    args = parser.parse_args()
+    if not args.openscad:
+        parser.error("OpenSCAD was not found on PATH")
+    version = subprocess.run([args.openscad, "--version"], check=True, text=True, capture_output=True)
+    print(version.stdout.strip() or version.stderr.strip())
+    failures = []
+    with tempfile.TemporaryDirectory(prefix="mars5-cad-") as temp_dir:
+        temp = Path(temp_dir)
+        for filename, modes in EXPORTS.items():
+            source = ROOT / "cad" / filename
+            for mode in modes:
+                output = temp / f"{source.stem}-part{mode}.stl"
+                command = [args.openscad, "-D", f"export_part={mode}", "-o", str(output), str(source)]
+                result = subprocess.run(command, text=True, capture_output=True)
+                if result.returncode != 0:
+                    failures.append(f"{filename} export_part={mode}: OpenSCAD exited {result.returncode}\n{result.stderr}")
+                    continue
+                try:
+                    triangles = inspect_stl(output)
+                except (OSError, ValueError) as exc:
+                    failures.append(f"{filename} export_part={mode}: {exc}\n{result.stderr}")
+                    continue
+                print(f"PASS {filename} export_part={mode}: {triangles} triangles")
+    if failures:
+        for failure in failures:
+            print(f"FAIL {failure}")
+        return 1
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
