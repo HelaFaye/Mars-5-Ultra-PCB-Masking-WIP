@@ -62,7 +62,7 @@ Do not automate the full chain until each subsystem has passed its own bench and
 - [x] Import source baseline and add shared-format AGENTS.md.
 - [x] Add engineering plan, progress/handoff, verification matrix and provisional BOM notes.
 - [x] Add Python tests, OpenSCAD export validation, and CI workflow.
-- [ ] Confirm all three hosted CI jobs are passing on the branch head.
+- [x] Confirm all three hosted CI jobs passed on the source-import commit.
 - [ ] Pin/document exact PlatformIO platform/framework and exact target board once the SuperMini revision is confirmed.
 
 ### Milestone B — CAD correctness
