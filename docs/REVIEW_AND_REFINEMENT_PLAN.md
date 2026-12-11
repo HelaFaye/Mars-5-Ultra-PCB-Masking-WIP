@@ -23,79 +23,87 @@ Do not automate the full chain until each subsystem has passed its own bench and
 
 ### P0 — stop unsafe or unsupported actions
 
-1. **Printer command compatibility is unproven.** The uploader assumes SDCP discovery, upload, status and Cmd 128 semantics. The reviewed community protocol reference is specific to another Elegoo model; it is not proof of Mars 5 Ultra compatibility. Keep all print-start and motion actions disabled. Establish the exact Mars 5 Ultra command envelope, response codes, request correlation and status transitions from safe read-only captures first.
-2. **Network actuator control is unsafe by default.** The firmware fallback AP is open, and pump/vacuum/servo endpoints have no authentication or physical arming gate. Do not expose these endpoints on a production network. Add authenticated access, isolated network configuration, local arm control, strict argument validation, timeouts and a physical normally-closed emergency-stop path before enabling remote operation.
-3. **Flipper mechanism is not complete.** The yoke and fork are separate, with no complete bearing/pivot, torque-transfer linkage, constrained jaw actuation, verified grip force, travel feedback or validated mounting stack. Disable flipper firmware and treat the CAD as an exploratory concept only.
+1. **Printer command compatibility is unproven.** The supplied uploader assumed SDCP discovery, upload, status and Cmd 128 semantics. The reviewed community protocol reference was specific to another Elegoo model and is not proof of Mars 5 Ultra compatibility. The repository uploader is now local-only and all printer operations fail closed. Establish the exact Mars 5 Ultra command envelope, response codes, request correlation and status transitions from safe read-only captures before developing a separate upload client. Keep print-start and motion disabled.
+2. **Legacy network actuator control is unsafe.** The archived original sketch starts an open fallback AP and exposes unauthenticated pump/vacuum/servo endpoints. It is retained for provenance only; never build or flash it. The canonical PlatformIO source does not initialize Wi-Fi or a web server and hard-disables actuators at compile time. Do not add remote actuator control until authentication, network isolation, local arming, input validation, timeouts, physical E-stop and fault handling are designed and bench-tested.
+3. **Flipper mechanism is not complete.** The yoke and fork remain separate with no complete bearing/pivot, torque-transfer linkage, constrained jaw actuation, verified grip force, travel feedback or validated mounting stack. Treat the CAD as an exploratory concept only.
 4. **Chemical etch recipe must be removed.** Do not publish a hydrogen-peroxide / hydrochloric-acid recipe. Specify a commercial etchant and its SDS / manufacturer's procedure.
 
-### P1 — fix deterministic engineering defects
+### P1 — correct deterministic engineering defects
 
-1. **Lid grommet exports empty geometry.** The source erodes a 7.6 mm-wide L-profile by an offset larger than its width. Rebuild its 2D profile from outer and inner rounded-square contours; compile every export mode and check for non-empty, watertight output.
-2. **Lockout spacer pattern is wrong.** The four sleeves are placed on a 13.2 mm pitch near the origin rather than at the nominal ±55 × ±27 mm post pattern. Correct the CAD coordinates, but do not install the rigid sleeves until actual post spacing, length, preload, load path and LCD tramming are measured and approved.
-3. **Side enclosure includes disconnected bodies.** Decide whether each disconnected body is a separately printed/fastened part or add a defined attachment interface. Do not label the STL as a one-piece enclosure until the assembly is explicit.
-4. **Exposure-file conversion is fragile.** The converter invokes the legacy `uvtools` command against a directory and patches a binary `.goo` field at a fixed byte offset. Confirm the current UVtools CLI and file format; replace raw offset mutation with a versioned parser/writer or supported CLI option, then add round-trip fixtures.
-5. **Calibration coupon needs bounds and content tests.** Validate 4/6/8 zones, offsets, all coupon feature bounds, target dimensions, polarity and mirroring. Reject out-of-range offsets before invoking UVtools.
-6. **Firmware input and state validation is incomplete.** Validate finite/ranged pump calibration and dispense requests. Make buttons edge-triggered and debounced. Enforce mutual exclusion between dispensing, priming, vacuum and any future motion. Ensure E-stop handling stays responsive through every state.
-7. **The WebUI in the PlatformIO source is a placeholder.** It currently does not implement the functionality described in the handoff. Either implement and test the actual UI or correct the documentation and remove the claims.
+1. **Lid grommet geometry repaired.** The original offset collapsed the thin L profile. The revised rounded-square difference produces non-empty output in both export modes under local OpenSCAD 2021.01. Physical acrylic fit remains unverified.
+2. **Lockout spacer pattern corrected in CAD.** The four sleeves now sit at nominal ±55 × ±27 mm post coordinates. Dimensions remain assumptions; the rigid spring replacement remains disabled by default and must not be installed before load-path and tramming review.
+3. **Side enclosure includes disconnected bodies.** Decide whether each body is separately printed/fastened or add an explicit attachment interface. Do not call the STL a complete one-piece assembly until the joining method is explicit.
+4. **Exposure-file conversion is partially hardened.** The scripts use UVtools CLI lookup and input/range checks. Fixed-offset binary `.goo` mutation has been removed; non-zero light-off delay is rejected pending a supported format/API path. Actual UVtools invocation and .goo validity remain unverified.
+5. **Calibration coupon has geometry tests.** Tests cover 4/6/8 zones, image size, coupon bounds and invalid Y offsets. Verify all internal feature bounds and exposure polarity during a subsequent metrology pass.
+6. **Firmware was reduced to a non-actuating baseline.** No Wi-Fi, web UI, pump, vacuum or servo actuation is enabled; a compile-time assertion prevents turning actuators on in this revision. A future controller requires exact board identification, physical E-stop, power isolation, driver sizing, fault states, watchdogs, debounce and a reviewable state machine.
+7. **WebUI claims removed.** The PlatformIO implementation does not contain the promised functional WebUI. The legacy sketch is archived; do not describe a working network UI until it is actually implemented and qualified.
+8. **SDCP client reduced to local preflight.** It prints file metadata and hash only. It does not parse the .goo format or contact a printer.
 
 ### P2 — qualify materials and process
 
-1. Reconcile the Blu Clear V2 cleaning and post-cure process with current Siraya Tech guidance. The documented guidance is approximately 15 minutes at 395–405 nm and limits IPA/ethanol soaking; a shorter cure, high-temperature bake or acetone strip is not manufacturer-qualified for this thin-film application.
-2. Replace “drops per 10 mL” pigment instructions with a reproducible mass or calibrated-volume concentration, exact ink product, and batch record. Measure 405 nm transmission and test cure depth/adhesion.
+1. Reconcile Blu Clear V2 cleaning and post-cure process with current Siraya Tech guidance. The documented guidance is approximately 15 minutes at 395–405 nm and limits IPA/ethanol soaking; a shorter cure, high-temperature bake or acetone strip is not manufacturer-qualified for this thin-film application.
+2. Replace “drops per 10 mL” pigment instructions with reproducible mass or calibrated-volume concentration, exact ink product, and batch record. Measure 405 nm transmission and test cure depth/adhesion.
 3. Calibrate delivered volume gravimetrically across multiple setpoints and repeated trials. Include line prime, suck-back, temperature, viscosity and tubing compliance.
-4. Establish copper preparation without assuming abrasive sanding is benign. Measure copper condition/thickness and compare a controlled cleaning / micro-etch preparation.
-5. Establish line/space, adhesion, undercut, residue and strip capability on sacrificial coupons. Pixel pitch is not process resolution.
+4. Establish copper preparation without assuming abrasive sanding is benign. Measure copper condition/thickness and compare controlled cleaning / micro-etch approaches.
+5. Establish line/space, adhesion, undercut, residue and stripping capability on sacrificial coupons. Pixel pitch is not process resolution.
 
 ### P3 — consider automation only after qualification
 
 1. Characterize vacuum hold/release and board retention across representative board sizes and surface conditions.
-2. Characterize the tilt-peel mechanics and ensure the PCB does not move or flex during separation.
+2. Characterize tilt-peel mechanics and ensure the PCB does not move or flex during separation.
 3. Qualify front and back exposure workflows separately.
-4. Only then design and validate a double-sided handling mechanism, with physical position sensing, verified grip, guarded motion, E-stop and recovery path.
+4. Only then design and validate double-sided handling, with physical position sensing, verified grip, guarded motion, E-stop and recovery path.
 5. Add closed-loop process reporting only when each signal corresponds to a validated physical measurement.
 
 ## Recommended implementation order
 
 ### Milestone A — repository and test foundation
 
-- Preserve the supplied archive as the source baseline.
-- Add CI for Python syntax/tests, OpenSCAD exports and PlatformIO compilation.
-- Add mocked SDCP tests; no live printer access in CI.
-- Record exact tool versions and add a clean development setup.
+- [x] Import source baseline and add shared-format AGENTS.md.
+- [x] Add engineering plan, progress/handoff, verification matrix and provisional BOM notes.
+- [x] Add Python tests, OpenSCAD export validation, and CI workflow.
+- [ ] Confirm all three hosted CI jobs are passing on the branch head.
+- [ ] Pin/document exact PlatformIO platform/framework and exact target board once the SuperMini revision is confirmed.
 
 ### Milestone B — CAD correctness
 
-- Fix the empty grommet geometry.
-- Correct lockout spacer coordinates and label their dimensions as unmeasured.
-- Resolve disconnected enclosure elements and flipper assembly intent.
-- Add a render matrix and mesh/component checks.
+- [x] Repair empty grommet geometry.
+- [x] Correct nominal lockout spacer coordinates and keep spring lockout disabled.
+- [x] Compile every configured CAD export mode locally.
+- [ ] Resolve enclosure assembly method and flipper kinematics.
+- [ ] Add connected-component and true mesh/watertightness validation.
 
 ### Milestone C — process image pipeline
 
-- Establish exact KiCad plot export settings and a known-good reference artwork.
-- Test board extents, origin, scale, polarity, front/back mirroring and image sampling.
-- Confirm the current UVtools CLI and native file format using a pinned version.
-- Remove undocumented binary patching until its format and checksums are proven.
+- [x] Add bounds/range checks for image conversion.
+- [x] Remove undocumented binary .goo mutation.
+- [x] Add coupon geometry tests.
+- [ ] Establish KiCad plot settings and known-good artwork.
+- [ ] Pin UVtools and renderer versions; parse/round-trip a golden .goo fixture.
+- [ ] Verify board datum, polarity, mirroring and exposure on a sacrificial coupon.
 
-### Milestone D — firmware safety and pump calibration
+### Milestone D — firmware and electronics
 
-- Implement safe network defaults and local-only actuator arming.
-- Add input validation, debounce, state machine interlocks, E-stop and watchdog behavior.
-- Build with PlatformIO in CI and use qemu_esp32 only for supported modeled peripherals.
-- Bench test power, USB isolation, driver current, sensors, pump and vacuum with printer disconnected.
+- [x] Disable network and all actuators in canonical firmware baseline.
+- [x] Archive unsafe legacy sketch and ensure it is not the PlatformIO entry point.
+- [ ] Identify exact SuperMini board revision and validate GPIO/USB/power topology.
+- [ ] Design physical E-stop, fusing, isolation and driver current limits.
+- [ ] After review, implement and bench-test a safe actuator state machine and pump calibration.
+- [ ] Use qemu_esp32 only for modeled ESP32-S3 behavior; keep physical electrical tests separate.
 
 ### Milestone E — chemistry and physical process
 
-- Build a controlled exposure matrix on sacrificial FR4 coupons.
-- Measure delivered film thickness/volume, post-cure, adhesion, etch resistance and stripping.
-- Record raw photographs, microscope measurements, timestamps and batch identifiers.
-- Publish only the validated recipe as an SOP.
+- [ ] Build controlled exposure matrix on sacrificial FR4 coupons.
+- [ ] Measure delivered film thickness/volume, post-cure, adhesion, etch resistance and stripping.
+- [ ] Record raw photographs, microscope measurements, timestamps and batch identifiers.
+- [ ] Publish only a validated recipe as an SOP.
 
 ### Milestone F — printer integration
 
-- Begin with read-only protocol capture.
-- Verify model-specific upload in isolation.
-- Keep print start, Z motion and double-side orchestration disabled until explicit safety review and supervised verification.
+- [x] Make current uploader local-only and fail closed.
+- [ ] Begin with read-only model-specific protocol capture.
+- [ ] Verify model-specific upload independently of print start.
+- [ ] Keep print start, Z motion and double-side orchestration disabled until explicit safety review and supervised verification.
 
 ## Acceptance criteria for a process release
 
