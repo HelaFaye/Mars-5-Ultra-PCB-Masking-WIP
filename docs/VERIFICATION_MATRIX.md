@@ -10,18 +10,21 @@ This document separates source inspection and simulations from bench and printer
 | Carriage bolt span / spring posts | Nominal 110 × 54 mm in CAD/BOM; supplied progress says zero physical fields confirmed | ASSUMPTION | Measure all four post centers, diameters, heights, spring geometry and clearance |
 | Rigid spring lockout | Four CAD sleeves now at nominal post coordinates; rigid load path remains experimental | NOT QUALIFIED / DO NOT INSTALL | Actual post measurements, load-path review, spring/preload review, tramming and reversible trial |
 | Lid-tube grommet | Repaired profile; both export modes produce non-empty STL in local OpenSCAD run | STATIC-VERIFIED | Measure hood corner geometry and fit a printed coupon without stressing acrylic |
-| Carriage flipper | CAD yoke/fork compile but remain separate, incomplete bodies | NOT A WORKING ASSEMBLY | Kinematic design, pivot/bearing, drive linkage, grip, stops, position sensing, E-stop and bench qualification |\n| OEM vat tilt-release | ELEGOO documents the feature; independent review shows the vat tilting during layer release and clearance around the tank | DOCUMENTED FEATURE / UNQUALIFIED INTERFACE | Measure pivot, travel, swept envelope, dynamic clearances, load path and suitability for PCB peel; do not duplicate the mechanism |
-| Separate external vat cradle | Historical handoff proposed a left-hinged cradle, but the printer has an OEM tilt-release mechanism | DEFERRED / NOT JUSTIFIED | First characterize OEM motion; only design a supplemental support if necessary and ensure it does not restrain factory movement |\n| Exposure stack / artwork polarity | Assumed stack is LCD → FEP → resist → copper face → FR4 → carriage; no golden SVG/raster polarity fixture | ASSUMPTION | Confirm orientation on target machine; raster fixture with measured pixel polarity, registration marks, front/back transform and physical coupon |
+| Carriage flipper | CAD yoke/fork compile but remain separate, incomplete bodies | NOT A WORKING ASSEMBLY | Kinematic design, pivot/bearing, drive linkage, grip, stops, position sensing, E-stop and bench qualification |
+| OEM vat tilt-release | ELEGOO documents the feature; independent review shows the vat tilting during layer release and clearance around the tank | DOCUMENTED FEATURE / UNQUALIFIED INTERFACE | Measure pivot, travel, swept envelope, dynamic clearances, load path and suitability for PCB peel; do not duplicate the mechanism |
+| Separate external vat cradle | Historical handoff proposed a left-hinged cradle, but the printer has an OEM tilt-release mechanism | DEFERRED / NOT JUSTIFIED | First characterize OEM motion; only design a supplemental support if necessary and ensure it does not restrain factory movement |
+| Exposure stack / artwork polarity | Assumed stack is LCD → FEP → resist → copper face → FR4 → carriage; no golden SVG/raster polarity fixture | ASSUMPTION | Confirm orientation on target machine; raster fixture with measured pixel polarity, registration marks, front/back transform and physical coupon |
 | Side enclosure | Both CAD modes compile; disconnected supports/brackets remain | REVIEW REQUIRED | Define assembly/fastening strategy; verify clearance and fit |
 | Peristaltic pump | CAD compiles; theoretical geometry only | SIMULATED | Tube compatibility, motor torque/current, temperature, stall/leak and dose testing |
-| Pump dose accuracy | 28.5 steps/µL default has no raw gravimetric calibration record | ASSUMPTION | Repeated gravimetric tests at multiple doses and temperatures |\n| Vacuum retention during peel | 20 mm bellows cup and 5 V pump are proposed; no measured hold pressure/leak rate or power-loss response | NOT QUALIFIED | Pressure sensing, check valve/reservoir assessment, hold/leak/lift-force tests and defined failure response |
+| Pump dose accuracy | 28.5 steps/µL default has no raw gravimetric calibration record | ASSUMPTION | Repeated gravimetric tests at multiple doses and temperatures |
+| Vacuum retention during peel | 20 mm bellows cup and 5 V pump are proposed; no measured hold pressure/leak rate or power-loss response | NOT QUALIFIED | Pressure sensing, check valve/reservoir assessment, hold/leak/lift-force tests and defined failure response |
 | ESP32-S3 firmware | Non-actuating baseline committed; hosted PlatformIO compile passed | STATIC-VERIFIED / COMPILED | Exact SuperMini board identification, board upload and bench tests |
 | Active firmware network surface | Canonical firmware contains no Wi-Fi or web server initialization; archived legacy sketch is unsafe and not built | STATIC-VERIFIED (source review) | Verify deployed binary/source identity when hardware is used |
 | Actuator default state | `MARS5_ENABLE_ACTUATORS=0`, compile-time assertion requires 0; safe outputs forced in setup/loop | STATIC-VERIFIED | Electrical bench validation of polarity, reset behavior and downstream power stage |
 | USB / external 5 V isolation | BOM diode claim only; board power path not established | UNKNOWN | Exact board schematic and powered/unpowered back-feed test |
-| KiCad-to-GOO conversion | Alpha-preserving SVG rendering, white=LCD-on / black=LCD-off convention, required board dimensions, bounded placement and optional X mirror/inversion implemented | STATIC-VERIFIED after CI runs | Known-good KiCad plot fixture, pinned UVtools version, .goo parser/round-trip, physical polarity/mirror and exposure coupon |
+| KiCad-to-GOO conversion | Alpha-preserving SVG rendering, white=LCD-on / black=LCD-off convention, required board dimensions, bounded placement and optional X mirror/inversion implemented; Python CI run 17 passed | STATIC-VERIFIED (31-test CI run) | Known-good KiCad plot fixture, pinned UVtools version, .goo parser/round-trip, physical polarity/mirror and exposure coupon |
 | GOO light-off delay | Fixed-offset mutation removed; non-zero values rejected | STATIC-VERIFIED | Supported native file-format/API implementation and golden-file verification |
-| KiCad SVG transparency and LCD placement | Synthetic alpha fixture, polarity inversion, X mirror, pixel-size match, active-area bounds and coordinate placement covered by Python tests | STATIC-VERIFIED after CI runs | Validate actual KiCad plot settings and physical board-to-LCD fiducial registration |
+| KiCad SVG transparency and LCD placement | Synthetic alpha fixture, polarity inversion, X mirror, pixel-size match, active-area bounds and coordinate placement covered by Python CI run 17; librsvg integration fixture executed | STATIC-VERIFIED (31-test CI run) | Validate actual KiCad plot settings and physical board-to-LCD fiducial registration |
 | Common mechanical / optical datums | Coordinate frames and inferred stack documented; vat-frame and carriage-platen origins remain unrelated assumptions | DOCUMENTED / NOT MEASURED | Measure vat-to-LCD and carriage-to-LCD transforms; select board-transfer topology and verify clearances |
 | Board 3-2-1 registration | Proposed A/B/C support-and-edge scheme documented; not implemented as complete CAD | DESIGN PROPOSAL ONLY | Design and measure locators, clamp force, flatness, repeatability and peel displacement |
 | Native calibration coupon | Geometry helper and tests for 4/6/8 zones, bounds, and invalid offsets | STATIC-VERIFIED | UVtools conversion, file inspection, physical coupon measurement |
@@ -34,23 +37,28 @@ This document separates source inspection and simulations from bench and printer
 
 ## Automated checks
 
-[GitHub Actions run 1](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48778586999), source commit `afb0ea795c5faa8273e551c1361a463f1689f4de`:
+[GitHub Actions run 17](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48789887603), implementation commit 2b0ef8af34574d7f2fbece1af2612cf871276e4c:
 
 | Job | Result | Boundary |
 |---|---|---|
-| Python tests | PASS | Compileall and pytest, deterministic offline tests |
-| OpenSCAD export validation | PASS | 15 CAD export modes; non-empty structurally valid STL, not fit/watertightness/strength |
-| ESP32-S3 PlatformIO compile | PASS | Compile only with provisional generic `esp32-s3-devkitc-1` board target |
+| Python tests | PASS — **31 passed** | Includes actual librsvg transparent-SVG fixture; deterministic local conversion/geometry tests, no printer |
+| OpenSCAD export validation | PASS — **15/15 modes** | OpenSCAD 2021.01; non-empty structurally checked STL only, not watertightness/fit/strength |
+| ESP32-S3 PlatformIO compile | PASS | Compile only against provisional esp32-s3-devkitc-1; no physical board upload |
 
-## Local review-environment checks
+[GitHub Actions run 18](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48790203599), documentation follow-up commit 72c0bea31a5c53c14fd43109dc44a68afa349bd9:
+- Python tests: PASS.
+- OpenSCAD export validation: PASS.
+- PlatformIO: was still running at handoff time; check the linked run for final result.
+
+## Not run / outstanding
 
 | Check | Result | Boundary |
 |---|---|---|
-| Python `compileall` for scripts/tests | PASS | Syntax only |
-| Python pytest | **20 passed** | Coupon raster geometry and local-only uploader guard |
-| OpenSCAD render matrix | **15/15 passed**, OpenSCAD 2021.01 | Non-empty structurally valid STL only; not watertightness, printability, fit or strength |
-| UVtools conversion | NOT RUN | UVtools CLI unavailable |
-| Physical ESP32-S3 tests | NOT RUN | No board/actuator bench test |
-| Physical Mars 5 Ultra tests | NOT RUN | No printer control or physical printer qualification |
+| UVtools conversion / .goo parse and round-trip | NOT RUN | CLI/golden fixture not yet pinned or exercised |
+| Actual KiCad plot fixture | NOT RUN | Synthetic SVG fixture only |
+| Physical ESP32-S3 test | NOT RUN | No board upload, actuator, or electrical bench test |
+| Physical Mars 5 Ultra test | NOT RUN | No printer protocol, vat-motion, exposure, or mechanical test |
+| Vacuum/retention/peel test | NOT RUN | No pressure, leak, movement or force data |
+| Resin / copper / etch process | NOT RUN | No physical coupon characterization |
 
-Do not upgrade any result in this table without reproducible command output and preserved evidence.
+Do not upgrade any result without reproducible output and preserved evidence.
