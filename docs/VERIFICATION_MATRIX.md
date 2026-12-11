@@ -48,7 +48,7 @@ This document separates source inspection and simulations from bench and printer
 [GitHub Actions run 18](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48790203599), documentation follow-up commit 72c0bea31a5c53c14fd43109dc44a68afa349bd9:
 - Python tests: PASS.
 - OpenSCAD export validation: PASS.
-- PlatformIO: was still running at handoff time; check the linked run for final result.
+- PlatformIO compile: PASS (generic ESP32-S3 compile target only).
 
 ## Not run / outstanding
 

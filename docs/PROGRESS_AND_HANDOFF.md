@@ -65,7 +65,7 @@ The test run does not validate UVtools conversion, native .goo parsing, mask pol
 
 ### Documentation follow-up run
 
-[GitHub Actions run 18](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48790203599), commit 72c0bea31a5c53c14fd43109dc44a68afa349bd9, re-runs the same three CI jobs after the OEM tilt-release documentation correction. Python and OpenSCAD jobs passed. At the time this handoff was written, the PlatformIO job was still in progress; consult the run for its final result. This was a documentation-only follow-up to the already-tested implementation commit.
+[GitHub Actions run 18](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48790203599), commit 72c0bea31a5c53c14fd43109dc44a68afa349bd9, re-runs the same three CI jobs after the OEM tilt-release documentation correction. All three jobs passed: Python tests, OpenSCAD export validation, and PlatformIO compile. This was a documentation-only follow-up to the already-tested implementation commit.
 
 ## Evidence and limitations
 
