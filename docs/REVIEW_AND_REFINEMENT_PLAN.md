@@ -19,6 +19,10 @@ The intended system has six independently qualified subsystems:
 
 Do not automate the full chain until each subsystem has passed its own bench and target-hardware gates.
 
+## Mechanical / optical integration baseline
+
+The vat-mounted registration frame and direct-carriage vacuum platen are separate fixture concepts, not a verified assembly. Their nominal origins are not proven coincident and no board-transfer datum is defined. Use [the Mechanical and Optical Interface Contract](MECHANICAL_OPTICAL_INTERFACE.md) for common coordinate and stack definitions. Do not create mating CAD until the vat-to-LCD and carriage-to-LCD transforms, board registration scheme, and transfer topology are measured and selected.
+
 ## Baseline defects and risks
 
 ### P0 — stop unsafe or unsupported actions
@@ -26,7 +30,8 @@ Do not automate the full chain until each subsystem has passed its own bench and
 1. **Printer command compatibility is unproven.** The supplied uploader assumed SDCP discovery, upload, status and Cmd 128 semantics. The reviewed community protocol reference was specific to another Elegoo model and is not proof of Mars 5 Ultra compatibility. The repository uploader is now local-only and all printer operations fail closed. Establish the exact Mars 5 Ultra command envelope, response codes, request correlation and status transitions from safe read-only captures before developing a separate upload client. Keep print-start and motion disabled.
 2. **Legacy network actuator control is unsafe.** The archived original sketch starts an open fallback AP and exposes unauthenticated pump/vacuum/servo endpoints. It is retained for provenance only; never build or flash it. The canonical PlatformIO source does not initialize Wi-Fi or a web server and hard-disables actuators at compile time. Do not add remote actuator control until authentication, network isolation, local arming, input validation, timeouts, physical E-stop and fault handling are designed and bench-tested.
 3. **Flipper mechanism is not complete.** The yoke and fork remain separate with no complete bearing/pivot, torque-transfer linkage, constrained jaw actuation, verified grip force, travel feedback or validated mounting stack. Treat the CAD as an exploratory concept only.
-4. **Chemical etch recipe must be removed.** Do not publish a hydrogen-peroxide / hydrochloric-acid recipe. Specify a commercial etchant and its SDS / manufacturer's procedure.\n5. **Tilt-release vat mechanism is missing from the imported design.** The handoff describes a right-side vat drop with a left hinge, but the imported CAD/BOM does not define a complete hinge, cam/actuator, vat restraints, hard stops, locking, controlled return or spill containment. Treat the peel mechanism as unimplemented; do not improvise a mechanism on the printer.
+4. **Chemical etch recipe must be removed.** Do not publish a hydrogen-peroxide / hydrochloric-acid recipe. Specify a commercial etchant and its SDS / manufacturer's procedure.
+5. **Tilt-release vat mechanism is missing from the imported design.** The handoff describes a right-side vat drop with a left hinge, but the imported CAD/BOM does not define a complete hinge, cam/actuator, vat restraints, hard stops, locking, controlled return or spill containment. Treat the peel mechanism as unimplemented; do not improvise a mechanism on the printer.
 
 ### P1 — correct deterministic engineering defects
 
@@ -37,7 +42,9 @@ Do not automate the full chain until each subsystem has passed its own bench and
 5. **Calibration coupon has geometry tests.** Tests cover 4/6/8 zones, image size, coupon bounds and invalid Y offsets. Verify all internal feature bounds and exposure polarity during a subsequent metrology pass.
 6. **Firmware was reduced to a non-actuating baseline.** No Wi-Fi, web UI, pump, vacuum or servo actuation is enabled; a compile-time assertion prevents turning actuators on in this revision. A future controller requires exact board identification, physical E-stop, power isolation, driver sizing, fault states, watchdogs, debounce and a reviewable state machine.
 7. **WebUI claims removed.** The PlatformIO implementation does not contain the promised functional WebUI. The legacy sketch is archived; do not describe a working network UI until it is actually implemented and qualified.
-8. **SDCP client reduced to local preflight.** It prints file metadata and hash only. It does not parse the .goo format or contact a printer.\n9. **Exposure stack and polarity require an explicit contract.** The inferred stack is LCD → vat window/FEP → metered resist film → copper face (toward FEP) → FR4 backing → carriage platen. This orientation is an assumption until checked on the actual assembly. Confirm exposure polarity with a simple registration coupon before using KiCad artwork.\n10. **Vacuum retention is open-loop.** The design has no documented pressure sensor, check-valve/reservoir strategy, or defined power-loss response. Do not claim PCB retention during peel until hold pressure, leak rate, lift force, and fail-state behavior are measured.
+8. **SDCP client reduced to local preflight.** It prints file metadata and hash only. It does not parse the .goo format or contact a printer.
+9. **Exposure stack and polarity require an explicit contract.** The inferred stack is LCD → vat window/FEP → metered resist film → copper face (toward FEP) → FR4 backing → carriage platen. This orientation is an assumption until checked on the actual assembly. Confirm exposure polarity with a simple registration coupon before using KiCad artwork.
+10. **Vacuum retention is open-loop.** The design has no documented pressure sensor, check-valve/reservoir strategy, or defined power-loss response. Do not claim PCB retention during peel until hold pressure, leak rate, lift force, and fail-state behavior are measured.
 
 ### P2 — qualify materials and process
 
@@ -70,7 +77,9 @@ Do not automate the full chain until each subsystem has passed its own bench and
 - [x] Repair empty grommet geometry.
 - [x] Correct nominal lockout spacer coordinates and keep spring lockout disabled.
 - [x] Compile every configured CAD export mode locally.
-- [ ] Resolve enclosure assembly method and flipper kinematics.\n- [ ] Design the reversible vat-tilt cradle/hinge/lock/return system; verify resin containment and clearance before actuation.
+- [ ] Resolve enclosure assembly method and flipper kinematics.
+- [ ] Select one board-support topology and define the datum/transfer interface between the vat-mounted frame and carriage platen.
+- [ ] Design the reversible vat-tilt cradle/hinge/lock/return system; verify resin containment and clearance before actuation.
 - [ ] Add connected-component and true mesh/watertightness validation.
 
 ### Milestone C — process image pipeline
@@ -80,7 +89,10 @@ Do not automate the full chain until each subsystem has passed its own bench and
 - [x] Add coupon geometry tests.
 - [ ] Establish KiCad plot settings and known-good artwork.
 - [ ] Pin UVtools and renderer versions; parse/round-trip a golden .goo fixture.
-- [ ] Verify board datum, physical exposure-stack orientation, polarity, mirroring and exposure on a sacrificial coupon.\n- [ ] Add an SVG golden fixture to confirm foreground/background contrast and pixel polarity after rasterization.
+- [x] Define the software coordinate convention, alpha-correct SVG mask rasterization, and board-bounded LCD placement tests.
+- [ ] Verify board datum, physical exposure-stack orientation, polarity, mirroring and exposure on a sacrificial coupon.
+- [x] Add a synthetic transparent-SVG fixture for foreground/background contrast.
+- [ ] Add a known-good KiCad plot fixture and UVtools .goo parse/round-trip fixture; validate polarity physically.
 
 ### Milestone D — firmware and electronics
 
@@ -88,7 +100,8 @@ Do not automate the full chain until each subsystem has passed its own bench and
 - [x] Archive unsafe legacy sketch and ensure it is not the PlatformIO entry point.
 - [ ] Identify exact SuperMini board revision and validate GPIO/USB/power topology.
 - [ ] Design physical E-stop, fusing, isolation and driver current limits.
-- [ ] Specify vacuum check valve/reservoir, pressure sensing, leak tests and power-loss response.\n- [ ] After review, implement and bench-test a safe actuator state machine and pump calibration.
+- [ ] Specify vacuum check valve/reservoir, pressure sensing, leak tests and power-loss response.
+- [ ] After review, implement and bench-test a safe actuator state machine and pump calibration.
 - [ ] Use qemu_esp32 only for modeled ESP32-S3 behavior; keep physical electrical tests separate.
 
 ### Milestone E — chemistry and physical process

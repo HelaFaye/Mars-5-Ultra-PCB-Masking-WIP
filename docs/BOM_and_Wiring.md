@@ -20,6 +20,8 @@ The archive and PDF use these nominal values:
 
 Measure actual vat, slot, carriage, hood and clearance dimensions before printing fitting parts. Record measurement point, instrument, date and photographs. Do not describe these values as verified until evidence is attached.
 
+The vat-mounted jig and direct-carriage platen are separate fixture concepts. No common board-transfer datum or measured transform connects them. See [Mechanical and Optical Interface Contract](MECHANICAL_OPTICAL_INTERFACE.md); do not combine their nominal origins or use the current geometry as a complete station assembly.
+
 ## 2. Current electronics concept and firmware state
 
 The supplied BOM lists an ESP32-S3 SuperMini, TMC2209 breakout, NEMA 17 stepper, 5 V diaphragm pump, MOSFET switch, 12 V supply, buck converter, buttons and tubing. These are proposed parts, not a completed electrical design.

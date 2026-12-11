@@ -18,6 +18,8 @@ These shared rules apply throughout this repository. More-specific nested AGENTS
 - Add focused regression coverage for confirmed bugs. Keep unrelated refactors separate.
 - Keep mechanical dimensions in millimetres in CAD and document units explicitly at conversion boundaries.
 - Do not silently change exposure polarity, bottom-side mirroring, board datum, image origin, or printer start behavior. These are process-critical contracts and require tests.
+- Preserve SVG alpha until it is composited onto an explicitly documented mask background. Never flatten transparent KiCad artwork onto black without a verified mask contract.
+- Require physical board width/height for LCD artwork placement; reject dimension mismatch instead of stretching/cropping. Keep white=LCD-on, black=LCD-off and the bottom-side X mirror explicit in tests and docs. Physical resist polarity/orientation still requires a sacrificial coupon.
 
 ## 3. Plans, progress, and handoffs
 

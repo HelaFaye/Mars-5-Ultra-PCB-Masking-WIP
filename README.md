@@ -11,6 +11,7 @@ The supplied refined archive is the implementation baseline. It is not a validat
 - The original lid-tube grommet generated empty geometry; its profile has been repaired and both export modes now render non-empty STL locally.
 - Lockout spacer positions have been corrected to the nominal four-post coordinates, but all physical dimensions remain assumptions and rigid spring replacement remains disabled.
 - The flipper is an incomplete mechanical concept; keep it disabled.
+- The vat-mounted registration frame and carriage platen are not a unified assembly; board-transfer datums and the vat-peel cradle remain unimplemented.
 - Canonical firmware is a non-actuating, network-free compile baseline. The original firmware is archived and unsafe; do not build or flash it.
 - The SDCP utility is local-only metadata preflight. It does not contact, upload to, start, or monitor a printer.
 - Automated tests and GitHub Actions cover Python checks, CAD export generation, and PlatformIO compilation; the exact SuperMini board and physical behavior remain unqualified.
@@ -50,6 +51,7 @@ Record exact tool versions and commands in CI and handoff notes. A tool being av
 
 ## Project records
 
+- [Mechanical and optical interface contract](docs/MECHANICAL_OPTICAL_INTERFACE.md)
 - [Engineering refinement plan](docs/REVIEW_AND_REFINEMENT_PLAN.md)
 - [Verification matrix](docs/VERIFICATION_MATRIX.md)
 - [Progress and handoff](docs/PROGRESS_AND_HANDOFF.md)
