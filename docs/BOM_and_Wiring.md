@@ -1,6 +1,6 @@
 # Mars 5 Ultra PCB Station — BOM and Wiring Review
 
-**Status: provisional design record. None of the printer or carriage dimensions in this document are physically confirmed.**
+**Status: provisional design record. None of the printer or carriage dimensions in this document are physically confirmed. The current firmware baseline cannot actuate the listed hardware.**
 
 ## 1. Dimensional baseline
 
@@ -20,29 +20,29 @@ The archive and PDF use these nominal values:
 
 Measure actual vat, slot, carriage, hood and clearance dimensions before printing fitting parts. Record measurement point, instrument, date and photographs. Do not describe these values as verified until evidence is attached.
 
-## 2. Current electronics concept
+## 2. Current electronics concept and firmware state
 
-The supplied firmware/BOM lists an ESP32-S3 SuperMini, TMC2209 breakout, NEMA 17 stepper, 5 V diaphragm pump, MOSFET switch, 12 V supply, buck converter, buttons and tubing. These are proposed parts, not a completed electrical design.
+The supplied BOM lists an ESP32-S3 SuperMini, TMC2209 breakout, NEMA 17 stepper, 5 V diaphragm pump, MOSFET switch, 12 V supply, buck converter, buttons and tubing. These are proposed parts, not a completed electrical design.
 
-The pin map currently present in source is:
+The canonical PlatformIO firmware is a **non-actuating compile baseline**. It does not initialize Wi-Fi or a web server; pump, vacuum and servo outputs are held inactive. Local button inputs are not connected to actuator actions. The original networked sketch is archived for historical comparison only and must never be built or flashed.
 
-| Function | GPIO | Notes |
+Current PlatformIO target `esp32-s3-devkitc-1` is a provisional generic ESP32-S3 build target, not confirmation of the exact SuperMini hardware variant. Verify the board revision and choose an accurate build target before hardware qualification.
+
+| Signal / function | GPIO | Current status |
 |---|---:|---|
-| Stepper STEP | 1 | Verify actual board and wiring |
-| Stepper DIR | 2 | Verify actual board and wiring |
-| Stepper EN | 10 | Active-level must be confirmed in firmware and driver |
-| Buttons | 4, 5, 6, 7, 9 | Active LOW in source; add debounce/edge handling |
-| Vacuum MOSFET | 8 | Requires verified gate drive and flyback topology |
-| Z contact input | 11 | Sensor, conditioning and fail state are unspecified |
-| UV sync input | 12 | Sensor/photodiode circuit and optical validation are unspecified |
-| Grip servo | 13 | Flipper is not qualified |
-| Flip servo | 14 | Flipper is not qualified |
+| Stepper STEP | 1 | Assumed assignment; actuator disabled |
+| Stepper DIR | 2 | Assumed assignment; actuator disabled |
+| Stepper EN | 10 | Assumed active LOW driver; output held HIGH by baseline |
+| Small / medium / large / prime buttons | 4, 5, 6, 7 | Input-only placeholders; no actuator action |
+| Vacuum output | 8 | Held LOW by baseline |
+| Vacuum button | 9 | Input-only placeholder; no actuator action |
+| Legacy Z contact, UV sync, grip and flip signals | 11–14 | Not present in canonical firmware; archived/unsupported assignments only |
 
 Do not assume this pin map is valid for every ESP32-S3 SuperMini board revision. Verify the exact board schematic, module and headers. Review strapping behavior and boot-time pin states.
 
 ## 3. Electrical design gaps
 
-Before energizing the complete controller, specify and verify:
+Before energizing any controller or actuator, specify and verify:
 
 - supply polarity protection and an appropriately rated fuse;
 - buck-converter input/output ratings, thermal margin and grounding;
@@ -52,7 +52,7 @@ Before energizing the complete controller, specify and verify:
 - MOSFET gate threshold at 3.3 V, drain/source orientation and flyback diode orientation;
 - pump inductive suppression and supply transients;
 - capacitor voltage/ripple/current rating and placement at VMOT;
-- physical emergency stop that removes actuator energy;
+- physical, normally-closed emergency stop that removes actuator energy;
 - USB VBUS / external 5 V power muxing or isolation verified against the actual SuperMini schematic;
 - sensor pull-ups, signal conditioning, cable routing and failure behavior.
 
@@ -60,7 +60,7 @@ A series diode on the external buck output does not by itself prove that the USB
 
 A generic TMC2209 Vref value is not accepted. Calculate and verify motor current using the exact breakout's Rsense and the driver manufacturer's formula.
 
-## 4. Mechanical/actuator constraints
+## 4. Mechanical / actuator constraints
 
 The factory carriage springs and levelling structure are part of the printer's original mechanical load path. Do not replace them with the proposed rigid spacers until the actual carriage has been measured, the resulting load path and tramming method reviewed, and a reversible test approved.
 
