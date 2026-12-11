@@ -69,6 +69,6 @@ The PlatformIO result is a compile check using the provisional `esp32-s3-devkitc
 5. Obtain resin manufacturer confirmation and characterize process variables on sacrificial coupons using a commercial etchant.
 6. Replace remaining assumptions with dated measurement records and raw evidence when target hardware becomes available.
 
-## Handoff rule
+## Review PR\n\nDraft PR: [#1 — Initial engineering review and safety-first project baseline](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/pull/1). The PR remains open and unmerged.\n\n## Handoff rule
 
 At every subsequent session close, record the current branch and exact commit, files changed, exact commands and CI links, evidence level achieved, remaining blockers, and next safe steps. Never use “verified” without naming the method and preserving its output.
