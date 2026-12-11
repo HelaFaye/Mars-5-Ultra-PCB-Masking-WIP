@@ -1,190 +1,175 @@
-# AGENTS.md — Mars 5 Ultra PCB Masking Station
+# AGENTS.md
 
-## Purpose
+These shared rules apply throughout this repository. More-specific nested AGENTS.md files may add or specialize rules for their subtree. Follow the repository's design, safety, build, and test documentation too.
 
-This repository develops an experimental, reversible PCB masking and contact-lithography workflow around the Elegoo Mars 5 Ultra. The intended system combines:
+## 1. Understand the actual repository state
 
-- a registered PCB / exposure-mask fixture;
-- controlled dispensing of UV-curable resist;
-- LCD exposure using calibrated image files;
-- controlled separation and board handling;
-- optional vacuum retention and, only after independent qualification, double-sided handling;
-- ESP32-S3 control and a host-side file preparation / printer communication workflow.
+- Read this file, README, relevant architecture/design docs, contribution/build/test instructions, and the source involved. Trace call paths, data flow, ownership, physical interfaces, and external contracts before editing.
+- Inspect the active branch, tracking/upstream refs, recent commits, status, staged/unstaged diffs, untracked/generated files, remotes, and submodules. Do not assume the default branch is active.
+- Preserve user/other contributors' work. Never reset, clean, force-checkout, force-push, or overwrite changes for convenience. Fetching is not permission to merge or rebase.
+- Verify actual printer model/firmware, board revision, toolchain versions, source revisions, dependency pins, and runtime configuration. Treat old notes, names, summaries, and third-party claims as leads, not proof.
+- The supplied refined ZIP is the source baseline imported for this project. The accompanying PDF is an older handoff and does not describe every file or behavior in the ZIP.
 
-Treat this as an engineering project with coupled mechanical, optical, chemical, electrical, firmware, and printer-protocol subsystems. Do not treat a CAD render, a successful compile, or a generated exposure file as proof that the complete machine is safe or functional.
+## 2. Make small, evidence-led changes
 
-## Required engineering mindset
+- Prefer the smallest fix for a demonstrated problem. Follow the existing architecture, interfaces, units, timing, tolerances, and compatibility constraints; avoid speculative abstractions and unrelated cleanup.
+- Do not invent measurements, pinouts, resin behavior, optical properties, printer protocol semantics, Z positions, mechanical clearances, or performance results. Label measurements, derived values, estimates, assumptions, hypotheses, and plans distinctly.
+- Before changing APIs, binary/file formats, printer commands, persistent settings, wiring, or mechanical load paths, identify consumers and compatibility/safety consequences.
+- Add focused regression coverage for confirmed bugs. Keep unrelated refactors separate.
+- Keep mechanical dimensions in millimetres in CAD and document units explicitly at conversion boundaries.
+- Do not silently change exposure polarity, bottom-side mirroring, board datum, image origin, or printer start behavior. These are process-critical contracts and require tests.
 
-1. **Read the existing implementation before changing it.** Inspect the relevant CAD, firmware, scripts, documentation, and tests. Preserve useful work; do not rewrite or replace a subsystem simply because a different approach is convenient.
-2. **Verify claims against primary evidence.** Prefer measured hardware data, manufacturer documentation, source code, reproducible test output, and saved logs over handoff prose or remembered assumptions.
-3. **Separate design intent from qualification.** A parameter in CAD is not a measurement. A simulation is not a fit test. A successful firmware build is not a bench test. A printer ACK is not proof that a print started or that the requested action completed.
-4. **Make the smallest coherent change.** Include tests and documentation with each implementation change. Avoid speculative refactors that obscure the current engineering state.
-5. **Keep the stock printer recoverable.** Prefer external fixtures and reversible attachments. Do not drill, cut, glue, or permanently modify the Mars 5 Ultra unless the owner explicitly authorizes that specific modification after reviewing the consequences.
-6. **Preserve evidence and handoff quality.** Every meaningful session must leave the repository in a state that another engineer can resume without reconstructing decisions from chat history.
+## 3. Plans, progress, and handoffs
 
-## Source-of-truth order
+- For substantial work, read the existing plan, progress/status log, decisions, and handoff first. Continue the existing record; do not create competing documents.
+- Update plans when scope, priority, dependencies, or sequence change. Update progress as evidence arrives. At the end of each substantial work turn, update the relevant progress and handoff.
+- Record date, changes/rationale, exact files/commits, commands and CI run links, observed results, unresolved questions, and what remains unverified.
+- A handoff must work without chat history: branch/ref and commit, worktree caveats, authoritative docs, verified facts, failed/blocked checks, artifacts/logs, risks, and ordered next steps.
+- Do not create tracking docs for trivial edits. Keep README, roadmap/plan, progress, verification matrix, and handoff status consistent.
 
-When sources conflict, use this order and record the conflict:
+## 4. Verify the actual target
 
-1. Current, directly observed target-hardware measurements and test evidence, with date, instrument, method, and raw results.
-2. Current manufacturer documentation for the exact printer, resin, electronics, and software version.
-3. Reproducible tests and source code from the current repository revision.
-4. The refined project archive imported into this repository.
-5. The supplied PDF handoff, which predates parts of the refined archive.
-6. Progress summaries, generated notes, and informal statements.
+- Identify the exact target: Mars 5 Ultra hardware revision and firmware, LCD/vat configuration, ESP32-S3 board revision, stepper driver breakout and sense resistor, motor/pump/tubing, resin batch/product, host OS, toolchain, and configuration.
+- Run narrow tests first, then broader affected build/integration checks. Inspect output and exit status.
+- Compile every CAD export mode; verify non-empty geometry, intended body/component count, bounds, manifoldness, and clearances. A successful OpenSCAD render is not a physical fit test.
+- Use the most accurate emulator for the actual target/peripherals. For ESP32-S3 firmware, use qemu_esp32 when the SoC/board/peripheral models cover the path. Preserve chip/board differences; a host build or one variant's model does not prove another.
+- A host build, mock, simulator, emulator, static analysis, or CAD clearance check proves only what that method covers. Use physical hardware for electrical, UV/optical, thermal, hydraulic, mechanical, chemical, sensor, timing, and printer-protocol claims not faithfully modeled.
+- Separate firmware compilation from bench validation; separate printer upload acknowledgement from actual queue acceptance, print start, physical exposure, Z motion, and completed process.
+- Report exactly what passed, failed, was skipped, and remains unverified. Compilation alone does not prove runtime, fit, compatibility, safety, or performance.
 
-The refined ZIP is the implementation baseline for this repository. The PDF is a historical handoff, not a complete or current source tree. Where the PDF and ZIP disagree, inspect the ZIP's actual source and document the discrepancy.
+## 5. Integrate CI into existing workflows
 
-## Evidence labels
+- Before adding a workflow, inspect .github/workflows, triggers, jobs, matrices, permissions, and reusable workflows.
+- When an existing workflow has the right trigger and purpose, add the check as a step, job, matrix entry, or reusable-workflow call. Do not duplicate triggers or repeat setup/build/test work in a separate workflow.
+- Add a separate workflow only for a genuinely distinct trigger, permission boundary, schedule, runtime/isolation need, or lifecycle that materially benefits from separation; document why.
+- Add deterministic regression tests and CI for reproducible defects. Use fixtures and mocks for external services and physical hardware; routine CI must never discover, upload to, start, move, or otherwise control a live printer.
+- CI should cover Python scripts/tests, OpenSCAD exports, and PlatformIO firmware compilation where dependencies are available. Keep printer hardware tests, resin/process characterization, and long qualification runs separate from fast regression gates.
+- For non-x86 firmware tests, use an appropriate emulator or correctly configured runner when the relevant peripherals are modeled. Clearly label model limitations.
+- Verify the workflow on the actual PR/branch head and inspect logs/artifacts. A workflow file or queued job is not a passing test.
 
-Use these labels consistently in documentation, test reports, and PRs:
+## 6. Review upstream and dependencies regularly
 
-- **ASSUMPTION** — a value or behavior chosen for design exploration; not measured or confirmed.
-- **DOCUMENTED** — stated in a manufacturer document or protocol reference; include its revision/date and scope.
-- **STATIC-VERIFIED** — checked by source inspection, parsing, unit tests, or static analysis.
-- **SIMULATED** — evaluated in CAD, numerical analysis, or an emulator; list the model and its limitations.
-- **BENCH-VERIFIED** — tested on the actual external fixture/electronics with the printer disconnected or otherwise safely isolated.
-- **PRINTER-VERIFIED** — tested on the actual Mars 5 Ultra, with model, firmware, setup, method, and evidence recorded.
+Applies to copied/vendored code, CAD libraries, firmware libraries, image-processing tools, printer protocols, and material/process references.
 
-Never promote an item to a stronger evidence level without new evidence. In particular, the current nominal CAD dimensions are **ASSUMPTIONS** until caliper measurements are recorded. The supplied progress document reports zero physical caliper fields confirmed.
+- At least monthly while an integration is active, and before releases or major integration work, check authoritative upstream commits, supported branches, tags/releases, changelogs, compatibility notes, security advisories, and fixes for known local issues.
+- When touching an upstream-derived component, compare the exact local pin/vendor revision with the relevant upstream version. Verify the real source repository and device/model scope.
+- Record the date, upstream repository and exact refs/versions inspected, relevant changes, and whether adopted/deferred/rejected with reason. Use existing plan/progress/handoff docs; add a tracker only when useful.
+- Do not blindly update to latest. Preserve local adaptations and provenance; review diffs and API/ABI or file-format changes; adopt focused, reversible updates. Explain intentional pins and unvalidated newer versions.
+- After updates, run relevant upstream tests and this repository's integration/regression checks. Recheck licensing, attribution, and security.
+- Do not assume that a protocol document for another Elegoo model applies to the Mars 5 Ultra. Confirm model-specific command envelopes, fields, response codes, status values, and firmware behavior before enabling writes or motion.
+- When useful, contribute generally applicable fixes to upstream projects and record the issue/PR/commit and local backport.
 
-## Read-first order
+## 7. Provenance, safety, terminal and Git discipline
 
-At the start of each task:
+- Retain provenance for technical claims: source/path/commit, datasheet/SDS revision and page, printer firmware/model, board revision, resin batch, tool version, setup, reproducible command, units, and uncertainty.
+- Separate raw observations from interpretation. Preserve negative results and contradictions; resolve them or label them unresolved.
+- Do not commit Wi-Fi credentials, tokens, printer identifiers from private networks, private user/device data, proprietary firmware, or unlicensed assets. Prefer synthetic fixtures and sanitized captures.
+- Default physical and printer operations to read-only or simulation. Require explicit authorization for printer writes, print starts, Z motion, UV exposure, calibration, servo movement, high-current testing, or irreversible changes. Record the target, operation, safe state, and recovery path.
+- Keep the factory printer recoverable. Prefer external fixtures and reversible attachments. Do not drill, cut, glue, or permanently modify the Mars 5 Ultra unless the owner explicitly authorizes that specific change.
+- Never replace the factory carriage springs, leveling hardware, or load path based only on nominal CAD. Require measured post locations, load-path review, LCD/tramming checks, and a reversible test plan.
+- Disable the flipper/servo path until its complete kinematic chain, mounting, grip retention, travel limits, collision envelope, Z-park sensing, and emergency stop are independently reviewed and bench-tested.
+- Do not use a GPIO state or printer idle status as the sole safety interlock for hazardous motion. A printer's idle state does not prove physical Z height.
+- Provide a physical, normally-closed emergency-stop strategy that removes actuator energy. Consider what happens to the PCB if vacuum power is lost.
+- Keep the printer lid closed during UV exposure. Protect eyes and skin from 405 nm UV. Do not bypass factory shielding or lid interlocks.
+- Do not publish or recommend a homemade hydrochloric-acid / hydrogen-peroxide etchant recipe. Use a commercial etchant with its SDS and manufacturer's instructions.
+- Follow resin/solvent/etchant SDS requirements for PPE, eye protection, ventilation, skin contact, storage, spill response, and waste disposal. Keep resin and cleaning solvents away from printer electronics and optics.
+- Do not prescribe resin pigment, cure, bake, solvent-strip, or etch conditions as qualified until supported by the exact manufacturer's instructions and sacrificial-coupon tests.
+- Do not assume a series diode on the ESP32 5 V feed guarantees USB/VBUS isolation. Verify the exact board power path and design deliberate power muxing/isolation.
+- Specify TMC2209 current using the exact breakout's sense-resistor value, motor rating, and thermal conditions. A generic Vref value is not sufficient.
+- Prefer short sequential terminal commands with visible output. Avoid opaque command chains; verify command paths, capitalization, options, branch names, and tool versions. Do not use force-push or destructive Git operations to conceal/recreate state.
+- Review the final diff, working tree, generated files, test results, and documentation consistency before reporting.
 
-1. `AGENTS.md`
-2. `README.md`
-3. `docs/PROGRESS_AND_HANDOFF.md`
-4. `docs/REVIEW_AND_REFINEMENT_PLAN.md`
-5. `docs/VERIFICATION_MATRIX.md`
-6. `docs/BOM_and_Wiring.md`
-7. The specific CAD, firmware, or script files being changed.
-8. The relevant upstream manufacturer / protocol documentation.
+## 8. Keep AGENTS.md current as the project evolves
 
-Use the most specific and most recently verified documentation when summaries overlap. Update the progress and handoff documents when the implementation or evidence state changes.
+- Treat this file as living operational guidance, not a one-time policy snapshot. When work reveals a durable project-specific rule, corrected path/command, new build/test entry point, changed dependency, emulator limitation, hardware constraint, recurring failure, security boundary, or useful workflow preference, assess whether AGENTS.md should change.
+- Update the narrowest applicable AGENTS.md in the same workstream/session once the change is verified. Put subtree-specific rules in a nested file; keep repository-wide rules here. Do not duplicate inherited rules.
+- Keep instructions evidence-based and actionable. Prefer a concise rule and a pointer to an authoritative design/procedure document over copying long explanations or volatile status.
+- Remove or revise obsolete, contradicted, overbroad, or disproven instructions when new evidence supersedes them. Check related docs and nested guidance for conflicts.
+- Do not add one-off task notes, guesses, personal commentary, or temporary debugging steps. Record transient findings in progress/handoff documentation.
+- Verify referenced files, commands, workflow names, branch names, and dependency versions against the current tree before recording them. Include AGENTS.md maintenance in the diff review and handoff for substantial work.
 
-## System boundaries and architecture
+## Project-specific rules
 
-Keep these responsibilities distinct:
+### Project purpose and operating boundary
 
-- **CAD:** printable fixtures and enclosures, with explicit datums, tolerances, material assumptions, and export modes.
-- **Exposure generation:** KiCad artwork normalization, board registration, polarity, mirroring, panel bounds, pixel mapping, and conversion to the printer's native format.
-- **Printer transport:** model-specific discovery, upload, status observation, and optional print start. Upload and print-start must remain separate operations.
-- **ESP32 firmware:** pump, vacuum, sensors, local controls, and any future motion/servo functions. The firmware must fail safe and must not assume that network commands are trustworthy.
-- **Process documentation:** resin handling, cleaning, UV cure, adhesion, etch, stripping, waste, PPE, and calibration.
+This is an experimental MSLA contact-lithography / PCB masking station built around the Elegoo Mars 5 Ultra. The system is intended to prepare PCB artwork, dispense a UV-curable resist film, expose that film using the monochrome LCD, and support controlled board handling. Keep the work staged: image preparation, fixture fit, dispensing, exposure chemistry, printer integration, and double-sided handling are separate qualification gates.
 
-Do not infer printer Z position from an idle/ready status bit. Do not treat an SDCP protocol description for another Elegoo model as proof of Mars 5 Ultra compatibility.
+The Mars 5 Ultra's published LCD specification is 8520 × 4320 pixels at 18 µm nominal pixel pitch and 405 nm illumination. Treat this as nominal pixel geometry only: it does not establish copper line/space capability, optical contrast at the board plane, or cured-resist resolution. Establish those experimentally with measured coupons.
 
-## Mandatory safety gates
+### Source baseline and documentation precedence
 
-### Printer and UV
+- Read the root README and `docs/PROGRESS_AND_HANDOFF.md`, `docs/REVIEW_AND_REFINEMENT_PLAN.md`, `docs/VERIFICATION_MATRIX.md`, and `docs/BOM_and_Wiring.md` before substantial work.
+- The refined archive imported for this project is the implementation baseline. The PDF handoff is older; do not copy code snippets from it over newer source without comparison.
+- The current handoff reports **zero physical caliper fields confirmed**. Treat all vat, carriage, hood, platen, flipper, and pump dimensions as ASSUMPTION until measurements are entered with date, instrument, method, and evidence.
+- The handoff includes claimed browser/host and coupon results for which raw scripts, logs, images, or measurement records are not yet present in the archive. Preserve these as reported claims, not independently verified results, until evidence is added.
+- Maintain one source of truth for each firmware build. `firmware/platformio/src/main.cpp` is the PlatformIO build source; the legacy `firmware/resin_and_vac_webui.ino` must not silently diverge. Update both deliberately or retire the legacy copy with a documented migration.
 
-- Never send a print-start, motion, lift, flip, or other state-changing printer command during static review or CI.
-- Do not use the live Mars 5 Ultra as a test fixture for protocol experiments. Use captured responses, mocks, or a spare/non-production device first.
-- Keep the printer lid closed during UV exposure. Do not bypass factory UV shielding or interlocks.
-- Do not claim that software telemetry proves physical Z height, board retention, or completed separation.
-- A printer command requires model/firmware-specific protocol evidence, explicit operator intent, bounded timeouts, and a verifiable postcondition.
-- The SDCP uploader must not expose a default path that starts a print. Upload-only is the safe default.
+### Required evidence labels
 
-### Mechanical and electrical
+Use these labels consistently:
 
-- Do not replace the factory carriage springs, level hardware, or load path based solely on nominal CAD. Any rigid spacer design requires measured post locations, load-path review, LCD/tramming checks, and a reversible test plan.
-- Disable the flipper/servo path until its full kinematic chain, mounting, grip retention, travel limits, collision envelope, Z-park sensing, and emergency stop have been independently reviewed and bench-tested.
-- Do not use a GPIO state as the only safety interlock for hazardous motion.
-- Include a physical, normally-closed emergency-stop strategy that removes actuator energy. Consider the failure state of the vacuum-held PCB when power is removed.
-- Check the exact ESP32-S3 board schematic and pinout before assigning pins. Avoid strapping pins unless boot behavior is explicitly designed and tested.
-- Do not assume a series diode on the external 5 V feed guarantees USB/VBUS isolation. Verify the actual board power path and provide a deliberate power-mux or isolation design.
-- Specify TMC2209 current limits using the exact driver's sense-resistor value, motor rating, thermal conditions, and supply; a generic Vref value is not sufficient.
+- **ASSUMPTION** — design parameter not measured or verified.
+- **DOCUMENTED** — supported by current manufacturer or protocol documentation; record revision/date and model scope.
+- **STATIC-VERIFIED** — checked by tests, code inspection, CAD compilation, or static analysis.
+- **SIMULATED** — evaluated in CAD, numerical analysis, or emulator; state limitations.
+- **BENCH-VERIFIED** — tested on the actual external fixture/electronics, safely isolated from printer control.
+- **PRINTER-VERIFIED** — tested on the actual Mars 5 Ultra with model/firmware/setup/method and preserved evidence.
 
-### Resin, etchant, and waste
+Never promote a claim without new evidence. A generated STL is not a fit test. An upload ACK is not print acceptance. A status bit is not a physical sensor.
 
-- Do not publish or recommend a homemade hydrochloric-acid / hydrogen-peroxide etchant recipe. Use a commercial etchant with its SDS and manufacturer instructions.
-- Do not treat the printer vat, FEP, LCD, or printer enclosure as a chemical processing vessel. Keep resin and cleaning solvents contained and away from printer electronics and optics.
-- Do not prescribe thermal bake, solvent strip, pigment, or post-cure settings as qualified until supported by the exact resin manufacturer's guidance and coupon testing.
-- Follow the resin and solvent SDS, use suitable gloves/eye protection/ventilation, prevent skin contact, and segregate uncured resin and contaminated solvent for proper disposal.
-- Protect eyes and skin from 405 nm UV. Do not expose an operator during open-lid testing.
+### CAD and mechanical design
 
-## Engineering workflow
+- Keep explicit datums and coordinate frames. Identify whether coordinates are LCD-centred, vat-centred, carriage-centred, or fixture-local.
+- Use parametrized dimensions only when they represent measured or intentionally assumed values; label each parameter accordingly.
+- Compile every `export_part` value in CI. Check empty outputs, mesh bounds, watertightness, and intended number of connected bodies. Separate print-in-place geometry from intentionally separate hardware.
+- Do not label multiple disconnected shells as a complete assembly unless the assembly method and fasteners are specified.
+- Validate printed material, print orientation, tolerances, creep, solvent exposure, resin exposure, load, and temperature on coupons before production use.
+- Keep the carriage platen, spring spacers, and flipper as separate mechanical decisions. The spring-lockout spacers and flipper are disabled/unqualified concepts until a mechanical review and physical load-path test are complete.
 
-### Phase 0 — establish a trustworthy baseline
+### Firmware and electrical controls
 
-- Import and preserve the supplied refined archive without silently changing its contents.
-- Record the original archive checksum, file inventory, and import commit.
-- Record toolchain and dependency versions.
-- Make all unverified dimensions and protocol assumptions explicit.
-- Reproduce the current compile/render results before changing geometry or behavior.
+- Keep remote actuator commands disabled by default until authentication, network isolation, local arming, range limits, timeout behavior, watchdog handling, and physical emergency-stop behavior are implemented and tested.
+- Never start a Wi-Fi access point with an open/default password while actuator endpoints are available.
+- Validate all HTTP arguments (finite values, allowed ranges, operation state, and request method); reject invalid requests without actuating hardware.
+- Treat pump, vacuum, and servo actions as mutually interlocked state-machine operations. Avoid unbounded blocking loops and ensure emergency-stop checks remain responsive during every operation.
+- Require edge-triggered/debounced local button handling; a held button must not repeatedly toggle a state unintentionally.
+- Document active levels, pull-ups/pull-downs, connector pin numbers, external driver circuitry, fusing, wire gauge, supply ratings, and the exact SuperMini variant.
+- The exact board schematic must establish whether USB and external 5 V can back-feed each other. A series diode in the buck path alone is not accepted as proof of USB isolation.
+- Do not infer physical UV detection or Z position from unvalidated GPIO inputs. Specify the sensor, conditioning, fail state, wiring, and bench test.
 
-### Phase 1 — static validation and risk reduction
+### Exposure generation and file formats
 
-- Fix deterministic source defects first (empty CAD exports, invalid parameter handling, missing checks, unsafe default states).
-- Add tests for coordinate transforms, image bounds, line polarity/mirroring, parameter ranges, and uploader behavior using mocks.
-- Compile every CAD export mode and confirm outputs are non-empty. Check intended disconnected-part counts and mesh validity where applicable.
-- Compile firmware in CI, but keep hardware qualification separate.
-- Keep printer control disabled until model-specific protocol behavior and safety postconditions are established.
+- Test the full 8520 × 4320 image geometry, pixel pitch, board datum, origin, X/Y offsets, clipping, polarity, and front/back mirroring.
+- Treat 18 µm pixel pitch as sampling, not proven process resolution. Use calibrated line/space coupons and record measured results.
+- Make exposure time, light-off delay, bottom-layer behavior, layer height, and file-format version explicit configuration. Never patch undocumented binary offsets without a versioned parser/writer and round-trip tests.
+- Confirm the exact UVtools command name, version, accepted input type, options, and generated file validity in CI or a pinned environment. Do not assume an older `uvtools` invocation works with current `UVtoolsCmd`.
+- Keep image generation and printer upload as separate stages. Do not include printer start commands in image-generation tests.
 
-### Phase 2 — subsystem bench qualification
+### Printer protocol and network operations
 
-- Verify power rails, USB isolation, actuator driver current, emergency stop, sensor polarity, and fault behavior with printer control disconnected.
-- Calibrate dispense volume gravimetrically over repeated doses and multiple volumes.
-- Characterize vacuum hold and release with representative PCB coupons.
-- Measure the fixture against the actual printer and verify that it cannot contact the LCD, FEP, vat seal, camera, heater, hood, or Z-column.
-- Test resist adhesion, exposure dose, resolution, development/cleaning, etch resistance, and stripping on sacrificial coupons.
+- Treat SDCP documentation as model- and firmware-specific. A protocol description for Centauri Carbon or another Elegoo device does not establish Mars 5 Ultra semantics.
+- Default to read-only discovery/status. Unit and CI tests must use mock sockets, HTTP, and WebSocket servers.
+- Upload must validate file existence, format, exact file size/hash, every chunk response, transfer completion, and printer-side file verification where a supported readback/status operation exists.
+- Correlate WebSocket replies with request IDs and distinguish ACK, queue acceptance, print-start status, exposure state, and completion.
+- No print-start, Z-motion, or dual-side automation is permitted until the exact Mars 5 Ultra command payload, status states, timing, recovery behavior, and safe postconditions are captured and reviewed.
+- Validate both side files and all required hardware states before beginning any multi-stage operation. Do not begin Side 1 if Side 2 or a later operation is already known to be invalid.
+- Keep SDCP and ESP32 services on a trusted isolated LAN. Do not commit printer IPs, IDs, or network credentials.
 
-### Phase 3 — printer integration
+### Resin and PCB process
 
-- Validate read-only discovery and status observation first.
-- Verify upload integrity independently from print start.
-- Use model-specific firmware/protocol captures; document request IDs, response codes, status transitions, timeouts, and recovery behavior.
-- Require explicit physical checks before any printer state change.
-- Begin with an unmodified, non-production test file and conservative settings.
+- Manufacturer resin guidance takes precedence over undocumented handoff settings. Record resin product/version, batch, temperature, pigment/ink identity and concentration, layer thickness, exposure dose, wash solvent/time, cure wavelength/time, and coupon results.
+- Siraya Tech Blu Clear V2 manufacturer information must be checked for each process revision. Its stated HDT and post-cure/cleaning recommendations do not establish that a high-temperature bake or acetone strip is compatible with this specific cured thin-film process.
+- Do not use a 100–140 °C bake or acetone strip as a qualified step without resin-maker confirmation and controlled coupon evidence.
+- Avoid arbitrary “drops per 10 mL” pigment concentration as a reproducible specification. Record mass or calibrated volume and the exact ink product; verify its 405 nm optical transmission and cure impact.
+- Dose calculations based on board area × wet-film thickness are geometric starting points only. Calibrate the actual pump gravimetrically and record delivery repeatability, priming, suck-back, line compliance, and fluid temperature.
+- Use a commercial etchant and its SDS/instructions. Do not include a hydrogen-peroxide / hydrochloric-acid mixing recipe.
+- Record actual line width, isolation gap, edge undercut, adhesion, pinholes, etch resistance, residue, and stripping results for each coupon. Do not claim PCB process capability from display pixel pitch or a single visual pass.
 
-### Phase 4 — process and system qualification
+### Required tests and handoff
 
-- Record repeatability, dimensional accuracy, minimum isolated line/space, yield, edge quality, board flatness, residue, peel force, and failure cases.
-- Qualify front and back processes independently before attempting automation.
-- Keep dual-sided flip automation disabled until all mechanical and interlock requirements pass.
-- Publish a reproducible, evidence-backed SOP only after the process is repeatable.
-
-## Required verification
-
-Run the checks relevant to the change and report the exact commands and results:
-
-- Python syntax/import checks and pytest.
-- OpenSCAD compilation for every exported part / parameter mode.
-- PlatformIO firmware build for the exact configured target.
-- Static lint/type checks where configured.
-- Mocked network/protocol tests; CI must never contact or control a physical printer.
-- Image/conversion tests that validate the complete output dimensions, polarity, registration, mirroring, and checksums.
-- Documentation consistency checks for pin maps, units, source versions, evidence labels, and safety statements.
-
-A skipped test is not a pass. Missing tools, unavailable hardware, or network restrictions must be stated clearly. Do not describe a build as passing when it was not run.
-
-## Change and branch discipline
-
-- Use focused branches and commits with descriptive messages.
-- Read the current branch and working-tree state before editing; do not discard user changes.
-- Keep generated STLs, machine-specific captures, printer credentials, Wi-Fi passwords, and resin exposure outputs out of Git unless explicitly intended and sanitized.
-- Never commit Wi-Fi credentials, API tokens, printer identifiers from private networks, or other secrets.
-- Add source files, tests, and documentation in the same change when possible.
-- Do not add speculative hardware support or undocumented pin assignments.
-- Preserve compatibility only when it is tested; otherwise document the migration path.
-
-## Documentation and handoff requirements
-
-Maintain these files as the authoritative project record:
-
-- `docs/PROGRESS_AND_HANDOFF.md` — current state, exact commit, completed work, tests actually run, blockers, and next actions.
-- `docs/REVIEW_AND_REFINEMENT_PLAN.md` — prioritized engineering plan and subsystem decisions.
-- `docs/VERIFICATION_MATRIX.md` — evidence level and status for each critical claim.
-- `docs/BOM_and_Wiring.md` — parts, ratings, wiring, fusing, isolation, and board-specific caveats.
-
-At the end of each work session, update progress with:
-
-1. repository branch and commit;
-2. files changed and why;
-3. exact commands/tests run and their results;
-4. evidence level achieved;
-5. unresolved risks and decisions;
-6. the next safe, concrete task.
-
-Do not leave a status note that says “verified” without naming the verification method and preserving its output.
+- Python: compile scripts and run pytest; test coordinate transforms, bounds, argument validation, file hashing, chunk response handling, timeouts, and mocked protocol transitions.
+- CAD: OpenSCAD render all parts and modes; fail CI on empty geometry; inspect intended disconnected component counts and mesh integrity.
+- Firmware: PlatformIO compile for the exact configured ESP32-S3 target; run qemu_esp32 tests only where the peripheral model covers the behavior; separately record bench tests.
+- Printer: no live write/control in routine CI. Use captured fixtures and mocks; reserve hardware tests for an explicitly approved, supervised procedure.
+- Process: qualify coupon exposure, adhesion, cleaning, post-cure, etch, and strip conditions before publishing them as an SOP.
+- Update progress, review plan, and verification matrix with exact evidence, command output, CI links, blockers, and next safe steps.
