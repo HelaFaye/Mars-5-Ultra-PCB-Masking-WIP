@@ -98,11 +98,24 @@ Choose and document one topology before detailed mating CAD:
 
 A hybrid is acceptable only when its board-transfer mechanism and datum preservation are explicitly drawn and verified. The current CAD implements neither complete topology.
 
-## 5. Vat support and controlled separation
+## 5. Factory tilt-release mechanism: characterize before adding hardware
 
-A future removable external vat cradle may use a left-side pivot and controlled right-side displacement, as described in the handoff, but it must include positive vat restraint, a defined pivot and bearing, exposure-position locking, independent travel stops, a controlled return, resin containment, full collision clearance, and supervised manual recovery after power loss.
+The Mars 5 Ultra already has a factory tilt-release mechanism. ELEGOO's product page identifies tilt-release as a model-specific feature and describes it as the mechanism that peels a layer from the release film. An independent review describes the vat tilting after each layer and shows normal/tilted positions; it also notes clearance around the tank for articulation.
 
-No hinge, cam, actuator, lock, return spring, or cradle dimension is specified here. Derive these from measured hardware and load analysis. Do not add powered vat motion until passive containment, stops, and manual recovery are reviewed.
+Sources:
+- ELEGOO, Mars 5 Series / Mars 5 Ultra feature description: https://www.elegoo.com/pages/elegoo-mars-5-series
+- 3DWithUs, Mars 5 Ultra review, section “Tilting Vat and Drip Tray”, updated 4 May 2025: https://3dwithus.com/elegoo-mars-5-ultra-review-plug-and-play-printing
+
+This changes the mechanical priority: **do not design or install a second vat hinge/cradle as the default peel mechanism.** First inspect and characterize the OEM motion. The public material confirms that the vat tilts, but does not provide a dimensioned pivot axis, angular travel, force, swept volume, attachment interface, or supported external load. Do not derive those values from marketing images.
+
+Required investigation:
+- identify the moving vat subassembly and its pivot/support interfaces without disassembling or forcing the printer;
+- determine the full normal-to-release swept envelope, motion direction, clearance gap, and return path from approved observation or documentation;
+- determine whether the registration frame, tubing, vacuum lines, board carrier, and any external fixture move with or clear the vat throughout that envelope;
+- assess whether the native tilt-release cycle can perform a controlled PCB/FEP peel without changing the OEM load path or exceeding the fixture's retention capability;
+- keep printer commands and print-start disabled until Mars 5 Ultra-specific file/protocol behavior and the intended single-layer process are separately verified.
+
+Only consider an external support or cradle if evidence shows that the OEM mechanism cannot meet the process requirement. Any supplemental structure must preserve the factory motion, avoid restraining the vat, include containment and manual recovery, and be reviewed for dynamic clearance. Do not add a powered second tilt axis.
 
 ## 6. Vacuum retention failure analysis
 
@@ -138,3 +151,12 @@ Before releasing mating CAD, record dated measurements for active LCD area and c
 Each record must include instrument, method, raw values, units, resolution or uncertainty, photographs, date, and operator. No physical measurement record is present in the current repository.
 
 Use sacrificial coupons to measure registration error, exposed polarity, edge/feature bias, dose, adhesion, etch resistance, and stripping. Independently measure board movement, peel force, vacuum decay, and fault response. CAD renders, static image tests, and CI do not satisfy these physical gates.
+
+
+## 9. References and source scope
+
+- ELEGOO's official product/series page lists 8520 × 4320 resolution, 18 µm XY resolution, 405 nm source, and the Mars 5 Ultra tilt-release feature: https://www.elegoo.com/pages/elegoo-mars-5-series
+- ELEGOO Mars 5 Ultra product specification: https://www.elegoo.com/products/mars-5-ultra-9k-7inch-monochrome-lcd-resin-3d-printer
+- Independent mechanical review documenting vat tilt during release and clearance around the vat: https://3dwithus.com/elegoo-mars-5-ultra-review-plug-and-play-printing
+
+The manufacturer feature description is authoritative for the existence of tilt-release and optical specifications. The independent review is supporting evidence for visible motion behavior, not a replacement for a manufacturer mechanical drawing. Neither source establishes the exact motion envelope or external-fixture loads.

@@ -117,6 +117,7 @@ Never promote a claim without new evidence. A generated STL is not a fit test. A
 - Compile all CAD export modes and check non-empty output, bounds, intended connected-component count and mesh integrity. The current validator does not establish watertightness, fit, printability or strength.
 - Do not install rigid spring spacers or modify the factory carriage load path without measured post locations, load-path review, tramming checks and explicit approval.
 - The flipper is exploratory and incomplete. Keep servo/flip operation disabled until the complete pivot, drive, grip, stops, sensors, guarding, collision envelope and E-stop pass bench qualification.
+- The Mars 5 Ultra has a factory tilt-release mechanism. Inspect and characterize its complete vat-motion envelope before proposing an external cradle or attachment; never restrain or duplicate the OEM mechanism based on marketing images.
 - Resolve the side enclosure's disconnected bodies into a documented, fastened assembly before treating it as a complete enclosure.
 
 ### Firmware and electrical controls

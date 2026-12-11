@@ -20,7 +20,7 @@ The archive and PDF use these nominal values:
 
 Measure actual vat, slot, carriage, hood and clearance dimensions before printing fitting parts. Record measurement point, instrument, date and photographs. Do not describe these values as verified until evidence is attached.
 
-The vat-mounted jig and direct-carriage platen are separate fixture concepts. No common board-transfer datum or measured transform connects them. See [Mechanical and Optical Interface Contract](MECHANICAL_OPTICAL_INTERFACE.md); do not combine their nominal origins or use the current geometry as a complete station assembly.
+The vat-mounted jig and direct-carriage platen are separate fixture concepts. No common board-transfer datum or measured transform connects them. See [Mechanical and Optical Interface Contract](MECHANICAL_OPTICAL_INTERFACE.md); do not combine their nominal origins or use the current geometry as a complete station assembly. The Mars 5 Ultra also has a factory tilt-release mechanism; characterize its moving-vat envelope before attaching fixtures or proposing any supplemental cradle.
 
 ## 2. Current electronics concept and firmware state
 

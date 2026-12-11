@@ -31,7 +31,7 @@ The vat-mounted registration frame and direct-carriage vacuum platen are separat
 2. **Legacy network actuator control is unsafe.** The archived original sketch starts an open fallback AP and exposes unauthenticated pump/vacuum/servo endpoints. It is retained for provenance only; never build or flash it. The canonical PlatformIO source does not initialize Wi-Fi or a web server and hard-disables actuators at compile time. Do not add remote actuator control until authentication, network isolation, local arming, input validation, timeouts, physical E-stop and fault handling are designed and bench-tested.
 3. **Flipper mechanism is not complete.** The yoke and fork remain separate with no complete bearing/pivot, torque-transfer linkage, constrained jaw actuation, verified grip force, travel feedback or validated mounting stack. Treat the CAD as an exploratory concept only.
 4. **Chemical etch recipe must be removed.** Do not publish a hydrogen-peroxide / hydrochloric-acid recipe. Specify a commercial etchant and its SDS / manufacturer's procedure.
-5. **Tilt-release vat mechanism is missing from the imported design.** The handoff describes a right-side vat drop with a left hinge, but the imported CAD/BOM does not define a complete hinge, cam/actuator, vat restraints, hard stops, locking, controlled return or spill containment. Treat the peel mechanism as unimplemented; do not improvise a mechanism on the printer.
+5. **Do not duplicate the factory vat-tilt mechanism.** ELEGOO documents tilt-release on the Mars 5 Ultra; an independent review describes the vat tilting after each layer. The handoff's separate left-hinged external cradle is not the default design direction. Characterize the OEM motion, pivot, swept envelope, attachments and load path first. The available sources do not provide dimensioned kinematics. Keep printer control disabled; only consider a supplemental cradle if OEM motion cannot satisfy the PCB process and the supplemental structure preserves factory movement.
 
 ### P1 — correct deterministic engineering defects
 
@@ -79,7 +79,8 @@ The vat-mounted registration frame and direct-carriage vacuum platen are separat
 - [x] Compile every configured CAD export mode locally.
 - [ ] Resolve enclosure assembly method and flipper kinematics.
 - [ ] Select one board-support topology and define the datum/transfer interface between the vat-mounted frame and carriage platen.
-- [ ] Design the reversible vat-tilt cradle/hinge/lock/return system; verify resin containment and clearance before actuation.
+- [ ] Inspect and characterize the Mars 5 Ultra OEM tilt-release motion and full swept envelope before designing additional vat hardware.
+- [ ] Only consider a supplemental external cradle if the OEM mechanism is inadequate and the design preserves factory movement, load path, containment and recovery.
 - [ ] Add connected-component and true mesh/watertightness validation.
 
 ### Milestone C — process image pipeline
