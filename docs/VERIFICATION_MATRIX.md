@@ -410,6 +410,7 @@ The preliminary concept does not alter the legacy vat jig, direct-carriage plate
 |---|---|---|
 | Cassette K perimeter frame | OpenSCAD export mode 1; expected one connected watertight component | PRELIMINARY-CONCEPT; no fit/strength or print qualification |
 | Replaceable pusher shoe profiles | OpenSCAD export mode 3; expected three disconnected watertight components | PRELIMINARY-CONCEPT; profile mockups only, exploded in assembly preview, no mating guide/channel or preload hardware |
+| Clip-to-pusher station spacing | OpenSCAD assertions compare clip-body footprints with the B/C pusher axes | STATIC-VERIFIED nominal spacing only; does not check tolerances, actual PCB edge keepouts, clip strength or installed motion |
 | Datum A support shelves | Three integrated underside shelves | Concept topology only; contact load distribution and board flatness untested |
 | Datum B/C locator shoulders | Two left-edge B contacts and one near-edge C contact | Fixed-stop concept only |
 | Lateral preload | Two right-edge and one far-edge horizontal pusher bores; export mode 3 renders three separate replaceable-shoe profile mockups | Shoe profiles are standalone/exploded only; guide channels, retainers, screw/cartridge, travel, contact material, force and approved board edge zones remain unmodeled/unselected |

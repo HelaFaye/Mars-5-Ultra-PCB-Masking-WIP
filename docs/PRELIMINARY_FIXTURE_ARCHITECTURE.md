@@ -239,6 +239,8 @@ The first geometry study is in `cad/mars5_pcb_carrier_cassette.scad`. It models 
 | Frame border | 10.0 mm | CONCEPT PARAMETER |
 | Support shelf overlap | 6.0 mm | ASSUMPTION |
 | Clip overlap | 1.5 mm | ASSUMPTION; must remain inside a board-defined inactive edge region |
+| Right-edge clip stations | y = ±0.4 × example board height (±20 mm default) | ASSUMPTION; offset from B pusher axes to avoid nominal interference |
+| Far-edge clip station | x = −⅓ × example board width (−23.33 mm default) | ASSUMPTION; offset from C pusher axis to avoid nominal interference |
 | Clip hole | 3.2 mm | Placeholder only; no screw, thread, nut, insert or retention load has been selected |
 | Side-pusher bores | 3 × 3.2 mm | Bore placeholders only; no thread/insert/screw has been selected |
 | Pusher shoe face | 6.5 × 0.9 × 0.8 mm | ASSUMPTION; illustrative face length, thickness and height only |
@@ -258,7 +260,9 @@ The next pusher iteration should use three **guided, replaceable edge shoes** ra
 - The screw head remains accessible from the outside of the cassette. A positive travel stop limits shoe overtravel once travel is determined from the controlled PCB drawing and tolerance stack. The pusher is for seating the board against the fixed datums, not flattening a bowed board.
 - An M3 machine-screw/insert family may be evaluated for packaging, but **is not selected**. The present 3.2 mm bores are generic placeholders, not an M3 drawing callout. No nut/insert dimensions, screw length/tip, pitch, adjustment range, stop travel, preload force, torque, spring rate, contact material, coating, or chemical compatibility is established.
 
-This is a design direction only, not an implemented or tested mechanism. The current bore and visual placeholder geometry must remain PRELIMINARY-CONCEPT; do not fabricate it. Before converting the direction to CAD, obtain the PCB edge/keepout drawing, select candidate hardware from manufacturer drawings, and verify that shoe travel, board-edge contact height, and tool access are compatible with the actual cassette envelope.
+The first profile-only shoe mockup is now in export mode 3. It has two B-edge shoe solids and one C-edge shoe solid, each with a rounded contact-face placeholder, slider body and asymmetric key profile. The assembly preview shows them exploded clear of K. The model has no mating guide channels, removable retainers, adjuster screw or thread cartridge; no shoe is shown installed or moving in the cassette. All dimensions are ASSUMPTION placeholders.
+
+This remains a concept-only shape study, not an implemented or tested mechanism. The current bore and shoe profile geometry must remain PRELIMINARY-CONCEPT; do not fabricate it. Before adding guide channels or retention hardware, obtain the PCB edge/keepout drawing, select candidate hardware from manufacturer drawings, and verify shoe travel, board-edge contact height and tool access against the actual cassette envelope.
 
 The printer adapter A is intentionally absent. K's outer perimeter is reserved as a future dock datum region, but there is no defined clamp, fastener pattern, build-plate contact surface, allowable load, or Z offset.
 

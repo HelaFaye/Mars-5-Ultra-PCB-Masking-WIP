@@ -43,6 +43,10 @@ pusher_shoe_body_height_mm = 1.2;
 pusher_shoe_key_width_mm = 0.65;
 pusher_shoe_key_height_mm = 0.25;
 pusher_shoe_body_overlap_mm = 0.2;
+// Keep clip fastener stations away from the lateral pusher axes.
+// Fractions are layout assumptions, checked below against the pusher bore envelope.
+right_clip_station_y_mm = board_height_mm * 0.4;
+far_clip_station_x_mm = -board_width_mm / 3;
 clip_vertical_gap_mm = 0.25;   // ASSUMPTION; retention play, not clamp preload
 clip_thickness_mm = 2.0;
 
@@ -86,6 +90,12 @@ assert(pusher_shoe_key_width_mm > 0 && pusher_shoe_key_height_mm > 0,
        "pusher shoe key dimensions must be positive");
 assert(pusher_shoe_body_overlap_mm > 0,
        "pusher shoe body/face overlap must be positive");
+assert(abs(right_clip_station_y_mm - board_height_mm / 4)
+       > clip_width_mm / 2 + pusher_bore_d_mm / 2,
+       "right-edge clip footprint overlaps a B-edge pusher axis");
+assert(abs(far_clip_station_x_mm)
+       > clip_width_mm / 2 + pusher_bore_d_mm / 2,
+       "far-edge clip footprint overlaps the C-edge pusher axis");
 assert(clip_vertical_gap_mm >= 0, "clip_vertical_gap_mm cannot be negative");
 assert(clip_thickness_mm > 0, "clip_thickness_mm must be positive");
 
@@ -105,13 +115,13 @@ module frame_ring() {
 
     // Three vertical placeholder holes for removable edge-retention clips.
     // Hole diameter is illustrative and no screw/nut/thread system is chosen.
-    for (y_pos = [-board_height_mm / 4, board_height_mm / 4])
+    for (y_pos = [-right_clip_station_y_mm, right_clip_station_y_mm])
       translate([board_width_mm / 2 + board_xy_clearance_mm
                  + frame_border_mm * 0.65,
                  y_pos, -0.1])
         cylinder(d = clip_fastener_hole_d_mm, h = rail_height + 0.2);
 
-    translate([0,
+    translate([far_clip_station_x_mm,
                board_height_mm / 2 + board_xy_clearance_mm
                + frame_border_mm * 0.65, -0.1])
       cylinder(d = clip_fastener_hole_d_mm, h = rail_height + 0.2);
@@ -209,13 +219,13 @@ module right_edge_clip(y_pos) {
 
 module far_edge_clip() {
   difference() {
-    translate([-clip_width_mm / 2,
+    translate([far_clip_station_x_mm - clip_width_mm / 2,
                board_height_mm / 2 - clip_lip_mm,
                rail_top_z])
       cube([clip_width_mm,
             board_xy_clearance_mm + frame_border_mm + clip_lip_mm,
             clip_thickness_mm]);
-    translate([0,
+    translate([far_clip_station_x_mm,
                board_height_mm / 2 + board_xy_clearance_mm
                + frame_border_mm * 0.65,
                rail_top_z - 0.1])
@@ -224,8 +234,8 @@ module far_edge_clip() {
 }
 
 module retention_clip_set() {
-  right_edge_clip(-board_height_mm / 4);
-  right_edge_clip(board_height_mm / 4);
+  right_edge_clip(-right_clip_station_y_mm);
+  right_edge_clip(right_clip_station_y_mm);
   far_edge_clip();
 }
 
