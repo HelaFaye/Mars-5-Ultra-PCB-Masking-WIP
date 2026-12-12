@@ -198,7 +198,9 @@ def test_preliminary_carrier_has_matching_guides_and_unthreaded_adjuster_access(
     source = (Path(__file__).resolve().parents[1] / "cad" / "mars5_pcb_carrier_cassette.scad").read_text()
     assert "module pusher_guide_axis_x" in source
     assert "pusher_guide_rear_wall_mm > 0" in source
-    assert "pusher_guide_top_web_mm > 0" in source
+    assert "pusher_guide_top_web_mm >= pusher_guide_top_web_min_mm" in source
+    assert "pusher_guide_floor_web_mm >= pusher_guide_floor_web_min_mm" in source
+    assert "guide_z_mid = z_mid - pusher_shoe_body_drop_mm" in source
     assert "pusher_keyway_clearance_mm" in source
     assert "unthreaded" in source.lower()
     assert "no adjuster screw" in source.lower()

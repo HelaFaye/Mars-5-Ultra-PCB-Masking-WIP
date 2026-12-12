@@ -581,15 +581,45 @@
         "evidence": "STATIC_VERIFIED",
         "note": "Derived from frame_border + shoe_body_overlap - shoe_body_length - guide_clearance for the example parameters only; not a selected insert length or qualified wall thickness."
       },
+      "pusher_shoe_body_drop": {
+        "value_mm": 0.6,
+        "evidence": "ASSUMPTION",
+        "note": "Illustrative vertical offset of the slider body/key below PCB mid-thickness. The broad contact face remains centred on PCB mid-thickness."
+      },
       "pusher_guide_top_web": {
-        "value_mm": 0.25,
+        "value_mm": 0.85,
         "evidence": "STATIC_VERIFIED",
-        "note": "Derived from rail_top_z minus the guide passage top for the current example values. The 0.25 mm ligament is thin and has no strength or printability qualification."
+        "note": "Source-derived top ligament after lowering the slider body/key by 0.60 mm. It clears the 0.80 mm geometry guard but has no material-specific strength or printability qualification."
+      },
+      "pusher_guide_top_web_min": {
+        "value_mm": 0.8,
+        "evidence": "ASSUMPTION",
+        "note": "Illustrative minimum geometric ligament guard; not a structural design allowable."
+      },
+      "pusher_guide_floor_web": {
+        "value_mm": 3.4,
+        "evidence": "STATIC_VERIFIED",
+        "note": "Source-derived material remaining below the lowered guide passage to the cassette underside for the current 4.0 mm base example. Not a strength result."
+      },
+      "pusher_guide_floor_web_min": {
+        "value_mm": 2.0,
+        "evidence": "ASSUMPTION",
+        "note": "Illustrative minimum floor-ligament guard; not a structural design allowable."
+      },
+      "pusher_shoe_face_body_overlap": {
+        "value_mm": 0.4,
+        "evidence": "STATIC_VERIFIED",
+        "note": "Source-derived vertical overlap between the lowered slider body and the centred contact-face profile. The CAD Boolean join is still not a strength qualification."
+      },
+      "pusher_shoe_min_face_body_overlap": {
+        "value_mm": 0.2,
+        "evidence": "ASSUMPTION",
+        "note": "Illustrative minimum geometric overlap guard to keep the shoe face joined to the lowered slider body."
       },
       "pusher_guide_profile": {
-        "value": "three open-entry body channels with lateral keyways and widened face apertures",
+        "value": "three open-entry body channels with lowered slider passages, lateral keyways and PCB-midplane contact-face apertures",
         "evidence": "PRELIMINARY_CONCEPT_ONLY",
-        "note": "Matching guideway cuts are included in the cassette frame export; they do not positively capture the shoe axially or establish a tolerance fit."
+        "note": "Slider bodies and keys are offset 0.60 mm below board mid-thickness to increase the rail-top ligament; the contact faces remain centred on the illustrative PCB thickness. This does not establish a tolerance fit or positive axial capture."
       },
       "pusher_adjuster_access": {
         "value": "three unthreaded coaxial access bores through the blind-end walls",
@@ -623,6 +653,7 @@
       "No build-plate adapter, printer datum, Z offset, vat/LCD clearance or motion envelope is modelled.",
       "CAD exports are classified PRELIMINARY-CONCEPT and are not fabrication or installation files.",
       "The frame contains three open-entry slider guides, lateral keyways and widened contact-face apertures; all clearances remain assumptions and do not establish tolerance fit.",
+      "The slider body/key centre is offset 0.60 mm below PCB mid-thickness while the contact face remains centred; source-derived roof/floor ligaments are geometric checks only, not strength or printability qualification."",
       "Three unthreaded coaxial access bores pass through the blind guide-end walls; the 3.2 mm diameter is a placeholder, not a screw or thread selection.",
       "No captured-thread cartridge, captive nut, adjuster screw, positive axial retainer, travel stop, torque or allowable board-edge force is modeled or selected.",
       "Pusher shoe contact dimensions are placeholders only; no contact material, chemical compatibility, board-edge contact band or force is selected."

@@ -417,7 +417,7 @@ Selected concept: a manually handled PCB-datum cassette K retained with the boar
 | Cassette dock | 3-2-1 seat with positive mechanical latch and asymmetric key | Dock geometry and repeatability not measured |
 | Printer interface | Reversible perimeter clamp adapter on the original removable build plate | Exact plate geometry, permissible load and deflection unknown; no installation authorized |
 | Public factory build-plate geometry search | ELEGOO product listing + V2 manual confirm alloy, quick release, self-levelling and insertion into a separate connecting block; Marathon OS STEP result is a Mercury X wash-station adapter | No factory plate dimensions/CAD found; third-party adapter bounds are not P geometry; keep coupling/transform gates blocked |
-| Replaceable lateral pusher shoes | Two B shoes and one C shoe now have matched open-entry body guides, lateral keyways and widened face apertures in frame export mode 1; shoe profiles remain export mode 3 | Geometry/clearances are assumptions; no axial capture, screw, replaceable thread cartridge, travel, contact material, force or approved edge keepout selected |
+| Replaceable lateral pusher shoes | Two B shoes and one C shoe now have matched open-entry body guides, lateral keyways and widened face apertures in frame export mode 1; shoe profiles remain export mode 3. Slider body/key is 0.60 mm below PCB mid-thickness; contact face remains centred. | Derived roof/floor ligaments are 0.85 / 3.4 mm and guarded by 0.80 / 2.0 mm geometric minima; all offsets/minima are assumptions, not structural allowables. No axial capture, screw, cartridge, travel, material, force or approved edge keepout selected. |
 | Handling | External three-pad passive catch tray; lift K out, manually invert on the bench, and reseat on the same pads | PRELIMINARY-CONCEPT; no positive indexing/retention, liner/chemical compatibility, spill rating, hinge or process qualification |
 | Initial process | One side, manual handling; manual unload/reload for opposite side | No flipper, pump, vacuum, printer connection, motion or exposure |
 | Factory hardware | Preserve original build-plate quick release, self-levelling parts, springs, carriage and vat tilt | Existing factory load path must not be modified |
@@ -517,3 +517,10 @@ Run: [49003966237](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/acti
 | PlatformIO | PASS | Generic `esp32-s3-devkitc-1` compile only; not exact SuperMini board or hardware qualification |
 
 The source-derived roof ligament above the pusher guide is 0.25 mm in the illustrative default and is protected by a positive-thickness assertion. This is not a strength or printability result. The manifest still reports **18 fit-input gaps** and **PHYSICAL FIT STATUS: NOT TESTABLE**. Adapter A, PCB contact keepouts, pusher retention and thread hardware remain unqualified.
+
+
+## Pusher guide section refinement — 2026-12-12
+
+The guide body's vertical centre is offset 0.60 mm below the illustrative PCB mid-thickness. The broad shoe face and its frame aperture remain centred on the PCB mid-thickness. In the current 70 × 50 × 1.6 mm example, this changes the source-derived roof ligament from 0.25 to **0.85 mm** and leaves **3.4 mm** of material below the guide to the cassette underside. The shoe body overlaps the contact-face profile vertically by **0.4 mm** so the two shapes remain joined in the concept geometry.
+
+OpenSCAD asserts a minimum 0.80 mm roof, 2.0 mm base floor and 0.20 mm face/body overlap. These thresholds are explicitly geometry guards only. They do not establish strength, fatigue, layer adhesion, print orientation, chemical compatibility or production tolerances. The new body-drop value and guard thresholds remain ASSUMPTION. Do not infer fabrication readiness from the positive sections or watertight mesh.
