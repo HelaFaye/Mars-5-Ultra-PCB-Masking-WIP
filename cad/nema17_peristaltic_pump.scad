@@ -7,7 +7,8 @@ stator_center_bore_d = 23.2;
 tube_channel_clearance = 0.3;
 rotor_plate_h = 2.5;
 rotor_pin_extra_h = 0.4;
-front_cover_h = front_cover_h;
+bearing_pin_diametral_clearance = 0.15;
+front_cover_h = 2.8;
 front_cover_center_bore_d = 18.0;
 housing_outer_w = 64.0;
 housing_h = bearing_h + 7.0;
@@ -38,13 +39,13 @@ module stator_housing() {
     for (sx = [-1, 1]) {
       translate([sx * (stator_inner_r - tube_od/2), -housing_outer_w/2 - 1, tube_channel_center_z])
         rotate([-90, 0, 0]) cylinder(d = tube_od + tube_channel_clearance, h = housing_outer_w/2 + 2);
-      translate([sx * (stator_inner_r - tube_od/2) - (tube_od*0.42), -housing_outer_w/2 - 1, 3.0 + bearing_h/2])
+      translate([sx * (stator_inner_r - tube_od/2) - (tube_od*0.42), -housing_outer_w/2 - 1, tube_channel_center_z])
         cube([tube_od * 0.84, housing_outer_w/2 + 2, housing_h]);
     }
     for (sx = [-1, 1], sy = [-1, 1]) {
       translate([sx * nema_bolt_sp/2, sy * nema_bolt_sp/2, -1]) cylinder(d = 3.4, h = housing_h + 2);
       translate([sx * nema_bolt_sp/2, sy * nema_bolt_sp/2, 4.0]) cylinder(d = 6.2, h = housing_h);
-      translate([sx * (housing_outer_w/2 - 4.5), sy * (housing_outer_w/2 - 4.5), 3.0])
+      translate([sx * (housing_outer_w/2 - 4.5), sy * (housing_outer_w/2 - 4.5), stator_floor_h])
         cylinder(d = 2.8, h = housing_h);
     }
   }
@@ -61,7 +62,7 @@ module rotor_carrier() {
           translate([rotor_orbit_r, 0, 0]) cylinder(d = bearing_id + 4.0, h = plate_h);
         }
         rotate([0, 0, i * 120]) translate([rotor_orbit_r, 0, plate_h])
-          cylinder(d = bearing_id - 0.15, h = bearing_h + rotor_pin_extra_h);
+          cylinder(d = bearing_id - bearing_pin_diametral_clearance, h = bearing_h + rotor_pin_extra_h);
       }
     }
     translate([0, 0, -1]) d_shaft_bore(hub_h + 2);
@@ -69,7 +70,7 @@ module rotor_carrier() {
 }
 
 module front_cover() {
-  cover_h = 2.8;
+  cover_h = front_cover_h;
   difference() {
     hull() {
       for (sx = [-1, 1], sy = [-1, 1])

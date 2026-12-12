@@ -16,7 +16,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CAD = ROOT / "cad" / "nema17_peristaltic_pump.scad"
-ASSIGNMENT = re.compile(r"^\\s*([A-Za-z_$][A-Za-z0-9_$]*)\\s*=\\s*(.*?)\\s*;\\s*(?://.*)?$")
+ASSIGNMENT = re.compile(r"^\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*(.*?)\s*;\s*(?://.*)?$")
 
 
 def _evaluate_numeric_expression(expression: str, values: dict[str, float]) -> float:
@@ -72,7 +72,7 @@ def read_scad_parameters(path: Path) -> dict[str, float]:
         "tube_id", "tube_od", "bearing_od", "bearing_id", "bearing_h",
         "rotor_orbit_r", "stator_floor_h", "stator_center_bore_d",
         "tube_channel_clearance", "rotor_plate_h", "rotor_pin_extra_h",
-        "front_cover_h", "front_cover_center_bore_d", "housing_outer_w",
+        "bearing_pin_diametral_clearance", "front_cover_h", "front_cover_center_bore_d", "housing_outer_w",
         "housing_h", "tube_channel_center_z", "rotor_hub_h",
         "nema_bolt_sp", "shaft_d", "shaft_flat_d", "stator_inner_r",
     }
@@ -143,7 +143,7 @@ def audit_pump(path: Path = DEFAULT_CAD) -> PumpAxialAudit:
     cover_clearance = offset
     pin_web_clearance = pin_web_upper_bound - offset
     radial_gap = p["stator_inner_r"] - (p["rotor_orbit_r"] + p["bearing_od"] / 2.0)
-    pin_diametral = p["bearing_id"] - (p["bearing_id"] - 0.15)
+    pin_diametral = p["bearing_pin_diametral_clearance"]
     hub_reach = p["housing_h"] - (offset + p["rotor_hub_h"]) + p["rotor_hub_h"]
 
     return PumpAxialAudit(

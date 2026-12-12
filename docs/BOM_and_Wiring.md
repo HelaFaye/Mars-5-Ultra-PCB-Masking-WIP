@@ -70,7 +70,7 @@ The flipper is exploratory. Do not enable servo or remote flip controls until a 
 
 ## 4.1 Peristaltic pump geometry audit — derived from current CAD only
 
-The current `cad/nema17_peristaltic_pump.scad` is three separate exports, not an assembly model. The following values are arithmetic from its nominal parameters, not measured fits or verified pump performance:
+The current `cad/nema17_peristaltic_pump.scad` is three separate exports, not an assembly model. Its axial dimensions and pin clearance have been named as top-level parameters so the static audit reads them directly. The following values are arithmetic from its nominal parameters, not measured fits or verified pump performance:
 
 | Relationship | Derived nominal result | Interpretation / evidence state |
 |---|---:|---|

@@ -562,3 +562,6 @@ The new static axial-envelope audit considers an inverted-stator hypothesis rath
 - Rotor offset is bounded by those constraints and the plate/cover datum.
 
 Current source parameters permit an axial offset interval 0.15–1.10 mm; midpoint 0.625 mm balances the limiting clearances. **Do not make this the released assembly transform yet.** The audit does not render/intersect the complete 3D assembly, resolve bearing retention, cover fastening, actual NEMA 17 shaft length/projection, motor envelope, tubing routing or validate roller/tube occlusion. Next, build a separate non-exporting assembly review scene using measured motor, bearing and tubing datasheets, then run solid-interference checks and physical coupon/flow testing.
+
+
+The pump audit must parse the named bearing-pin diametral clearance from the SCAD parameter block; do not duplicate the nominal 0.15 mm in Python. Keep the cover-height and all axial dimensions as source-owned parameters.

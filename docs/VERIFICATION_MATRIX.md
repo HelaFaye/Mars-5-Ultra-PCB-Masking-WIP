@@ -253,3 +253,6 @@ The current stator, rotor and cover are independent exports with no documented a
 | Tube OD minus radial gap | 2.25 mm | Intended compression/occlusion magnitude unknown |
 | Full 3D collisions, shaft fit, cover fasteners, tube path | NOT TESTED | Requires measured datasheets and 3D assembly review |
 | Pump torque, flow, fatigue, fluid compatibility | NOT TESTED | Requires isolated physical test and safety review |
+
+
+| Pump audit parameter traceability | REGRESSION TEST ADDED | Axial audit reads bearing-pin clearance and other key dimensions from named SCAD assignments, not duplicated Python literals |

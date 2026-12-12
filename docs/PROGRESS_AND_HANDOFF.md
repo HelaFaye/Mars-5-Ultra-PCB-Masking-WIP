@@ -565,3 +565,8 @@ A stator-inverted orientation hypothesis yields a nominal rotor offset range of 
 The midpoint candidate is Z=0.625 mm. At that point: cover gap 0.625 mm, pin/web clearance 0.475 mm, bearing/channel axial margin 0.475 mm, centre-height offset 0.875 mm. This is not a full 3D collision check and must not be treated as fabrication geometry. Actual motor/shaft dimensions, cover retention, bearing and tubing products, full tube path, clearances, torque and flow remain open. The script prints `NOT QUALIFIED` by design.
 
 Added tests verify source parameter extraction, the feasible range and candidate clearances, and rejection of arbitrary expressions. No pump CAD export mode or actuator code changed.
+
+
+### Pump audit implementation correction
+
+The first implementation pass exposed two source-edit defects before acceptance: the cover-height parameter became self-referential during a broad substitution, and the numeric assignment parser's regular expression was over-escaped. The follow-up fix restores `front_cover_h=2.8`, uses the named parameter in the cover module, names the 0.15 mm bearing-pin diametral clearance in SCAD, and corrects the parser. The audit now derives the clearance from the SCAD source instead of embedding it in the Python calculation. CI is required before this report is considered valid.
