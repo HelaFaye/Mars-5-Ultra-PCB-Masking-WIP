@@ -219,3 +219,12 @@ For every selected artwork or auto-included profile, compare the .gbrjob FilesAt
 
 
 Gerber Job FileFunction matching allows the known KiCad shorthand `Profile` in the job manifest to match `Profile,NP` in the Gerber X2 header. Copper layer/side labels remain exact and mismatches are rejected.
+
+
+### UVtools PCBExposure output semantics
+
+Keep these source-reviewed v7.2.1 contracts explicit:
+- A recognized `.gko` / `Edge_Cuts` / `Outline` / `Profile` file is a board-bounds reference and is excluded from generated exposure layers. It supports anchor/bounds, it is not a PCB image layer.
+- Top/Bottom artwork should normally be generated as separate output files for a controlled manual-flip workflow. Do not pass both sides together unless combining them into one mask is a deliberate, independently tested operation.
+- Excellon drill holes are black subtractive geometry after Gerber artwork and therefore require `MergeFiles=true`. If separate, the drill-only layer is empty and skipped.
+- The current wrapper refuses drill files without `--merge-files`, uses explicit `.gbrjob` FileFunction selection, rejects negative job/X2 FilePolarity, and checks FileFunction metadata against the real Gerber header.

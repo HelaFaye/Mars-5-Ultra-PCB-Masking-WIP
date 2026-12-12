@@ -509,3 +509,13 @@ The first CI run with the real Qwicktrace job caught a valid KiCad shorthand: th
 ## STL triangle-orientation validation — 2026-12-11
 
 The CAD mesh analyser now records oriented edge traversal in addition to edge incidence. A closed mesh edge must be used by exactly two faces in opposite directions; if both adjacent faces traverse the shared edge the same way, CI reports an orientation conflict. Added a reversed-tetrahedron regression alongside the valid closed tetrahedron, open triangle, disconnected solids and degenerate-facet fixtures.
+
+
+## UVtools PCBExposure source contract and CLI example — 2026-12-11
+
+Pinned UVtools v7.2.1 source review establishes:
+- `PCBExposureFile.IsBoardOutline` recognizes `.gko` or names ending in `Edge_Cuts`, `Edge-Cuts`, `Edge.Cuts`, `Outline`, or `Profile`. `ExecuteInternally` excludes these files from `orderFiles`; they are reference geometry for board bounds/anchor placement, not exposure layers.
+- `ValidateInternally` requires at least one non-outline artwork file. A non-centre anchor requires a board outline. The wrapper's outline filename validation matches this behavior.
+- `ExecuteInternally` first draws all non-outline artwork into a shared matrix, draws drills after artwork, flips the raster vertically once, then either emits individual layers (`MergeFiles=false`) or one composed exposure layer (`MergeFiles=true`). Excellon draws as black holes. If it is not merged, the drill-only layer is black-on-black and skipped as empty.
+- Consequently the wrapper rejects any Excellon input unless `--merge-files` is supplied. A separate output file per board side is the preferred manual-flip workflow; do not combine top/bottom copper in a single invocation unless superposition is intended and tested.
+- README includes a dry-run command for top copper plus separately supplied metric Excellon. This is not an execution result; it awaits the actual Mars 5 Ultra seed.

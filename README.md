@@ -14,7 +14,7 @@ The supplied refined archive is the implementation baseline. It is not a validat
 - The vat-mounted registration frame and carriage platen are not a unified assembly; board-transfer datums remain unimplemented. Characterize the Mars 5 Ultra's factory tilt-release before considering any additional vat mechanism.
 - Canonical firmware is a non-actuating, network-free compile baseline. The original firmware is archived and unsafe; do not build or flash it.
 - The SDCP utility is local-only metadata preflight. It does not contact, upload to, start, or monitor a printer.
-- `scripts/kicad_to_mars5_goo.py` and `scripts/generate_native_cal_goo.py` now produce PNG reference rasters only; they do not claim to encode `.goo`. `scripts/gerber_to_mars5_goo.py` wraps the source-reviewed UVtools v7.2.1 `UVtoolsCmd run <seed> PCBExposure -p FileArray=...` path for actual Gerber/Excellon files. It has structural tests, but no runtime-verified output exists until a valid Mars 5 Ultra seed is supplied. The manufacturer first-print guide references a `printing test` GOO file on the supplied USB as a candidate seed source.
+- `scripts/kicad_to_mars5_goo.py` and `scripts/generate_native_cal_goo.py` now produce PNG reference rasters only; they do not claim to encode `.goo`. `scripts/gerber_to_mars5_goo.py` wraps the source-reviewed UVtools v7.2.1 `UVtoolsCmd run <seed> PCBExposure -p FileArray=...` path for Gerber/Excellon inputs. It expands one `.gbrjob` only after explicit `--job-file-function` selections, auto-includes the profile as a board-bounds reference, rejects unsupported negative-polarity X2 layers, and requires `--merge-files` when Excellon is supplied so drill holes are composed into the Gerber raster. UVtools treats the profile as a board-bounds reference, not an exposure slice. The wrapper has fixture/regression tests but no runtime-verified output exists until a valid Mars 5 Ultra seed is supplied. The manufacturer first-print guide references a `printing test` GOO file on the supplied USB as a candidate seed source.
 - Automated tests and GitHub Actions cover Python checks, CAD export generation, and PlatformIO compilation; the exact SuperMini board and physical behavior remain unqualified.
 
 See the [refinement plan](docs/REVIEW_AND_REFINEMENT_PLAN.md), [verification matrix](docs/VERIFICATION_MATRIX.md), and [progress/handoff](docs/PROGRESS_AND_HANDOFF.md).
@@ -38,7 +38,7 @@ See the [refinement plan](docs/REVIEW_AND_REFINEMENT_PLAN.md), [verification mat
 
 ## Tooling
 
-Python raster tests use Pillow and `rsvg-convert`. UVtools v7.2.1 has been source-reviewed for the native Gerber/Excellon `PCBExposure` operation and its repeated `FileArray` CLI property. A new wrapper constructs that command without modifying its seed and warns that Excellon `InvertPolarity` defaults false. Runtime installation, a valid `.goo` seed, operation execution and round-trip validation remain outstanding. The two raster generators output PNG references only, not printer files. CAD validation uses OpenSCAD. Firmware compilation uses PlatformIO. The current generic ESP32-S3 board setting is provisional and must be reconciled with the exact SuperMini board revision before hardware use.
+Python raster tests use Pillow and `rsvg-convert`. UVtools v7.2.1 has been source-reviewed for the native Gerber/Excellon `PCBExposure` operation and repeated `FileArray` CLI properties. The wrapper keeps the seed immutable, requires explicit `.gbrjob` layer selection, rejects negative X2 FilePolarity that the CLI does not map to per-file inversion, and forces drill composition through `MergeFiles` whenever Excellon inputs are present. UVtools treats recognized profile/outline files as bounds references and omits them from exposure layers. Runtime installation, a valid `.goo` seed, operation execution and round-trip validation remain outstanding. The two raster generators output PNG references only, not printer files. CAD validation uses OpenSCAD. Firmware compilation uses PlatformIO. The current generic ESP32-S3 board setting is provisional and must be reconciled with the exact SuperMini board revision before hardware use.
 
 Record exact tool versions and commands in CI and handoff notes. A tool being available in a developer environment is not evidence that the target hardware works.
 
@@ -62,3 +62,20 @@ Record exact tool versions and commands in CI and handoff notes. A tool being av
 ## Prior-art source archive
 
 Immutable, license-preserving source snapshots for Photonic Etcher and QwicktracePCB/QwickFab—including their PCB exposure/alignment code and Qwicktrace's original exposure-table design exports—are archived under [`references/prior-art/`](references/prior-art/README.md). See its file-by-file blob provenance index and reuse boundaries before adapting code.
+
+
+### Native Gerber/Excellon preflight example
+
+After obtaining and verifying a genuine Mars 5 Ultra `.goo` seed, a top-copper-only dry run using a KiCad Gerber Job File plus its separate Excellon drill file is:
+
+```sh
+python scripts/gerber_to_mars5_goo.py \
+  /path/to/original-mars5-seed.goo \
+  /path/to/board/board.gbrjob /path/to/board/board.drl \
+  --job-file-function 'Copper,L1,Top' \
+  --merge-files \
+  --output /path/to/new-top-side.goo \
+  --dry-run
+```
+
+This only prints the native UVtools command. It does not invoke UVtools or contact a printer. For a bottom-side mask, select that side's exact copper FileFunction in a separate invocation and keep the two sides as separate files for a deliberate manual-flip procedure. Never select top and bottom artwork together unless superimposing them is explicitly intended and coupon-verified.

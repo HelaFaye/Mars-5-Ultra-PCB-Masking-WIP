@@ -209,3 +209,14 @@ Bounds are model-space millimetres. Component counts, watertightness and bounds 
 
 
 | Triangle winding consistency | REGRESSION TEST ADDED | Closed STL edges must be used by adjacent faces in opposite directions; reversed-face fixture detects inconsistent winding |
+
+
+## UVtools PCBExposure output semantics — 2026-12-11
+
+| Source-reviewed rule | Status | Implication |
+|---|---|---|
+| Recognized board outline/profile file is bounds-only | SOURCE-REVIEWED | UVtools `orderFiles` excludes `IsBoardOutline`; profile is not an exposure layer |
+| TopLeft anchor requires outline | SOURCE-REVIEWED / WRAPPER-VALIDATED | Add `.gko` or recognized Edge_Cuts/Outline/Profile reference |
+| Excellon drawn after Gerber into merged raster | SOURCE-REVIEWED / WRAPPER-ENFORCED | Reject any supplied `.drl`/`.xln` unless `--merge-files` is enabled |
+| Separate-side output | PROCESS PLAN | Generate top and bottom as separate files for manual flip; do not assume one merged raster represents a two-sided PCB workflow |
+| Real Mars 5 Ultra GOO output | BLOCKED | Requires original Mars 5 Ultra seed and runtime parser/round-trip plus image inspection |
