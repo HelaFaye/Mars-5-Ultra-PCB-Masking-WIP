@@ -89,3 +89,6 @@ else if (export_part == 2) {
     dovetail_cutter(0.25);
   }
 }
+else {
+  assert(false, "Unsupported export_part: choose 0 (full frame), 1 (left half), or 2 (right half).");
+}

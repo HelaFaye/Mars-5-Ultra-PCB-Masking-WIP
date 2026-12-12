@@ -100,3 +100,10 @@ No physical printer, ESP32 board, motion, vacuum, resin, UV exposure, upload, or
 | UGA `.uvp` intermediate | Three PNG slices packaged with `config.json`, `slice/`, `preview/` | NOT CONFIRMED against pinned UVtools v7.2.1 GenericZIP (`.zip` + `manifest.uvtools`); do not replace the current native PCBExposure path without a disposable runtime test |
 
 No code from these prior-art repositories has been copied into the project in this review. No hardware or chemical process was qualified.
+
+
+## CAD selector hardening — 2026-12-11
+
+| Area | Updated check | Boundary |
+|---|---|---|
+| Invalid OpenSCAD export selectors | CI invokes every CAD file with `export_part=99` and requires an explicit `Unsupported export_part` assertion | Prevents silent wrong-part exports; does not validate geometry fit, watertightness, assembly or strength |

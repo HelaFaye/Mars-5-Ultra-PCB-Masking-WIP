@@ -360,3 +360,16 @@ This review identifies reusable software and process precedents for the existing
 - Keep UVtools as an external process boundary for now. UVtools is AGPL-3.0; the current wrapper launches its CLI and does not copy or link its source. A future in-process UVtools.Core integration needs a separate AGPL/compliance review.
 - Important archive-format caveat: UGA's tutorial builds a ZIP renamed to `.uvp` with `config.json`, `slice/` and `preview/`. The pinned UVtools v7.2.1 source inspected here exposes `GenericZIPFile` as `.zip` and expects a `manifest.uvtools` manifest. Do not assume the tutorial's exact `.uvp` archive opens in v7.2.1 unchanged. Test it on a disposable archive or construct a GenericZIPFile-compatible package. The already-reviewed native `PCBExposure` route remains the preferred current path once a valid Mars 5 Ultra GOO seed is available.
 - No external repository was cloned, copied into this tree, or executed in this review. No source reuse has yet been committed.
+
+
+## Session update — CAD selector hardening — 2026-12-11
+
+A follow-on static review found that several OpenSCAD files used a final `else` as the default/last part. A typo or unsupported `export_part` value could therefore export a plausible but incorrect component instead of failing. This was especially misleading for the pump (invalid values exported the front cover), enclosure (invalid values exported the lid), flipper (invalid values exported both concept bodies), and tube riser (invalid values exported the plain riser).
+
+Changes on this follow-up:
+- Added explicit `else if` cases and fail-closed `assert(false, "Unsupported export_part...")` branches to the jig, tube grommet, side enclosure, flipper, and peristaltic pump CAD.
+- Extended `scripts/validate_cad.py` so every CAD source is invoked with `export_part=99` and CI requires the explicit assertion. The existing platen lockout denial/opt-in checks remain.
+- No geometry dimensions or bodies were changed. The flipper remains an unassembled exploratory concept; the lockout spacers remain disabled by default; all mounting dimensions remain assumptions.
+- Hosted CI for this patch is pending. No physical print, fit, strength, bearing, tubing or pump test was performed.
+
+Next: inspect the CI logs for each selector assertion, then assess the pump and enclosure mesh topology/bounds separately. Do not conflate successful exports with part fit or function.

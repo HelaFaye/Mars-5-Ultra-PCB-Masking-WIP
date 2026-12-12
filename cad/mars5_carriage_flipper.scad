@@ -42,6 +42,16 @@ module edge_gripper_fork() {
   }
 }
 
-if (export_part == 1) servo_yoke_bracket();
-else if (export_part == 2) edge_gripper_fork();
-else { servo_yoke_bracket(); edge_gripper_fork(); }
+if (export_part == 1) {
+  servo_yoke_bracket();
+}
+else if (export_part == 2) {
+  edge_gripper_fork();
+}
+else if (export_part == 3) {
+  servo_yoke_bracket();
+  edge_gripper_fork();
+}
+else {
+  assert(false, "Unsupported export_part: choose 1 (yoke), 2 (fork), or 3 (both exploratory bodies).");
+}

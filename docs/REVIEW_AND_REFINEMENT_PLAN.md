@@ -146,3 +146,8 @@ The project should reuse proven software/process ideas while keeping its Mars 5 
 5. **Process chemistry:** keep conventional photoresist-coated copper and liquid Blu Clear V2/resin-film experiments as separate process branches. UGA's developer/exposure outcomes cannot qualify the resin-film chemistry; each needs its own datasheet-backed and coupon-tested SOP.
 
 Before adopting source code, check the exact dependency license graph, pin versions/commits, preserve notices, archive the selected source snapshot, add tests for the adapted behavior, and document any upstream changes.
+
+
+### CAD selector contract
+
+Every multi-part OpenSCAD source must enumerate each supported `export_part` value explicitly and fail with an assertion for all other values. Do not let a final `else` silently choose a default part. `scripts/validate_cad.py` checks the unsupported selector against every CAD source.

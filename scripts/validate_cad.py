@@ -128,20 +128,25 @@ def main() -> int:
                     f"with explicit opt-in: {triangles} triangles"
                 )
 
-        invalid_output = temp / "mars5-invalid-export-selector.stl"
-        invalid_command = [
-            args.openscad, "-D", "export_part=99", "-o", str(invalid_output),
-            str(guarded_source),
-        ]
-        invalid = subprocess.run(invalid_command, text=True, capture_output=True)
-        invalid_log = invalid.stdout + invalid.stderr
-        if invalid.returncode == 0 or "Unsupported export_part" not in invalid_log:
-            failures.append(
-                "mars5_direct_carriage_platen.scad export_part=99: expected an unsupported-mode "
-                f"assertion, got exit {invalid.returncode}\n{invalid_log}"
-            )
-        else:
-            print("PASS mars5_direct_carriage_platen.scad export_part=99: rejected")
+
+        # Every CAD part selector must reject unknown modes rather than
+        # silently exporting its last/default part.
+        for filename in EXPORTS:
+            source = ROOT / "cad" / filename
+            invalid_output = temp / f"{source.stem}-invalid-selector.stl"
+            invalid_command = [
+                args.openscad, "-D", "export_part=99", "-o", str(invalid_output),
+                str(source),
+            ]
+            invalid = subprocess.run(invalid_command, text=True, capture_output=True)
+            invalid_log = invalid.stdout + invalid.stderr
+            if invalid.returncode == 0 or "Unsupported export_part" not in invalid_log:
+                failures.append(
+                    f"{filename} export_part=99: expected explicit unsupported-mode assertion, "
+                    f"got exit {invalid.returncode}\\n{invalid_log}"
+                )
+            else:
+                print(f"PASS {filename} export_part=99: rejected")
 
     if failures:
         for failure in failures:

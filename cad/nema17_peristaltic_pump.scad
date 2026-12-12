@@ -73,6 +73,15 @@ module front_cover() {
   }
 }
 
-if (export_part == 1) stator_housing();
-else if (export_part == 2) rotor_carrier();
-else front_cover();
+if (export_part == 1) {
+  stator_housing();
+}
+else if (export_part == 2) {
+  rotor_carrier();
+}
+else if (export_part == 3) {
+  front_cover();
+}
+else {
+  assert(false, "Unsupported export_part: choose 1 (stator), 2 (rotor), or 3 (front cover).");
+}

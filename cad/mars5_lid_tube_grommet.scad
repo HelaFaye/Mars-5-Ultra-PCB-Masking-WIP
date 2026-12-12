@@ -43,8 +43,15 @@ module front_left_tube_riser() {
   }
 }
 
-if (export_part == 1) front_left_tube_riser();
-else difference() {
-  corner_profile(riser_lift_h + lip_guard_h);
-  acrylic_slot_cutter();
+if (export_part == 1) {
+  front_left_tube_riser();
+}
+else if (export_part == 2) {
+  difference() {
+    corner_profile(riser_lift_h + lip_guard_h);
+    acrylic_slot_cutter();
+  }
+}
+else {
+  assert(false, "Unsupported export_part: choose 1 (front-left tube riser) or 2 (plain corner riser).");
 }

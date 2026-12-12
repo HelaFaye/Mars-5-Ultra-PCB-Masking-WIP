@@ -62,4 +62,12 @@ module top_lid() {
   }
 }
 
-if (export_part == 1) main_box(); else top_lid();
+if (export_part == 1) {
+  main_box();
+}
+else if (export_part == 2) {
+  top_lid();
+}
+else {
+  assert(false, "Unsupported export_part: choose 1 (main box) or 2 (snap-fit lid).");
+}
