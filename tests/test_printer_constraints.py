@@ -1,0 +1,90 @@
+from __future__ import annotations
+import importlib.util
+import sys
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "validate_printer_constraints.py"
+spec = importlib.util.spec_from_file_location("validate_printer_constraints", SCRIPT)
+module = importlib.util.module_from_spec(spec)
+assert spec.loader is not None
+sys.modules[spec.name] = module
+spec.loader.exec_module(module)
+
+
+def test_committed_constraint_manifest_is_structurally_valid():
+    model = module.load_model()
+    assert module.validate_model(model) == []
+
+
+def test_published_lcd_area_is_derived_from_pixel_count_and_pitch():
+    model = module.load_model()
+    lcd = model["manufacturer_parameters"]["lcd"]
+    assert lcd["resolution_px"]["x"] * lcd["nominal_pixel_pitch_mm"]["x"] == 153.36
+    assert lcd["resolution_px"]["y"] * lcd["nominal_pixel_pitch_mm"]["y"] == 77.76
+    assert lcd["nominal_active_area_mm"] == {"x": 153.36, "y": 77.76}
+
+
+def test_all_printer_relative_transforms_are_explicitly_unset():
+    model = module.load_model()
+    assert set(model["transforms"]) == {"C_from_L", "C_from_V", "C_from_Z", "Z_from_P", "P_from_B"}
+    assert all(item["matrix_4x4_mm"] is None for item in model["transforms"].values())
+    gaps = module.fit_input_gaps(model)
+    assert any("C_from_L" in gap for gap in gaps)
+    assert any("C_from_V" in gap for gap in gaps)
+
+
+def test_design_values_remain_assumptions_not_manufacturer_dimensions():
+    model = module.load_model()
+    assumptions = {item["id"]: item for item in model["current_design_assumptions"]}
+    assert assumptions["vat_outer_x"]["value_mm"] == 236.0
+    assert assumptions["vat_outer_x"]["evidence"] == "ASSUMPTION"
+    assert assumptions["carriage_post_pitch_x"]["value_mm"] == 110.0
+    assert assumptions["carriage_post_pitch_x"]["evidence"] == "ASSUMPTION"
+
+
+def test_service_gap_is_labeled_diagnostic_not_tolerance():
+    model = module.load_model()
+    reference = model["manufacturer_parameters"]["z_motor_service_reference"]
+    assert reference["lead_screw_to_rear_cover_gap_mm"] == 4.6
+    assert reference["evidence"] == "MANUFACTURER_SERVICE_DIAGNOSTIC_ONLY"
+    assert "Not an assembly nominal" in reference["interpretation"]
+
+
+def test_a_measured_transform_requires_uncertainty_and_record():
+    model = module.load_model()
+    transform = model["transforms"]["C_from_L"]
+    transform.update({
+        "matrix_4x4_mm": [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]],
+        "status": "MEASURED",
+    })
+    errors = module.validate_transform("C_from_L", transform)
+    assert any("position_uncertainty_mm" in error for error in errors)
+    assert any("measurement_record" in error for error in errors)
+
+
+def test_reflected_transform_is_rejected():
+    transform = {
+        "matrix_4x4_mm": [[-1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]],
+        "status": "MEASURED",
+        "position_uncertainty_mm": 0.05,
+        "angular_uncertainty_deg": 0.1,
+        "measurement_record": "measurements/example.json",
+    }
+    errors = module.validate_transform("bad_reflection", transform)
+    assert any("orthonormal with determinant +1" in error for error in errors)
+
+
+def test_fit_input_check_fails_closed_until_physical_evidence_exists(capsys):
+    model = module.load_model()
+    gaps = module.fit_input_gaps(model)
+    assert len(gaps) >= 10
+    assert any("factory_tilt_linkage_and_sweep" in gap for gap in gaps)
+    assert any("vat_tilt_sweep" in gap for gap in gaps)
+    assert module.main(["--check-fit-inputs"]) == 2
+    assert "PHYSICAL FIT STATUS: NOT TESTABLE" in capsys.readouterr().out
+
+
+def test_reference_model_does_not_claim_a_collision_solver():
+    model = module.load_model()
+    assert model["fit_input_requirements"]["collision_solver_status"] == "NOT_IMPLEMENTED"
+    assert module.fit_input_gaps(model)

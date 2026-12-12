@@ -1,0 +1,368 @@
+{
+  "schema_version": 1,
+  "model_name": "mars5_ultra_constraint_reference",
+  "units": "mm",
+  "target": {
+    "manufacturer": "ELEGOO",
+    "model": "Mars 5 Ultra",
+    "model_identity": "exact-model-only",
+    "hardware_revision": null,
+    "firmware_revision": null,
+    "note": "Do not substitute Mars 5, Mars 4 Ultra, or another model's geometry."
+  },
+  "manufacturer_parameters": {
+    "external_envelope": {
+      "length_mm": 260,
+      "width_mm": 268,
+      "height_mm": 451.5,
+      "evidence": "MANUFACTURER-DOCUMENTED",
+      "source_id": "elegoo_mars5_ultra_product",
+      "interpretation": "Published overall envelope only; no chassis surfaces, panel profiles, feet, or internal datums are implied."
+    },
+    "build_volume": {
+      "x_mm": 153.36,
+      "y_mm": 77.76,
+      "z_mm": 165,
+      "evidence": "MANUFACTURER-DOCUMENTED",
+      "source_id": "elegoo_mars5_ultra_product",
+      "interpretation": "Nominal print/build-volume dimensions, not vat-frame, FEP, LCD-glass, build-plate, or carriage mounting dimensions."
+    },
+    "lcd": {
+      "resolution_px": {
+        "x": 8520,
+        "y": 4320
+      },
+      "nominal_pixel_pitch_mm": {
+        "x": 0.018,
+        "y": 0.018
+      },
+      "nominal_active_area_mm": {
+        "x": 153.36,
+        "y": 77.76
+      },
+      "evidence": "MANUFACTURER-DOCUMENTED_AND_DERIVED",
+      "source_id": "elegoo_mars5_ultra_product",
+      "interpretation": "Nominal raster sampling geometry. Physical active-area edge, glass outline, centring and LCD-to-vat transform remain unmeasured."
+    },
+    "z_axis_accuracy": {
+      "value_mm": 0.02,
+      "evidence": "MANUFACTURER-DOCUMENTED",
+      "source_id": "elegoo_mars5_ultra_product",
+      "interpretation": "Published printer performance statement. Not a dimensional tolerance, position uncertainty, rail straightness or fixture clearance budget."
+    },
+    "tilt_release": {
+      "exists": true,
+      "evidence": "MANUFACTURER-DOCUMENTED",
+      "source_id": "elegoo_mars5_ultra_product",
+      "motion_geometry_status": "UNKNOWN",
+      "interpretation": "Feature existence only. Pivot, angle, path, swept envelope, speed, forces and external load limits are not published here."
+    },
+    "build_plate_coupling": {
+      "mechanism": "quick-release handle / connecting block",
+      "self_leveling": true,
+      "evidence": "MANUFACTURER-DOCUMENTED",
+      "source_id": "elegoo_mars5_ultra_user_manual_and_build_plate_product",
+      "interpretation": "The handle retention and self-levelling behaviour are documented; mating dimensions, locating geometry and load ratings are not."
+    },
+    "z_motor_service_reference": {
+      "lead_screw_to_rear_cover_gap_mm": 4.6,
+      "evidence": "MANUFACTURER_SERVICE_DIAGNOSTIC_ONLY",
+      "source_id": "elegoo_z_motor_diagnostic",
+      "interpretation": "ELEGOO troubleshooting reference for identifying a potentially loose motor mount. Not an assembly nominal, tolerance, datum, or CAD clearance requirement."
+    }
+  },
+  "reference_frames": {
+    "C": {
+      "name": "Chassis",
+      "origin_definition": "UNSELECTED: choose reproducible external chassis datum features after non-destructive inspection.",
+      "axes_definition": "UNSET",
+      "evidence_status": "UNSET"
+    },
+    "L": {
+      "name": "LCD active area",
+      "origin_definition": "PROPOSED: centre of the physically measured active LCD rectangle.",
+      "axes_definition": "PROPOSED: X along 153.36 mm nominal active-area dimension, Y along 77.76 mm dimension, Z normal from LCD toward vat.",
+      "evidence_status": "PROPOSED_NOT_MEASURED"
+    },
+    "V": {
+      "name": "Vat and FEP",
+      "origin_definition": "UNSELECTED: measured vat mounting/rim datums; FEP plane recorded separately.",
+      "axes_definition": "UNSET",
+      "evidence_status": "UNSET"
+    },
+    "Z": {
+      "name": "Z-axis guide",
+      "origin_definition": "UNSELECTED: measured guide/rail datum and lower reference plane.",
+      "axes_definition": "PROPOSED: Z+ follows the printer's upward build direction; X/Y remain unset.",
+      "evidence_status": "PROPOSED_NOT_MEASURED"
+    },
+    "P": {
+      "name": "Build platform / carriage",
+      "origin_definition": "UNSELECTED: centre of the measured build-plate quick-release mating face.",
+      "axes_definition": "UNSET",
+      "evidence_status": "UNSET"
+    },
+    "B": {
+      "name": "PCB workpiece",
+      "origin_definition": "PROJECT CONVENTION: front-left PCB corner on the primary support plane.",
+      "axes_definition": "PROJECT CONVENTION: X right along board, Y away from operator, Z from support plane toward copper face.",
+      "evidence_status": "PROJECT_CONVENTION_NOT_PRINTER_REGISTERED"
+    }
+  },
+  "transforms": {
+    "C_from_L": {
+      "from": "L",
+      "to": "C",
+      "matrix_4x4_mm": null,
+      "status": "UNSET",
+      "measurement_record": null,
+      "position_uncertainty_mm": null,
+      "angular_uncertainty_deg": null
+    },
+    "C_from_V": {
+      "from": "V",
+      "to": "C",
+      "matrix_4x4_mm": null,
+      "status": "UNSET",
+      "measurement_record": null,
+      "position_uncertainty_mm": null,
+      "angular_uncertainty_deg": null
+    },
+    "C_from_Z": {
+      "from": "Z",
+      "to": "C",
+      "matrix_4x4_mm": null,
+      "status": "UNSET",
+      "measurement_record": null,
+      "position_uncertainty_mm": null,
+      "angular_uncertainty_deg": null
+    },
+    "Z_from_P": {
+      "from": "P",
+      "to": "Z",
+      "matrix_4x4_mm": null,
+      "status": "UNSET",
+      "measurement_record": null,
+      "position_uncertainty_mm": null,
+      "angular_uncertainty_deg": null
+    },
+    "P_from_B": {
+      "from": "B",
+      "to": "P",
+      "matrix_4x4_mm": null,
+      "status": "UNSET",
+      "measurement_record": null,
+      "position_uncertainty_mm": null,
+      "angular_uncertainty_deg": null
+    }
+  },
+  "motion_inputs": {
+    "vat_tilt_sweep": {
+      "status": "UNKNOWN",
+      "samples": null,
+      "measurement_record": null
+    },
+    "z_axis_travel": {
+      "status": "UNKNOWN",
+      "min_mm": null,
+      "max_mm": null,
+      "measurement_record": null
+    },
+    "build_plate_insertion_path": {
+      "status": "UNKNOWN",
+      "swept_geometry": null,
+      "measurement_record": null
+    },
+    "pcb_transfer_topology": {
+      "status": "UNDEFINED",
+      "description": null,
+      "measurement_record": null
+    }
+  },
+  "geometry_inputs": {
+    "factory_vat_and_fep": {
+      "status": "MISSING",
+      "model_path": null,
+      "evidence_record": null
+    },
+    "factory_lcd_and_support_stack": {
+      "status": "MISSING",
+      "model_path": null,
+      "evidence_record": null
+    },
+    "factory_z_rail_lead_screw_and_carriage": {
+      "status": "MISSING",
+      "model_path": null,
+      "evidence_record": null
+    },
+    "factory_build_plate_coupling": {
+      "status": "MISSING",
+      "model_path": null,
+      "evidence_record": null
+    },
+    "factory_tilt_linkage_and_sweep": {
+      "status": "MISSING",
+      "model_path": null,
+      "evidence_record": null
+    },
+    "external_chassis_and_service_keepouts": {
+      "status": "MISSING",
+      "model_path": null,
+      "evidence_record": null
+    }
+  },
+  "current_design_assumptions": [
+    {
+      "id": "vat_outer_x",
+      "source_file": "cad/mars5_ultra_pcb_jig.scad",
+      "source_blob": "51d08c0156d0deee490ffcd8a18c1fd164dd06f6",
+      "value_mm": 236,
+      "evidence": "ASSUMPTION",
+      "required_measurement": "Factory vat external X envelope."
+    },
+    {
+      "id": "vat_outer_y",
+      "source_file": "cad/mars5_ultra_pcb_jig.scad",
+      "source_blob": "51d08c0156d0deee490ffcd8a18c1fd164dd06f6",
+      "value_mm": 166.7,
+      "evidence": "ASSUMPTION",
+      "required_measurement": "Factory vat external Y envelope and corner geometry."
+    },
+    {
+      "id": "vat_slot_pitch_x",
+      "source_file": "cad/mars5_ultra_pcb_jig.scad",
+      "source_blob": "51d08c0156d0deee490ffcd8a18c1fd164dd06f6",
+      "value_mm": 212,
+      "evidence": "ASSUMPTION",
+      "required_measurement": "Both factory slot centres and full slot outline in vat-local frame."
+    },
+    {
+      "id": "vat_slot_diameter",
+      "source_file": "cad/mars5_ultra_pcb_jig.scad",
+      "source_blob": "51d08c0156d0deee490ffcd8a18c1fd164dd06f6",
+      "value_mm": 6.5,
+      "evidence": "ASSUMPTION",
+      "required_measurement": "Actual slot width/shape and mounting screw shank."
+    },
+    {
+      "id": "carriage_post_pitch_x",
+      "source_file": "cad/mars5_direct_carriage_platen.scad",
+      "source_blob": "5cf6ea8c0c931f252472c9205cf6dcb3efb0a77f",
+      "value_mm": 110,
+      "evidence": "ASSUMPTION",
+      "required_measurement": "Four actual post or screw centre coordinates in the P frame."
+    },
+    {
+      "id": "carriage_post_pitch_y",
+      "source_file": "cad/mars5_direct_carriage_platen.scad",
+      "source_blob": "5cf6ea8c0c931f252472c9205cf6dcb3efb0a77f",
+      "value_mm": 54,
+      "evidence": "ASSUMPTION",
+      "required_measurement": "Four actual post or screw centre coordinates in the P frame."
+    },
+    {
+      "id": "carriage_hole_diameter",
+      "source_file": "cad/mars5_direct_carriage_platen.scad",
+      "source_blob": "5cf6ea8c0c931f252472c9205cf6dcb3efb0a77f",
+      "value_mm": 3.4,
+      "evidence": "ASSUMPTION",
+      "required_measurement": "Thread/clearance condition, pitch, hole diameter and engagement."
+    },
+    {
+      "id": "spring_seat_diameter",
+      "source_file": "cad/mars5_direct_carriage_platen.scad",
+      "source_blob": "5cf6ea8c0c931f252472c9205cf6dcb3efb0a77f",
+      "value_mm": 9.5,
+      "evidence": "ASSUMPTION",
+      "required_measurement": "Spring-seat diameter, depth, concentricity and installed spring geometry."
+    },
+    {
+      "id": "lockout_sleeve_height",
+      "source_file": "cad/mars5_direct_carriage_platen.scad",
+      "source_blob": "5cf6ea8c0c931f252472c9205cf6dcb3efb0a77f",
+      "value_mm": 12,
+      "evidence": "ASSUMPTION",
+      "required_measurement": "Not a target to install: document factory spring and load-path geometry first."
+    },
+    {
+      "id": "platen_standoff_height",
+      "source_file": "cad/mars5_direct_carriage_platen.scad",
+      "source_blob": "5cf6ea8c0c931f252472c9205cf6dcb3efb0a77f",
+      "value_mm": 6,
+      "evidence": "ASSUMPTION",
+      "required_measurement": "Carriage-to-board support plane stack."
+    },
+    {
+      "id": "flipper_pcb_envelope_x",
+      "source_file": "cad/mars5_carriage_flipper.scad",
+      "source_blob": "3f902afbb2168e66e9aa98a57494513a0b04bfad",
+      "value_mm": 70,
+      "evidence": "DESIGN_INPUT_NOT_PRINTER_MEASUREMENT",
+      "required_measurement": "Actual PCB fixture envelope and grip edge geometry."
+    },
+    {
+      "id": "flipper_pcb_envelope_y",
+      "source_file": "cad/mars5_carriage_flipper.scad",
+      "source_blob": "3f902afbb2168e66e9aa98a57494513a0b04bfad",
+      "value_mm": 50,
+      "evidence": "DESIGN_INPUT_NOT_PRINTER_MEASUREMENT",
+      "required_measurement": "Actual PCB fixture envelope and grip edge geometry."
+    },
+    {
+      "id": "side_enclosure_width",
+      "source_file": "cad/mars5_side_station_enclosure.scad",
+      "source_blob": "b89edf07ab6742c9448bfb72d07ec8a67098f556",
+      "value_mm": 118,
+      "evidence": "DESIGN_ENVELOPE_NOT_PRINTER_MEASUREMENT",
+      "required_measurement": "Actual external mounting/support region."
+    },
+    {
+      "id": "side_enclosure_depth",
+      "source_file": "cad/mars5_side_station_enclosure.scad",
+      "source_blob": "b89edf07ab6742c9448bfb72d07ec8a67098f556",
+      "value_mm": 82,
+      "evidence": "DESIGN_ENVELOPE_NOT_PRINTER_MEASUREMENT",
+      "required_measurement": "Actual external mounting/support region."
+    },
+    {
+      "id": "side_enclosure_height",
+      "source_file": "cad/mars5_side_station_enclosure.scad",
+      "source_blob": "b89edf07ab6742c9448bfb72d07ec8a67098f556",
+      "value_mm": 96,
+      "evidence": "DESIGN_ENVELOPE_NOT_PRINTER_MEASUREMENT",
+      "required_measurement": "Actual external mounting/support region."
+    }
+  ],
+  "fit_input_requirements": {
+    "required_transforms": [
+      "C_from_L",
+      "C_from_V",
+      "C_from_Z",
+      "Z_from_P",
+      "P_from_B"
+    ],
+    "required_geometry": [
+      "factory_vat_and_fep",
+      "factory_lcd_and_support_stack",
+      "factory_z_rail_lead_screw_and_carriage",
+      "factory_build_plate_coupling",
+      "factory_tilt_linkage_and_sweep",
+      "external_chassis_and_service_keepouts"
+    ],
+    "required_motion_inputs": [
+      "vat_tilt_sweep",
+      "z_axis_travel",
+      "build_plate_insertion_path",
+      "pcb_transfer_topology"
+    ],
+    "collision_solver_status": "NOT_IMPLEMENTED",
+    "note": "This preflight checks evidence completeness only. It does not calculate interference or prove fit."
+  },
+  "source_register": {
+    "elegoo_mars5_ultra_product": "https://www.elegoo.com/products/mars-5-ultra-9k-7inch-monochrome-lcd-resin-3d-printer",
+    "elegoo_mars5_ultra_user_manual": "https://f00.psgsm.net/product/921680/elegoo-mars-5-ultra-user-manual-eng.pdf",
+    "elegoo_mars5_ultra_build_plate": "https://us.elegoo.com/products/mars-5-series-build-plate",
+    "elegoo_z_motor_diagnostic": "https://wiki.elegoo.com/en/mars/mars-5-ultra/z-motor-not-rotating-or-stuttering",
+    "elegoo_mars5_ultra_wiki": "https://wiki.elegoo.com/en/mars/mars-5-ultra"
+  }
+}

@@ -662,3 +662,30 @@ No printer was disassembled or actuated and no physical metrology was performed.
 ### Existing functional CAD ↔ physical measurement targets — 2026-12-11
 
 The source audit now maps the current CAD assumptions to concrete measurements: vat jig 236 × 166.7 mm envelope and 212 mm slot pitch; carriage platen 110 × 54 mm post pattern, Ø3.4 mm holes, Ø9.5 mm spring pockets and 12 mm lockout sleeve height; inherited flipper interface; and side-enclosure 118 × 82 × 96 mm external volume. Exact source blob IDs, values and required evidence are listed in docs/PRINTER_CONSTRAINT_EVIDENCE.md. None of these nominal printer-interface values has been measured. The immediate measurement order is vat slots + L↔V transform, carriage posts/spring/load path + L↔P transform, then flipper swept envelope and side-enclosure service/clearance volume.
+
+
+## Constraint reference-model skeleton — 2026-12-11
+
+Starting head: 53b2c3e07054462d50532c390e3c251435e8b570  
+Work scope: non-fabrication geometry/evidence scaffold; no measured transforms or functional fixture geometry changed.
+
+Added:
+- cad/mars5_ultra_constraint_model.json with exact Mars 5 Ultra manufacturer-published envelope/build-volume/LCD values, explicit C/L/V/Z/P/B frames, five unpopulated transforms, missing factory geometry inputs, unknown vat/Z motion data and current functional-CAD assumptions with source blob IDs.
+- cad/mars5_ultra_constraint_reference.scad with independent exports for the manufacturer external bounding envelope, calculated nominal LCD active-area outline and nominal build-volume envelope. They are in separate local frames and are not assembled.
+- scripts/validate_printer_constraints.py with manifest validation, active-area arithmetic, proper-rigid-transform validation (when future measured matrices are added), evidence-record path checks and fail-closed input completeness reporting.
+- Python tests for source arithmetic, transform status/uncertainty requirements, assumption labels and blocked fit-input state.
+- OpenSCAD validator integration with a dedicated REFERENCE-ONLY status; these reference envelopes cannot be misread as fabrication-ready parts.
+- Existing CI integration for manifest audit.
+
+Additional official source findings:
+- V4 Mars 5 Ultra user manual: the build plate inserts into a connecting block and the handle locks it; the plate is self-levelling. This identifies the functional coupling, not dimensions.
+- ELEGOO replacement build plate page: compatibility with Mars 5 and Mars 5 Ultra, aluminium alloy, self-levelling and quick-release.
+- ELEGOO Z motor diagnostic: approximately 4.6 mm lead-screw-to-rear-cover gap as a service troubleshooting reference only. Not a tolerance or CAD datum.
+
+Important service/warranty boundary: the V4 manual warns against user disassembly/modification. Prefer non-destructive measurement and request official service/dimensioned drawings; do not open the printer merely to fill the manifest. Any service-level access requires the owner's explicit decision and appropriate service authorization.
+
+### Verification boundary
+
+The manifest audit checks source data consistency, not physical fit. The check-fit-inputs command exits 2 while transforms, OEM geometry or motion data are missing. A completed input manifest will still not calculate interference because the collision solver is explicitly NOT_IMPLEMENTED. The three OpenSCAD exports are separate local-coordinate reference markers. No printer-relative transform is inferred from their matching dimensions.
+
+No physical measurement, printer disassembly, motion, UV exposure, pump/vacuum actuation or fabrication was performed. Functional CAD values remain ASSUMPTION; all required fit gates remain blocked.

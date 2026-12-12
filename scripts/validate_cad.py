@@ -20,6 +20,7 @@ EXPORTS = {
     "mars5_side_station_enclosure.scad": (1, 2),
     "mars5_lid_tube_grommet.scad": (1, 2),
     "nema17_peristaltic_pump.scad": (1, 2, 3),
+    "mars5_ultra_constraint_reference.scad": (0, 1, 2),
 }
 
 # Multi-component counts are observed from OpenSCAD 2021.01 output. They are
@@ -38,6 +39,12 @@ KNOWN_COMPONENT_NOTICES = {
         "KNOWN DEFECT / NOT FOR FABRICATION: fork joins pivot block but carriage plate remains disconnected",
     ("mars5_side_station_enclosure.scad", 1):
         "UNQUALIFIED ASSEMBLY: pump pod and two internal supports are separate bodies with no verified fastening",
+}
+REFERENCE_ONLY_NOTICES = {
+    "mars5_ultra_constraint_reference.scad": (
+        "NON-FABRICATION REFERENCE GEOMETRY: exported local envelope/marker only; "
+        "no printer-relative transforms or factory mating geometry are implied"
+    ),
 }
 UNQUALIFIED_MULTI_BODY_NOTICES = {
     ("mars5_direct_carriage_platen.scad", 2):
@@ -279,6 +286,8 @@ def mesh_readiness_status(
     It is not a physical fit, strength, printability, or installation approval.
     """
     key = (filename, mode)
+    if filename in REFERENCE_ONLY_NOTICES:
+        return "REFERENCE-ONLY", REFERENCE_ONLY_NOTICES[filename]
     known_issue = KNOWN_COMPONENT_NOTICES.get(key)
     if known_issue:
         return "KNOWN-ISSUE", known_issue

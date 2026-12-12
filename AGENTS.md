@@ -111,6 +111,7 @@ Never promote a claim without new evidence. A generated STL is not a fit test. A
 ### CAD and mechanical design
 
 - Use explicit datums and coordinate frames. Identify whether coordinates are LCD-centred, vat-centred, carriage-centred, or fixture-local.
+- Maintain cad/mars5_ultra_constraint_model.json as the evidence manifest for printer reference geometry. Leave unmeasured transforms and motion inputs null/UNSET; do not fill them with convenient origins. Run python scripts/validate_printer_constraints.py for manifest consistency; --check-fit-inputs is a fail-closed evidence preflight only, not a collision solver or fit result. Keep reference SCAD exports labelled REFERENCE-ONLY.
 - All nominal printer/vat/carriage/hood dimensions are assumptions until measured on the actual machine with dated raw evidence. The initial handoff reports zero physical caliper fields confirmed.
 - Compile all CAD export modes and check non-empty output, bounds, intended connected-component count and mesh integrity. The current validator does not establish watertightness, fit, printability or strength.
 - Do not install rigid spring spacers or modify the factory carriage load path without measured post locations, load-path review, tramming checks and explicit approval.

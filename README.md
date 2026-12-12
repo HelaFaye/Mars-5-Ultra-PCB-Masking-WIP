@@ -22,11 +22,11 @@ See the [refinement plan](docs/REVIEW_AND_REFINEMENT_PLAN.md), [verification mat
 
 ## Repository layout
 
-- `cad/` — vat registration jig, carriage platen, grommet, side enclosure, pump and exploratory flipper.
+- `cad/` — vat registration jig, carriage platen, grommet, side enclosure, pump, exploratory flipper and non-fabrication Mars 5 Ultra constraint-reference model.
 - `firmware/platformio/` — canonical ESP32-S3 non-actuating PlatformIO baseline.
 - `firmware/archive/` — unsafe historical firmware snapshot; do not build or flash.
 - `firmware/resin_and_vac_webui.ino` — deprecated Arduino entry point that directs builds to PlatformIO.
-- `scripts/` — KiCad SVG/reference-raster preparation, calibration coupon PNG generation, native UVtools Gerber-to-GOO wrapper, local-only printer-file preflight, CAD validation and source-driven pump geometry audit.
+- `scripts/` — KiCad SVG/reference-raster preparation, calibration coupon PNG generation, native UVtools Gerber-to-GOO wrapper, local-only printer-file preflight, CAD validation, source-driven pump audit and printer constraint-manifest preflight.
 - `docs/` — BOM, engineering plan, progress/handoff and evidence records.
 
 ## Safe development workflow
@@ -85,3 +85,8 @@ This only prints the native UVtools command. It does not invoke UVtools or conta
 ## Printer constraint evidence
 
 See [the Mars 5 Ultra constraint-evidence register](docs/PRINTER_CONSTRAINT_EVIDENCE.md) for manufacturer/service sources, public CAD search results, coordinate frames, metrology requirements and physical-fit acceptance boundaries.
+
+
+## Constraint reference model
+
+See the Mars 5 Ultra constraint-evidence register and mechanical interface contract. Run python scripts/validate_printer_constraints.py to check the manifest and missing fit inputs. The optional --check-fit-inputs mode exits 2 while measured transforms, factory geometry or motion data are missing. This is not a collision solver. The OpenSCAD external-envelope, LCD-outline and build-volume exports are independent local-coordinate markers classified REFERENCE-ONLY, not fabrication parts.

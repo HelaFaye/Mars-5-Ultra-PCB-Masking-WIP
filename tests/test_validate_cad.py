@@ -147,3 +147,13 @@ def test_multi_body_readiness_labels_cannot_be_mistaken_for_single_body_pass():
     )
     assert single_body_status == "PASS"
     assert single_body_notice is None
+
+
+
+def test_printer_reference_exports_are_never_labeled_as_fabrication_passes():
+    for mode in (0, 1, 2):
+        status, notice = module.mesh_readiness_status(
+            "mars5_ultra_constraint_reference.scad", mode, 1
+        )
+        assert status == "REFERENCE-ONLY"
+        assert "NON-FABRICATION" in notice

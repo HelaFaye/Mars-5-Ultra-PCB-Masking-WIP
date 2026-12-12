@@ -596,3 +596,10 @@ Use the source inventory and interface plan in docs/PRINTER_CONSTRAINT_EVIDENCE.
 ### Existing CAD assumptions: measurement targets — 2026-12-11
 
 Before changing the vat jig, measure its assumed 236 × 166.7 mm vat envelope and 212 mm slot-centre spacing relative to the LCD. Before changing the direct-carriage platen or flipper, measure the assumed 110 × 54 mm four-post pattern, hole/thread details, post heights, spring seats and load path. The flipper inherits that unverified pattern and its previously observed disconnected geometry; do not add a bridge or pivot from the online service imagery. The side enclosure's 118 × 82 × 96 mm envelope needs a measured external attachment/clearance volume. The exact parameter values, source blob SHAs and ordered measurement work are recorded in docs/PRINTER_CONSTRAINT_EVIDENCE.md.
+
+
+## Constraint-model implementation milestone — 2026-12-11
+
+Implement a separate constraint-reference scaffold before changing the functional fixtures. The manifest keeps manufacturer parameters, calculated LCD raster dimensions, third-party/source geometry, and existing project assumptions in separate evidence classes. Leave the five printer-relative transforms (C↔L, C↔V, C↔Z, Z↔P, P↔B) unset until measured with raw records and stated uncertainty. Keep OEM vat sweep, Z travel, build-plate insertion path and PCB-transfer topology unknown.
+
+The first OpenSCAD exports are only independent local-coordinate markers for the external envelope, LCD active area and print-volume envelope. They are not an assembled printer model. The Python checker verifies manifest arithmetic and evidence completeness; it does not compute collision or tolerance results. The next major technical task, after approved measurements/source drawings are available, is a validated transform/composition and geometry-interference engine with tolerance propagation.

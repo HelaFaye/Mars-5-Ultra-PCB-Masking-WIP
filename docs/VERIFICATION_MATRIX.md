@@ -341,3 +341,18 @@ Fit-check acceptance requires source-traceable dimensions, measured coordinate t
 | Side enclosure | 118 × 82 × 96 mm nominal box | NOT MEASURED: mounting/attachment, outside clearance, access, routing and airflow |
 
 The CAD parameter values are source-derived but remain assumptions about the target printer. They are not promoted to measured or static-verified fit evidence.
+
+
+## Constraint-reference scaffold — 2026-12-11
+
+| Check | Implemented contract | Result boundary |
+|---|---|---|
+| Manifest schema / target identity | Requires exact ELEGOO Mars 5 Ultra target and millimetres | STATIC consistency only |
+| LCD active-area arithmetic | Verifies pixel count × nominal pitch | DERIVED nominal raster area; not glass/active edge measurement |
+| Frame/transform declaration | C/L/V/Z/P/B frames; unknown transforms remain null/UNSET | No printer-relative positions inferred |
+| Future measured transform | Requires proper rigid 4×4 matrix, positive position uncertainty, angular uncertainty and in-repo measurement record | Input validation only |
+| Geometry/motion prerequisites | Explicit factory geometry, vat sweep, Z travel, plate insertion and transfer topology gates | Currently BLOCKED |
+| OpenSCAD reference exports | External envelope, LCD nominal outline, build-volume envelope | REFERENCE-ONLY local frames; not fabricated parts |
+| Collision/tolerance analysis | Solver state explicitly NOT_IMPLEMENTED | NO FIT RESULT |
+
+The default manifest audit belongs in Python CI. The check-fit-inputs mode must return exit code 2 while required measurements/geometry/motion evidence is missing. It must not be interpreted as collision analysis even when all inputs later become available.

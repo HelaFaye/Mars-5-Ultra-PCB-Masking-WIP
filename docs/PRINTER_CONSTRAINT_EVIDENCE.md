@@ -202,3 +202,37 @@ The live functional CAD contains the following nominal values. These are not man
 4. **Side enclosure separately:** measure available side volume, panel clearances, external support/attachment features, access to service screws, airflow, cable exits and hose bend radius. Its current 118 × 82 × 96 mm box is a design envelope, not a demonstrated printer-side mounting location.
 
 A source value is promoted to MEASURED only after the raw physical measurement record is linked. Do not use a community accessory's mounting pattern as a substitute for any of these factory interfaces.
+
+
+## 7. Constraint-reference implementation boundary
+
+The first reference scaffold is deliberately incomplete and separates published geometry from physical printer geometry.
+
+### Published reference data represented
+
+- Manufacturer external envelope: 260 × 268 × 451.5 mm. This is a bounding box only; it does not define any chassis surface, panel profile, mounting point or service keep-out.
+- Nominal build volume: 153.36 × 77.76 × 165 mm. This is not the measured vat, FEP, LCD-glass or build-plate outline.
+- LCD raster: 8520 × 4320 pixels at nominal 0.018 mm pitch, giving a calculated 153.36 × 77.76 mm nominal active area. The equality between this calculation and the build-volume XY values does not establish alignment or concentricity.
+- Published Z-axis accuracy: 0.02 mm. This is a performance statement, not an assembly tolerance or fixture-clearance budget.
+- Tilt-release: feature existence is documented; the pivot, motion path, angular travel, swept envelope, loads and clearances remain unknown.
+- Build-plate interface: official documentation describes a self-levelling plate inserted into a connecting block and locked with a handle. The interface topology is documented; its dimensions and retention loads are not.
+
+### Service diagnostic kept out of the CAD datum system
+
+ELEGOO's troubleshooting page gives an approximately 4.6 mm lead-screw-to-rear-cover distance as a diagnostic check for a potentially loose Z-motor mount:
+https://wiki.elegoo.com/en/mars/mars-5-ultra/z-motor-not-rotating-or-stuttering
+
+The JSON manifest records this as MANUFACTURER_SERVICE_DIAGNOSTIC_ONLY. It must not be used as an assembly nominal, tolerance, datum, or required fixture clearance.
+
+### Implemented reference files
+
+- cad/mars5_ultra_constraint_model.json: exact-model identity, published values, C/L/V/Z/P/B frame definitions, null printer-relative transforms, missing geometry/motion inputs, and current functional CAD assumptions.
+- cad/mars5_ultra_constraint_reference.scad: three independent local-coordinate exports for external envelope, nominal LCD active area and build volume. They are not assembled together.
+- scripts/validate_printer_constraints.py: checks manifest integrity and reports missing fit inputs. Its optional --check-fit-inputs mode exits 2 while required evidence is missing.
+- The existing OpenSCAD validator classifies all three new exports as REFERENCE-ONLY, not fabrication PASS.
+
+This is not a whole-printer geometry model and does not calculate collision or tolerance results. The collision solver is explicitly NOT_IMPLEMENTED. A successful manifest audit verifies source-data consistency only; it does not establish physical fit.
+
+### Service and warranty boundary
+
+The V4 user manual warns against user disassembly or modification and notes possible warranty impact. Prefer non-destructive external metrology, official service documentation, or a request to ELEGOO for dimensional drawings. Do not open the printer solely to populate the manifest. Any internal service-level measurement requires an appropriate service decision and the owner's explicit decision about warranty implications.

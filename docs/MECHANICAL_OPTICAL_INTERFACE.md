@@ -168,3 +168,15 @@ The goal is to verify physical fit, clearances, registration and motion envelope
 Manufacturer external dimensions and LCD specifications establish only global limits. They do not prove that the LCD, vat rim/FEP, build plate, carriage or chassis share origins or centres. Official service photos establish component hierarchy and some fastener counts, not mounting coordinates. The OEM tilt feature is documented, but its pivot and swept envelope remain unknown.
 
 Do not create mating geometry from a whole-printer bounding box, an aftermarket vat STL, or a ventilation adapter STEP. The next useful assembly is a lightweight constraint model with independent C/L/V/Z/P/B frames and explicit unknown transforms. Populate those transforms from measured datums; a fit check must fail closed while a required transform or tolerance is unknown.
+
+
+## 11. Constraint reference-model skeleton
+
+The repository now contains a non-fabrication reference scaffold:
+- cad/mars5_ultra_constraint_model.json: manufacturer-published values, explicit local frame definitions, null printer-relative transforms, missing geometry/motion inputs, and current CAD assumptions separated by evidence class;
+- cad/mars5_ultra_constraint_reference.scad: three independently exported local-coordinate reference markers (external envelope, nominal LCD active area, nominal build volume);
+- scripts/validate_printer_constraints.py: manifest consistency and fit-input completeness preflight.
+
+The three SCAD exports are REFERENCE-ONLY and are not assembled together. The validator's default audit does not claim fit. Its --check-fit-inputs mode returns a blocked result while required evidence is absent. Even a complete input manifest will not produce a fit result until a separate collision/tolerance solver has been implemented and validated.
+
+The manual's quick-release handle procedure informs the P-frame interface concept; it does not give mating dimensions. The approximately 4.6 mm Z-motor/rear-cover service diagnostic is not used as a CAD datum or tolerance. See docs/PRINTER_CONSTRAINT_EVIDENCE.md for source URLs and warranty/service limits.
