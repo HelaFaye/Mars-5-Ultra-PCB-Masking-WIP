@@ -200,3 +200,6 @@ Hosted OpenSCAD 2021.01 static output, commit `b4a9bc760379b96d7601e208ae5e9e37c
 | Side enclosure mode 1 | Pod 268 tri; shell 1,488 tri; supports 112 tri each | 4 face-contact but non-fused components; no fastening/retention qualified |
 
 Bounds are model-space millimetres. Component counts, watertightness and bounds are static mesh results only. They are not fit, printability, load, strength or assembly validation.
+
+
+| Job FileFunction vs Gerber X2 header | REGRESSION TEST ADDED | Cross-checks selected/profile manifest classification against the actual referenced Gerber header; mismatched top/bottom or layer-function labels are rejected |

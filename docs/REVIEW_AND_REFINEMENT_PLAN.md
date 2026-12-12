@@ -211,3 +211,8 @@ Never translate all `.gbrjob` entries directly into an exposure. Require explici
 1. **Flipper yoke:** redesign from first principles before any actuator work. The current mode-1 yoke splits into a 32-triangle pivot/arm island at X=-10..6 mm and a 404-triangle carriage plate at X=45..65 mm. The 39 mm X gap has no connector. Do not add a guessed bridge; first define the measured pivot axis, servo mounting, loads, stop/retention features, carriage interface, and collision envelope. Keep all actuation disabled.
 2. **Side enclosure:** resolve the external pod and two internal supports as a documented assembly. Current bounds show the pod face meeting the shell at X=0 and the support blocks sitting on the nominal floor plane Z=2.6 mm, but there are no verified fastening features or retention method. Decide between a fused single body and removable screw-fastened parts after confirming pump/driver dimensions and service needs.
 3. Re-run per-component CAD diagnostics after any redesign. A single closed STL mesh is not automatically a printable/strong enclosure; assembly interfaces and physical test remain separate gates.
+
+
+### Gerber Job manifest/header consistency
+
+For every selected artwork or auto-included profile, compare the .gbrjob FilesAttributes FileFunction with the referenced Gerber X2 TF.FileFunction header when the latter exists. Reject mismatches rather than trusting a stale job manifest. Keep FilePolarity verification separate; neither the manifest nor Gerber header by itself qualifies the final exposure polarity.

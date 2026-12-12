@@ -494,3 +494,8 @@ The pump pod meets the main shell at the nominal X=0 plane; the two internal sup
 - Push run `48916685080`: Python tests **53 passed**; OpenSCAD export/topology validation **passed**; generic ESP32-S3 PlatformIO compile was still running at the last poll.
 - PR run `48916689926`: created for this same head; poll for final completion before handoff.
 - Scope remains static/software validation only. No physical fit, load, printability, printer motion, pump, vacuum, UV or process claims are made.
+
+
+## Gerber Job metadata/header consistency check — 2026-12-11
+
+The .gbrjob parser now compares each selected/profile entry's declared FileFunction with the referenced Gerber's actual X2 TF.FileFunction header when present. A stale manifest can no longer silently relabel (for example) top copper as bottom copper. A mismatch is rejected before UVtools is invoked. The real Qwicktrace top copper and profile files are used to assert the expected X2 function strings; a synthetic top/bottom mismatch is a negative regression test.

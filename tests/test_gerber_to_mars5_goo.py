@@ -162,6 +162,8 @@ def test_archived_qwicktrace_gbrjob_selects_only_requested_copper_and_profile(tm
     ]
     assert checked_seed == seed.resolve()
     assert files == [path.resolve() for path in expected]
+    assert module.gerber_file_function(expected[0]) == "Copper,L1,Top"
+    assert module.gerber_file_function(expected[1]) == "Profile,NP"
     assert checked_output == output.resolve()
     assert job.resolve() not in files
     assert ARCHIVED_FIXTURE / "Exposure-control-B_Cu.gbr" not in files
@@ -224,6 +226,30 @@ def test_gbrjob_rejects_unknown_file_function_selection(tmp_path):
         module.validate_inputs(
             seed, [job], tmp_path / "out.goo", "TopLeft",
             job_file_functions=["Copper,L99,Top"],
+        )
+
+
+def test_gbrjob_rejects_manifest_filefunction_mismatch(tmp_path):
+    project = tmp_path / "project"
+    project.mkdir()
+    actual = make_file(
+        project / "top-copper.gbr",
+        b"\\n".join([
+            b"%TF.FileFunction,Copper,L1,Top*%",
+            b"%TF.FilePolarity,Positive*%",
+            b"%FSLAX46Y46*%",
+        ]),
+    )
+    job = project / "mismatch.gbrjob"
+    job.write_text(
+        '{"FilesAttributes":[{"Path":"top-copper.gbr","FileFunction":"Copper,L2,Bot"}]}',
+        encoding="utf-8",
+    )
+    seed = make_file(tmp_path / "seed.goo")
+    with pytest.raises(ValueError, match="does not match the referenced Gerber X2 header"):
+        module.validate_inputs(
+            seed, [job], tmp_path / "out.goo", "MiddleCenter",
+            job_file_functions=["Copper,L2,Bot"],
         )
 
 

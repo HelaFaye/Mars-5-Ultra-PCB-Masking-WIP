@@ -125,6 +125,12 @@ def expand_gbrjob_inputs(
             resolved = (base_dir / relative).resolve()
             if not resolved.is_relative_to(base_dir):
                 raise ValueError(f"Gerber Job File path escapes its project directory: {raw_path}")
+            actual_function = gerber_file_function(resolved)
+            if actual_function is not None and actual_function.casefold() != file_function.strip().casefold():
+                raise ValueError(
+                    f"Gerber Job FileFunction {file_function!r} does not match "
+                    f"the referenced Gerber X2 header {actual_function!r}: {resolved}"
+                )
             if is_profile and not is_board_outline(resolved):
                 raise ValueError(
                     f"Profile layer {raw_path!r} is not recognized as a UVtools board outline; "
@@ -134,17 +140,13 @@ def expand_gbrjob_inputs(
 
     return expanded
 
-def gerber_file_polarity(path: Path) -> str | None:
-    """Read the Gerber X2 FilePolarity attribute from the header, if present.
-
-    UVtools v7.2.1's Gerber parser handles in-file LP dark/clear commands but
-    does not map TF.FilePolarity to PCBExposureFile.InvertPolarity.
-    """
+def gerber_x2_attribute(path: Path, attribute: str) -> str | None:
+    """Read one Gerber X2 TF attribute from the header, if present."""
+    prefix = f"%TF.{attribute},"
     try:
         with path.open("r", encoding="ascii", errors="replace") as stream:
             for line in stream:
                 line = line.strip()
-                prefix = "%TF.FilePolarity,"
                 if line.startswith(prefix) and line.endswith("*%"):
                     return line[len(prefix):-2].strip()
                 if line.startswith("%ADD"):
@@ -152,6 +154,16 @@ def gerber_file_polarity(path: Path) -> str | None:
     except OSError as exc:
         raise ValueError(f"Unable to inspect Gerber header: {path}: {exc}") from exc
     return None
+
+
+def gerber_file_function(path: Path) -> str | None:
+    """Read the Gerber X2 FileFunction attribute, when provided."""
+    return gerber_x2_attribute(path, "FileFunction")
+
+
+def gerber_file_polarity(path: Path) -> str | None:
+    """Read Gerber X2 FilePolarity; UVtools FileArray does not map this attribute."""
+    return gerber_x2_attribute(path, "FilePolarity")
 
 
 def validate_inputs(seed: Path, gerber_files: list[Path], output: Path, anchor: str, *, job_file_functions: list[str] | None = None, merge_files: bool = False) -> tuple[Path, list[Path], Path]:
