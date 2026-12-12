@@ -1,0 +1,112 @@
+# Prior-art snapshot index
+
+A row is included only when the mirrored Git blob SHA-1 and file size exactly match the corresponding blob in the pinned upstream Git tree. SHA-1 values are Git object IDs (blob hashes), not standalone file SHA-256 checksums.
+
+| Project | Original path | Bytes | Mirrored blob SHA-1 | Upstream blob SHA-1 | Check |
+|---|---|---:|---|---|---|
+| photonic-etcher | `.github/workflows/neutralino-release.yml` | 1339 | `360fdb5a157ed9c854e98164cb53cc1d8d3ed6dd` | 360fdb5a157ed9c854e98164cb53cc1d8d3ed6dd | MATCH |
+| photonic-etcher | `.github/workflows/node.js.yml` | 1290 | `0566f21f340f31890d1d07f987e4eb0c0c16e19f` | 0566f21f340f31890d1d07f987e4eb0c0c16e19f | MATCH |
+| photonic-etcher | `LICENSE.txt` | 1072 | `e4b347a04caf1edd517d7b527d2be9ab9211ac8c` | e4b347a04caf1edd517d7b527d2be9ab9211ac8c | MATCH |
+| photonic-etcher | `README.md` | 4511 | `a2e010962eb0ff2d029892ec4d2bd9296b6312e4` | a2e010962eb0ff2d029892ec4d2bd9296b6312e4 | MATCH |
+| photonic-etcher | `config-overrides.js` | 1319 | `251da333d6c81bf31499a4656c6af5b1ec4f70a4` | 251da333d6c81bf31499a4656c6af5b1ec4f70a4 | MATCH |
+| photonic-etcher | `neutralino.config.json` | 1107 | `992b8b85a2064c559e928b979421f48ba511a68c` | 992b8b85a2064c559e928b979421f48ba511a68c | MATCH |
+| photonic-etcher | `package-lock.json` | 1262770 | `8244fad49eff80b0909ca004e2d8d52dfbcef9ec` | 8244fad49eff80b0909ca004e2d8d52dfbcef9ec | MATCH |
+| photonic-etcher | `package.json` | 1971 | `4d44aa4b7781dab6b74755e26cbffe44f350abd4` | 4d44aa4b7781dab6b74755e26cbffe44f350abd4 | MATCH |
+| photonic-etcher | `src/index.css` | 366 | `ec2585e8c0bb8188184ed1e0703c4c8f2a8419b0` | ec2585e8c0bb8188184ed1e0703c4c8f2a8419b0 | MATCH |
+| photonic-etcher | `src/index.js` | 223 | `00efda720416de311295af7c5735c940a74b9e38` | 00efda720416de311295af7c5735c940a74b9e38 | MATCH |
+| photonic-etcher | `src/renderer/build-photon-file.ts` | 13215 | `27c4fd60d56a5e2badc19eab28fb7a6ee75b9a7e` | 27c4fd60d56a5e2badc19eab28fb7a6ee75b9a7e | MATCH |
+| photonic-etcher | `src/renderer/canvas_to_img.ts` | 248 | `7585140266167cc9e5c78c81915914898408a94f` | 7585140266167cc9e5c78c81915914898408a94f | MATCH |
+| photonic-etcher | `src/renderer/download_files.js` | 493 | `d5d2832d56c29748117e0b773d303aa5fcdadbe1` | d5d2832d56c29748117e0b773d303aa5fcdadbe1 | MATCH |
+| photonic-etcher | `src/renderer/pcbAPI.ts` | 843 | `efb0a8b5a3e6a2524fc33e27d4336fc97e474917` | efb0a8b5a3e6a2524fc33e27d4336fc97e474917 | MATCH |
+| photonic-etcher | `src/renderer/render-to-photon.ts` | 10382 | `f41fdade579cffad57e842ba27487a6c09787245` | f41fdade579cffad57e842ba27487a6c09787245 | MATCH |
+| photonic-etcher | `src/renderer/stackup-renderer.ts` | 1891 | `49d9de8263fdccd2a73631ff24213a35b03db524` | 49d9de8263fdccd2a73631ff24213a35b03db524 | MATCH |
+| photonic-etcher | `src/renderer/svg_to_png.js` | 3596 | `18504430ba83b00e43f6dbd00ced28469f437640` | 18504430ba83b00e43f6dbd00ced28469f437640 | MATCH |
+| photonic-etcher | `src/ui/App.css` | 2949 | `4176e5c737e70a41800de62de3f73490e8dc3fbf` | 4176e5c737e70a41800de62de3f73490e8dc3fbf | MATCH |
+| photonic-etcher | `src/ui/App.js` | 276 | `ca9422e21a9af8b429ccc7b5b1c99ca8011c0154` | ca9422e21a9af8b429ccc7b5b1c99ca8011c0154 | MATCH |
+| photonic-etcher | `src/ui/export_dialog.tsx` | 31602 | `2f85f506b810afde0a8612e51b2c4e57bdb859d9` | 2f85f506b810afde0a8612e51b2c4e57bdb859d9 | MATCH |
+| photonic-etcher | `src/ui/file_select_sidebar.tsx` | 4510 | `3ec9685c45bd9cbaf3d9c6de37b6d44f72e551a1` | 3ec9685c45bd9cbaf3d9c6de37b6d44f72e551a1 | MATCH |
+| photonic-etcher | `src/ui/filelist.js` | 1653 | `696ea219cf9e1b8604c775d98a9d7ee643f161ba` | 696ea219cf9e1b8604c775d98a9d7ee643f161ba | MATCH |
+| photonic-etcher | `src/ui/layerDetail.js` | 6046 | `cce9fc5d656d81b2421bea914fcf556daeb28e9f` | cce9fc5d656d81b2421bea914fcf556daeb28e9f | MATCH |
+| photonic-etcher | `src/ui/layer_card.js` | 3624 | `b2b73cb0e1d5887893b0bf62d6e02ed2db725f8b` | b2b73cb0e1d5887893b0bf62d6e02ed2db725f8b | MATCH |
+| photonic-etcher | `src/ui/mainInterface.tsx` | 8638 | `ea09fa23e8756602205fd9edbd9f6faefb8f9e51` | ea09fa23e8756602205fd9edbd9f6faefb8f9e51 | MATCH |
+| photonic-etcher | `src/ui/pcb_preview.js` | 1620 | `67d324761801a65c4a600f8e1f1ab04c1aecc4a0` | 67d324761801a65c4a600f8e1f1ab04c1aecc4a0 | MATCH |
+| photonic-etcher | `src/ui/utils/nav.js` | 1161 | `68805896699e9dc3ff0c52d8b188f255d04e0fd7` | 68805896699e9dc3ff0c52d8b188f255d04e0fd7 | MATCH |
+| photonic-etcher | `src/ui/utils/pcb_api_utils.ts` | 4932 | `0dbd2def5d95feee29482aecc9404923067b7607` | 0dbd2def5d95feee29482aecc9404923067b7607 | MATCH |
+| photonic-etcher | `src/ui/utils/render_img.js` | 687 | `b4c751d8b5c2f314bc9e1771cd3da10e91caaad1` | b4c751d8b5c2f314bc9e1771cd3da10e91caaad1 | MATCH |
+| photonic-etcher | `src/ui/utils/step_wizard.js` | 2156 | `6bada0a44b47551d70f02e625083c46ddca53c9a` | 6bada0a44b47551d70f02e625083c46ddca53c9a | MATCH |
+| photonic-etcher | `src/ui/utils/util.ts` | 212 | `27ddcc2fc889c1ba7f35914890397a3e295b793e` | 27ddcc2fc889c1ba7f35914890397a3e295b793e | MATCH |
+| photonic-etcher | `tsconfig.json` | 504 | `191fe4f19e99a6e66c0ebb5f4ce0f4298e9edf61` | 191fe4f19e99a6e66c0ebb5f4ce0f4298e9edf61 | MATCH |
+| qwicktracepcb | `LICENSE` | 1072 | `a8f14669a9f7e04540ff44a8f22baf84fc055835` | a8f14669a9f7e04540ff44a8f22baf84fc055835 | MATCH |
+| qwicktracepcb | `README.md` | 5871 | `012c71b0b528b6318c08bf2346e855654ee293d5` | 012c71b0b528b6318c08bf2346e855654ee293d5 | MATCH |
+| qwicktracepcb | `app/common/deskew/index.js` | 2975 | `0340da5af8d3d36faef7fec6825b7c3542fa20cc` | 0340da5af8d3d36faef7fec6825b7c3542fa20cc | MATCH |
+| qwicktracepcb | `app/common/deskew/package.json` | 291 | `e3d80bb4e11ddf2e5b800bf29f929ef4f73b60fd` | e3d80bb4e11ddf2e5b800bf29f929ef4f73b60fd | MATCH |
+| qwicktracepcb | `app/common/promise-utils/index.js` | 4049 | `e45edae6bef4bfb2bcc46aabba913d9e6f5a0dff` | e45edae6bef4bfb2bcc46aabba913d9e6f5a0dff | MATCH |
+| qwicktracepcb | `app/common/promise-utils/package.json` | 222 | `721f3581857ca1e355558a19d8d37e9c0b5f8084` | 721f3581857ca1e355558a19d8d37e9c0b5f8084 | MATCH |
+| qwicktracepcb | `app/main/Config.js` | 2360 | `c1c7c22daaf0115037a7d9b90f8ef09c7c2c4688` | c1c7c22daaf0115037a7d9b90f8ef09c7c2c4688 | MATCH |
+| qwicktracepcb | `app/main/FileLoader.js` | 2947 | `ce450cca29dbd910eb227d8880e7a9a69e5c8ea6` | ce450cca29dbd910eb227d8880e7a9a69e5c8ea6 | MATCH |
+| qwicktracepcb | `app/main/ProfileLoader.js` | 1636 | `be1d30efa99e28e66990ab6fa9e47f1e41347870` | be1d30efa99e28e66990ab6fa9e47f1e41347870 | MATCH |
+| qwicktracepcb | `app/main/ProjectLoader.js` | 17818 | `04debf4b185ddf32f755c6c27be742c383b77353` | 04debf4b185ddf32f755c6c27be742c383b77353 | MATCH |
+| qwicktracepcb | `app/main/pcb/BoundingBox.js` | 1470 | `5095f8a483bc5068ff0fe94e1bcf7f1cf48be5ae` | 5095f8a483bc5068ff0fe94e1bcf7f1cf48be5ae | MATCH |
+| qwicktracepcb | `app/main/pcb/GerberData.js` | 11467 | `f330b81a21b85a8569e9c3935a1cd1e53a7321ac` | f330b81a21b85a8569e9c3935a1cd1e53a7321ac | MATCH |
+| qwicktracepcb | `app/main/pcb/GerberTransforms.js` | 12407 | `29b79331919bb828695dfd16dbe8a8ed899ef8c4` | 29b79331919bb828695dfd16dbe8a8ed899ef8c4 | MATCH |
+| qwicktracepcb | `app/main/pcb/PCBProject.js` | 11535 | `5697b267ea9b92c9be2c31930b01691996af75c2` | 5697b267ea9b92c9be2c31930b01691996af75c2 | MATCH |
+| qwicktracepcb | `app/render/AlignmentController.js` | 1407 | `153070e63e7e2f346ee9d4a11bca3d5b137c38a0` | 153070e63e7e2f346ee9d4a11bca3d5b137c38a0 | MATCH |
+| qwicktracepcb | `app/render/DrillController.js` | 8651 | `1432aa327eccf10a17942feb6a8c6d825953c034` | 1432aa327eccf10a17942feb6a8c6d825953c034 | MATCH |
+| qwicktracepcb | `app/render/ExposeController.js` | 10507 | `617e4ac41903fecf9b57aaff822ebbc4d4488924` | 617e4ac41903fecf9b57aaff822ebbc4d4488924 | MATCH |
+| qwicktracepcb | `app/render/ExposureCanvas.js` | 21680 | `8b06a54b2d24519b9c6b110e8614f743bc2f320d` | 8b06a54b2d24519b9c6b110e8614f743bc2f320d | MATCH |
+| qwicktracepcb | `app/render/GerberCanvas.js` | 17679 | `7bc034865bf56f75df77a02cc65dacbe7b7da5ce` | 7bc034865bf56f75df77a02cc65dacbe7b7da5ce | MATCH |
+| qwicktracepcb | `app/render/PositionController.js` | 8112 | `24c2c97171051c06a320d87837c1268443de3027` | 24c2c97171051c06a320d87837c1268443de3027 | MATCH |
+| qwicktracepcb | `app/render/RPCClient.js` | 2019 | `9399fa909613b66e1fb707df3f2fae27169e398b` | 9399fa909613b66e1fb707df3f2fae27169e398b | MATCH |
+| qwicktracepcb | `app/render/RenderMQ.js` | 1558 | `9c9a066c449f30dbf352c0e3ba0e38ab7d51daec` | 9c9a066c449f30dbf352c0e3ba0e38ab7d51daec | MATCH |
+| qwicktracepcb | `app/render/SettingsController.js` | 75567 | `f220a9249fe0ee55a89a717efbae15e160d45f43` | f220a9249fe0ee55a89a717efbae15e160d45f43 | MATCH |
+| qwicktracepcb | `app/render/UIController.js` | 23426 | `a8f988edba2d51bb18a32b419f10c26e770f465f` | a8f988edba2d51bb18a32b419f10c26e770f465f | MATCH |
+| qwicktracepcb | `docs/PCB QwickMill notes.md` | 2776 | `229df0ac1d6c39ba89d4493936e8a0657c53658c` | 229df0ac1d6c39ba89d4493936e8a0657c53658c | MATCH |
+| qwicktracepcb | `docs/Setting Up Raspberry Pi.md` | 5695 | `cf650616bc510f34df9956249797d74c53c26012` | cf650616bc510f34df9956249797d74c53c26012 | MATCH |
+| qwicktracepcb | `docs/Understading Qwicktrace source code.md` | 7886 | `d202f782c0a58ac01fefec740b735713f5eb6ef0` | d202f782c0a58ac01fefec740b735713f5eb6ef0 | MATCH |
+| qwicktracepcb | `docs/profile-example-drill.txt` | 940 | `310820b4ee2e879fba9964cea4d50bee832e5fc8` | 310820b4ee2e879fba9964cea4d50bee832e5fc8 | MATCH |
+| qwicktracepcb | `docs/profile-example-expose.txt` | 1779 | `0dcc0ac39922b471db0e6604ae22294520d37441` | 0dcc0ac39922b471db0e6604ae22294520d37441 | MATCH |
+| qwicktracepcb | `docs/ui-programming-notes.md` | 4633 | `abacc1b73815e8c7d5fc6f755312e7ec10791eb8` | abacc1b73815e8c7d5fc6f755312e7ec10791eb8 | MATCH |
+| qwicktracepcb | `hardware/exposure-table/gbr/Exposure-control-B_Cu.gbr` | 8132 | `22d1f71bc7bde8a2098253218d2fe2c1033392ab` | 22d1f71bc7bde8a2098253218d2fe2c1033392ab | MATCH |
+| qwicktracepcb | `hardware/exposure-table/gbr/Exposure-control-B_Mask.gbr` | 3986 | `c170b510e3b2aa4052ca6455b4fea7729bce278c` | c170b510e3b2aa4052ca6455b4fea7729bce278c | MATCH |
+| qwicktracepcb | `hardware/exposure-table/gbr/Exposure-control-B_Paste.gbr` | 488 | `425540c1c248acc7808fbea06220ecd4804d13de` | 425540c1c248acc7808fbea06220ecd4804d13de | MATCH |
+| qwicktracepcb | `hardware/exposure-table/gbr/Exposure-control-B_SilkS.gbr` | 3989 | `978a963bbb8901b3560decd23211e852f2952fa6` | 978a963bbb8901b3560decd23211e852f2952fa6 | MATCH |
+| qwicktracepcb | `hardware/exposure-table/gbr/Exposure-control-Edge_Cuts.gbr` | 678 | `4be5b88ff5f943d2106e6927b3acf15c97ae6cbb` | 4be5b88ff5f943d2106e6927b3acf15c97ae6cbb | MATCH |
+| qwicktracepcb | `hardware/exposure-table/gbr/Exposure-control-F_Cu.gbr` | 5569 | `511f03f2db11bd85531fbb6d548e9d8abe95322b` | 511f03f2db11bd85531fbb6d548e9d8abe95322b | MATCH |
+| qwicktracepcb | `hardware/exposure-table/gbr/Exposure-control-F_Mask.gbr` | 3986 | `fdf644ea3c77eb9ecfc38923e806625aa23c1459` | fdf644ea3c77eb9ecfc38923e806625aa23c1459 | MATCH |
+| qwicktracepcb | `hardware/exposure-table/gbr/Exposure-control-F_Paste.gbr` | 488 | `a110d9300f824b6c4beba2fb5e68eb4930e395f3` | a110d9300f824b6c4beba2fb5e68eb4930e395f3 | MATCH |
+| qwicktracepcb | `hardware/exposure-table/gbr/Exposure-control-F_SilkS.gbr` | 34038 | `4f0c4bb9d1c3c41ade76fd51a6a8c52d438ce44a` | 4f0c4bb9d1c3c41ade76fd51a6a8c52d438ce44a | MATCH |
+| qwicktracepcb | `hardware/exposure-table/gbr/Exposure-control-job.gbrjob` | 2592 | `6e3aee8a1f83823017afa18be72d772e908bf4c4` | 6e3aee8a1f83823017afa18be72d772e908bf4c4 | MATCH |
+| qwicktracepcb | `hardware/exposure-table/gbr/Exposure-control.drl` | 662 | `56b8cf55d798fab081bbdfee9ebd5da220cc3021` | 56b8cf55d798fab081bbdfee9ebd5da220cc3021 | MATCH |
+| qwicktracepcb | `hardware/exposure-table/kicad/Exposure-control.kicad_pcb` | 41901 | `cbd0712a01724cdcbf5fee7d4f4e0d3b3ec0d1cc` | cbd0712a01724cdcbf5fee7d4f4e0d3b3ec0d1cc | MATCH |
+| qwicktracepcb | `hardware/exposure-table/kicad/Exposure-control.net` | 9100 | `5f976aa4bcb61262a3da87e9f5ce5e87b4e00991` | 5f976aa4bcb61262a3da87e9f5ce5e87b4e00991 | MATCH |
+| qwicktracepcb | `hardware/exposure-table/kicad/Exposure-control.pro` | 4194 | `2ec53a77c8749e447773e59d19cf201a3dc28110` | 2ec53a77c8749e447773e59d19cf201a3dc28110 | MATCH |
+| qwicktracepcb | `hardware/exposure-table/kicad/Exposure-control.sch` | 8779 | `9bcdf496299a47bdc5553be6a7e181f021ee1d55` | 9bcdf496299a47bdc5553be6a7e181f021ee1d55 | MATCH |
+| qwicktracepcb | `hardware/exposure-table/kicad/pcb_etcher.pretty/PinSocket_2x20_P2.54mm_BacksideMount.kicad_mod` | 5447 | `6d867a3c019bdcb48d8478968f8c7386fb90ace6` | 6d867a3c019bdcb48d8478968f8c7386fb90ace6 | MATCH |
+| qwicktracepcb | `hardware/exposure-table/stl/AlignmentFrame.stl` | 138484 | `d880ffb68ccee90cead0b5587cf95f09579c545f` | d880ffb68ccee90cead0b5587cf95f09579c545f | MATCH |
+| qwicktracepcb | `hardware/exposure-table/stl/BasicTray.stl` | 79284 | `6b5129d69af2497f23f6f022d6726f9294f443c3` | 6b5129d69af2497f23f6f022d6726f9294f443c3 | MATCH |
+| qwicktracepcb | `hardware/exposure-table/stl/CableDoor.stl` | 54684 | `73fbfe45ba8a3c410cb7a637fffec33d953b7cf8` | 73fbfe45ba8a3c410cb7a637fffec33d953b7cf8 | MATCH |
+| qwicktracepcb | `hardware/exposure-table/stl/ControlBoardBrace.stl` | 34684 | `b07ddc3dca7e90603b25f9b3cde6eb8085b0e18e` | b07ddc3dca7e90603b25f9b3cde6eb8085b0e18e | MATCH |
+| qwicktracepcb | `hardware/exposure-table/stl/Footer.stl` | 289984 | `21ba48206705ec6c3c17085d22bd254895806686` | 21ba48206705ec6c3c17085d22bd254895806686 | MATCH |
+| qwicktracepcb | `hardware/exposure-table/stl/LED layer.stl` | 260284 | `81164410ed651865d364105760e2c53f6f429af7` | 81164410ed651865d364105760e2c53f6f429af7 | MATCH |
+| qwicktracepcb | `hardware/exposure-table/stl/Lid.stl` | 185484 | `c66ce7fdb4175c8dd93c4214708ccdd612a39bb5` | c66ce7fdb4175c8dd93c4214708ccdd612a39bb5 | MATCH |
+| qwicktracepcb | `hardware/exposure-table/stl/SafeBulbSocket.stl` | 103484 | `ee7df699dff19aa0759bbcb9fd8afd36d5aa4c5a` | ee7df699dff19aa0759bbcb9fd8afd36d5aa4c5a | MATCH |
+| qwicktracepcb | `hardware/exposure-table/stl/ScreenBase.stl` | 256084 | `2be8d1446cdbb9cc20e5520ac82c553814fcfbb8` | 2be8d1446cdbb9cc20e5520ac82c553814fcfbb8 | MATCH |
+| qwicktracepcb | `package.json` | 988 | `e38244f1314b7952949a281b4370968d3f848250` | e38244f1314b7952949a281b4370968d3f848250 | MATCH |
+| qwicktracepcb | `profiles/cb1.json` | 155 | `677a4905bcf349c704a076181f036150ebaea914` | 677a4905bcf349c704a076181f036150ebaea914 | MATCH |
+| qwicktracepcb | `profiles/cb2.json` | 156 | `9d6195ef4f05cddd834500d5a21222f9315162eb` | 9d6195ef4f05cddd834500d5a21222f9315162eb | MATCH |
+| qwicktracepcb | `profiles/default.json` | 337 | `5244c8dc9a7574b07923362d90c1243aec29d470` | 5244c8dc9a7574b07923362d90c1243aec29d470 | MATCH |
+| qwicktracepcb | `profiles/ppos1.json` | 234 | `dc2073de8cde11bd0194ea91d29e428d42d47380` | dc2073de8cde11bd0194ea91d29e428d42d47380 | MATCH |
+| qwicktracepcb | `profiles/ppos2.json` | 305 | `281c5cf6b647001ac3dfedb4d56d740351909173` | 281c5cf6b647001ac3dfedb4d56d740351909173 | MATCH |
+| qwicktracepcb | `profiles/stock-cb1-70x100.json` | 93 | `42c1f06d590a10d36672c329886494ae3e193127` | 42c1f06d590a10d36672c329886494ae3e193127 | MATCH |
+| qwicktracepcb | `profiles/stock-cb1-70x45.json` | 92 | `bbf9f22dd2137067bb73386aacea76dbbfe3c595` | bbf9f22dd2137067bb73386aacea76dbbfe3c595 | MATCH |
+| qwicktracepcb | `profiles/stock-cb1-70x50.json` | 92 | `e833944802be90712030e95271560766816bcfcc` | e833944802be90712030e95271560766816bcfcc | MATCH |
+| qwicktracepcb | `profiles/stock-cb1-custom.json` | 50 | `1b7ca1bc0a3c109433550f7c2c7cf245dd515e86` | 1b7ca1bc0a3c109433550f7c2c7cf245dd515e86 | MATCH |
+| qwicktracepcb | `profiles/stock-cb2-70x100.json` | 93 | `ebe962ffa51acd087c1175f355a606150f86759c` | ebe962ffa51acd087c1175f355a606150f86759c | MATCH |
+| qwicktracepcb | `profiles/stock-cb2-70x45.json` | 92 | `f7ad1402f81c19b3828a882181e4ff4f118958ba` | f7ad1402f81c19b3828a882181e4ff4f118958ba | MATCH |
+| qwicktracepcb | `profiles/stock-cb2-70x50.json` | 92 | `64cf4d2877dca2b17f6f6fc7253b5baf62264d8c` | 64cf4d2877dca2b17f6f6fc7253b5baf62264d8c | MATCH |
+| qwicktracepcb | `profiles/stock-cb2-custom.json` | 50 | `bf74063b608d45c1c339b74406b34c4e03d09252` | bf74063b608d45c1c339b74406b34c4e03d09252 | MATCH |
+| qwicktracepcb | `profiles/stock-ppos1-101x76.json` | 94 | `06f79396900f0ec9b5c57864d1641bd15bc6ded3` | 06f79396900f0ec9b5c57864d1641bd15bc6ded3 | MATCH |
+| qwicktracepcb | `profiles/stock-ppos1-50x76.json` | 93 | `e38d037ff5ae5641e9c38102694579b66376b7f2` | e38d037ff5ae5641e9c38102694579b66376b7f2 | MATCH |
+| qwicktracepcb | `profiles/stock-ppos1-custom.json` | 52 | `51649d25510667302311a70210c3771aa34bee5c` | 51649d25510667302311a70210c3771aa34bee5c | MATCH |
+| qwicktracepcb | `profiles/stock-ppos2-50x76.json` | 93 | `2b338d8a3366b76714df827d0497fba912463932` | 2b338d8a3366b76714df827d0497fba912463932 | MATCH |
+| qwicktracepcb | `profiles/stock-ppos2-custom.json` | 52 | `d8fdd9a7b9a8a9dee9c10ee37adbe16c4e0e38ee` | d8fdd9a7b9a8a9dee9c10ee37adbe16c4e0e38ee | MATCH |

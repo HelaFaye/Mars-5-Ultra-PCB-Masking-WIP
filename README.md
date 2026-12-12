@@ -57,3 +57,8 @@ Record exact tool versions and commands in CI and handoff notes. A tool being av
 - [Verification matrix](docs/VERIFICATION_MATRIX.md)
 - [Progress and handoff](docs/PROGRESS_AND_HANDOFF.md)
 - [BOM and wiring](docs/BOM_and_Wiring.md)
+
+
+## Prior-art source archive
+
+Immutable, license-preserving source snapshots for Photonic Etcher and QwicktracePCB/QwickFab—including their PCB exposure/alignment code and Qwicktrace's original exposure-table design exports—are archived under [`references/prior-art/`](references/prior-art/README.md). See its file-by-file blob provenance index and reuse boundaries before adapting code.

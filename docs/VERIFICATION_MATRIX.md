@@ -107,3 +107,15 @@ No code from these prior-art repositories has been copied into the project in th
 | Area | Updated check | Boundary |
 |---|---|---|
 | Invalid OpenSCAD export selectors | CI invokes every CAD file with `export_part=99` and requires an explicit `Unsupported export_part` assertion | Prevents silent wrong-part exports; does not validate geometry fit, watertightness, assembly or strength |
+
+
+## Archived prior-art source set — 2026-12-11
+
+| Evidence set | Status | Preserved content / boundary |
+|---|---|---|
+| Photonic Etcher source | ARCHIVED / EXACT BLOB VERIFIED | 32 files from commit `7e304390eb01825aa3515fc29dbf1e6228529e01`; MIT license, application source, manifests/lockfile and workflows. Anycubic serializer is not compatible with Mars 5 Ultra GOO. |
+| QwicktracePCB source | ARCHIVED / EXACT BLOB VERIFIED | 74 files from commit `da129493096f6861ddb37b46a00a008400afb3a4`; MIT license, PCB parse/transform/alignment/exposure modules, profiles and relevant documentation. |
+| Qwicktrace example exposure design | ARCHIVED / EXACT BLOB VERIFIED | Gerber, Excellon, KiCad and nine STL exports are preserved as source/example assets. Not physically measured or compatible with the Mars 5 Ultra without redesign. |
+| Snapshot provenance | VERIFIED | `references/prior-art/ARCHIVE_INDEX.md` maps every mirrored file to the original upstream blob SHA-1; all 106 mirrored file IDs and sizes match their pinned upstream Git trees. |
+| Executable integration | NOT STARTED | Archive only; no upstream controller or file serializer is used in the station at runtime. |
+

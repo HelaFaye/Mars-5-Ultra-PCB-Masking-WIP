@@ -151,3 +151,15 @@ Before adopting source code, check the exact dependency license graph, pin versi
 ### CAD selector contract
 
 Every multi-part OpenSCAD source must enumerate each supported `export_part` value explicitly and fail with an assertion for all other values. Do not let a final `else` silently choose a default part. `scripts/validate_cad.py` checks the unsupported selector against every CAD source.
+
+
+### Preserved upstream code/design snapshots — 2026-12-11
+
+The project now archives 106 exact upstream files under `references/prior-art/`: Photonic Etcher (32 files) and QwicktracePCB (74 files). The archive includes both original MIT license texts, the full Photonic app source/dependency lock, Qwicktrace's relevant exposure/alignment modules, profiles, its original exposure-table Gerber/Excellon/KiCad design sources, and its nine exposure-table STL exports.
+
+Reuse roadmap:
+- First build a read-only Gerber fixture audit using Qwicktrace's archived example board outputs and a standards-aware parser; use Photonic Etcher's `pcb-stackup`/Tracespace architecture as the renderer reference.
+- Keep Gerber parse/render outputs independent of any printer file format. Reuse the current UVtools native PCBExposure wrapper to generate Mars 5 Ultra GOO after its seed-based parser round-trip gate is cleared.
+- Implement a Mars 5 Ultra-specific board/LCD coordinate transform as a project-owned tested contract, borrowing Qwicktrace's separation of PCB-mm, pixel and display frames. Test mirrored/asymmetric fiducials and dimensional unit conversions.
+- Do not reuse Photonic's Anycubic-specific binary serialization, Qwicktrace's handwritten Gerber rewriting, or its CNC/GPIO/laser controller as production code.
+- Preserve upstream MIT notices; evaluate dependencies independently. Keep UVtools as a CLI process boundary unless AGPL compliance is deliberately addressed.

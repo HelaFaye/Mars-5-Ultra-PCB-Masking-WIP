@@ -373,3 +373,19 @@ Changes on this follow-up:
 - Hosted CI for this patch is pending. No physical print, fit, strength, bearing, tubing or pump test was performed.
 
 Next: inspect the CI logs for each selector assertion, then assess the pump and enclosure mesh topology/bounds separately. Do not conflate successful exports with part fit or function.
+
+
+## Upstream source archive — 2026-12-11
+
+Preserved curated upstream source snapshots under `references/prior-art/`:
+- Photonic Etcher commit `7e304390eb01825aa3515fc29dbf1e6228529e01`: 32 verbatim files, including its MIT license, full application source, package manifests/lockfile and build workflows.
+- QwicktracePCB commit `da129493096f6861ddb37b46a00a008400afb3a4`: 74 verbatim files, including MIT license, Gerber parsing/transformation and alignment/exposure source, profiles, relevant docs, complete example exposure-table Gerber/Excellon/KiCad sources and nine STL exports.
+- `references/prior-art/ARCHIVE_INDEX.md` records all original paths, sizes and Git blob IDs. Every mirrored file currently matches the upstream tree's blob ID and size exactly (106/106).
+- Omitted assets are enumerated in `references/prior-art/README.md`; notable omissions are the Qwicktrace prebuilt `pcb2gcode.zip`, unrelated CNC/etch-tank assets and manuals, and Photonic Etcher artwork/demo output.
+- These are reference sources, not an integration. Photonic's output binary serializer is Anycubic-specific. Qwicktrace's CNC/GPIO/laser control code is not imported or run. No printer or actuator interfaces were enabled.
+
+### Next source-reuse tasks
+1. Build deterministic tests around the archived Qwicktrace example Gerber/Excellon job and compare parsing/bounds with current `scripts/gerber_to_mars5_goo.py` and UVtools.
+2. Prototype a project-owned Gerber intake/stackup preview, reusing well-supported libraries rather than copying Anycubic file generation.
+3. Define a board-frame/LCD-frame transform and registration data model inspired by Qwicktrace, then test it with asymmetric fiducial fixtures. Keep physical coordinates ASSUMPTION until measured on the Mars 5 Ultra.
+4. Use the UGA manual-flip workflow as a possible double-sided prototype; leave the powered flipper disabled.
