@@ -300,3 +300,25 @@ The new records remain `MANUFACTURER_SERVICE_TOPOLOGY_ONLY`. They do not populat
 - chassis service keep-outs and approved datum features.
 
 Request STEP (with units and coordinate origin stated) plus dimensioned PDF drawings, revision identifiers, tolerances, material and hardware revision applicability. A STEP file without controlled provenance or a defined datum is still not sufficient to qualify fit. Continue to prefer non-destructive external metrology; do not open the printer merely to reproduce service-guide photographs.
+
+
+## 9. Distributor parts-catalogue cross-check — 2026-12-11
+
+Two regional distributor support articles cross-reference the ELEGOO Mars 5 Ultra as sales model **TL4832**, distinct from Mars 5 TL4830. The Electus Distribution article and the Jaycar NZ article have substantially matching parts tables and should be treated as regional distributor references to one parts catalogue, not as two independent manufacturer engineering sources:
+
+- Electus Distribution, updated 2025-10-22: https://help.electusdistribution.com.au/hc/en-us/articles/44744333237529-Mars-5-TL4830-Mars-5-Ultra-TL4832-Elegoo-3D-Printer-support-EAU
+- Jaycar NZ, updated 2025-10-22: https://help.jaycar.co.nz/hc/en-us/articles/44740410660121-Mars-5-TL4830-Mars-5-Ultra-TL4832-Elegoo-3D-Printer-support-JNZ
+
+The parts table identifies, among other items:
+
+| Distributor part number | Listed description | Relevance / limit |
+|---|---|---|
+| 001492 | VAT KIT [TL4832] | Exact replacement-vat identifier; no drawing or dimensions |
+| 001493 | SCREEN KIT 1PC [TL4832] | Exact screen replacement identifier; no glass/module mounting dimensions |
+| 001502 | BUILD PLATE KIT [TL4830/TL4832] | Shared listed kit; does not establish all cross-model interfaces or tolerances |
+| 001489 | T-TYPE SCREW MOTOR [TL4832] | Z-drive service part identifier; not a screw lead, pitch or mounting drawing |
+| 001662 | Mars 5 Ultra X-axis limit switch wire TL4832 | Confirms a model-specific X-axis switch-wire part number, not crank kinematics |
+
+The catalogue also lists PFA film kit part numbers shared across several model codes. Do not infer that every shared consumable or build-plate kit implies interchangeable vat, LCD, carriage or chassis geometry. TL4832 is a **sales/model code**, not a confirmed hardware revision or serial-specific configuration. Ask ELEGOO to identify the actual unit's hardware/firmware revision from its label before issuing a controlled drawing request.
+
+This cross-reference makes the drawing request more precise: ask support for the controlled drawings/CAD associated with VAT KIT 001492, SCREEN KIT 001493, BUILD PLATE KIT 001502 and the TL4832 X-axis tilt assembly/limit-switch wire 001662. The distributor pages publish no dimensioned geometry, tolerances, datum scheme or native CAD and do not change the 15 fit-input gaps.

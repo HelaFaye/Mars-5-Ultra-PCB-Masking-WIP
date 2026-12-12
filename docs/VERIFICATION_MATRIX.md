@@ -371,3 +371,12 @@ The reference geometry uses three independent plotting frames: E (external manuf
 | Service observation validator/tests | Every observation must have registered source IDs, an evidence class, observations and explicit limits | Service notes do not satisfy geometry, transform or motion gates |
 
 The fit-input preflight remains blocked at 15 unresolved requirements. No transform, factory geometry input, motion input or collision-solver status was promoted by this source review.
+
+
+### Distributor model-code / replacement-part references — 2026-12-11
+
+| Reference | New evidence | Boundary |
+|---|---|---|
+| Electus Distribution and Jaycar NZ parts-support articles | Mars 5 Ultra TL4832 vs Mars 5 TL4830; VAT KIT 001492; SCREEN KIT 001493; BUILD PLATE KIT 001502; T-TYPE SCREW MOTOR 001489; X-axis switch wire 001662 | Distributor catalogue references, not controlled dimensions, tolerances, drawings or proof of a hardware revision |
+
+Use these part codes to make the future manufacturer drawing request unambiguous. Do not infer cross-model mechanical interchangeability from the shared listing of a build-plate kit or PFA consumable.

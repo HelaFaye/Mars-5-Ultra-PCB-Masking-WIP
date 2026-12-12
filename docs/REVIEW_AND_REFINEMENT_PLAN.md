@@ -615,3 +615,8 @@ Keep the manufacturer external bounding box, nominal LCD raster outline and nomi
 A second official-source pass added source-linked observations for the original Mars 5 Ultra tank/release-film frame, build-plate and Z-axis service interfaces, and X-axis crank/limit-switch topology. The X-axis service guide explicitly applies to Mars 5 Ultra, but it does not identify the crank axis as the vat hinge axis or define the crank-to-vat linkage. Keep `linkage_to_vat_tilt_status` UNVERIFIED.
 
 Record these notes as service topology only. They do not reduce the 15 unresolved fit-input gaps, populate factory geometry, define any transform, or provide a vat-tilt trajectory. The next external acquisition task is to request controlled, dimensioned ELEGOO drawings or native CAD for the vat/FEP assembly, LCD/support stack, Z carriage/build-plate coupling, OEM tilt linkage and chassis service keep-outs. Preserve source revision and datum metadata; do not reverse-engineer internal dimensions from uncalibrated photos.
+
+
+### Distributor part-number cross-reference — 2026-12-11
+
+Regional distributor support pages identify the Mars 5 Ultra as model code TL4832 (distinct from Mars 5 TL4830) and list service references including VAT KIT 001492, SCREEN KIT 001493, BUILD PLATE KIT 001502, T-TYPE SCREW MOTOR 001489 and Mars 5 Ultra X-axis limit-switch wire 001662. Use these codes when requesting the exact parts drawings from ELEGOO. Treat the two distributor pages as the same parts-catalogue content, not independent engineering specifications. TL4832 is not a hardware revision. The part list adds identity/procurement traceability only; it does not supply geometry or reduce the 15 blocked fit inputs.

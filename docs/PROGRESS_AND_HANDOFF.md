@@ -723,3 +723,10 @@ The new validator checks every service observation's evidence class, registered 
 - PlatformIO: passed, 22,864 / 327,680 RAM bytes (7.0%) and 305,169 / 3,342,336 flash bytes (9.1%); provisional generic ESP32-S3 compile only.
 
 The service-topology changes are source/documentation/validator/test changes only. No local hardware, printer, UV exposure, motion, disassembly, metrology, fabrication or fit test was performed. Re-run hosted CI on the resulting commit before treating the new checks as verified.
+
+
+### Distributor parts-catalogue cross-reference — 2026-12-11
+
+A public support article from Electus Distribution and a matching Jaycar NZ support article identify Mars 5 Ultra as model code TL4832 (Mars 5 is TL4830) and list replacement parts including VAT KIT 001492, SCREEN KIT 001493, BUILD PLATE KIT 001502, T-TYPE SCREW MOTOR 001489 and X-axis limit-switch wire 001662. The two distributor pages carry substantially matching catalogue content; they are not two independent manufacturer engineering sources. TL4832 is a sales/model code, not a hardware revision.
+
+The drawing-request list should now reference the exact TL4832 service parts, particularly VAT KIT 001492, SCREEN KIT 001493 and BUILD PLATE KIT 001502. Ask ELEGOO for the actual unit's hardware/firmware revision before requesting drawings. These catalogue entries contain no dimensions or tolerances and do not satisfy any of the 15 physical fit-input gaps.
