@@ -200,7 +200,8 @@ def test_preliminary_carrier_has_matching_guides_and_unthreaded_adjuster_access(
     assert "pusher_guide_rear_wall_mm > 0" in source
     assert "pusher_guide_top_web_mm >= pusher_guide_top_web_min_mm" in source
     assert "pusher_guide_floor_web_mm >= pusher_guide_floor_web_min_mm" in source
-    assert "guide_z_mid = z_mid - pusher_shoe_body_drop_mm" in source
+    assert "pusher_guide_body_mid_z = pusher_board_mid_z - pusher_shoe_body_drop_mm" in source
+    assert "guide_z_mid = pusher_guide_body_mid_z" in source
     assert "pusher_keyway_clearance_mm" in source
     assert "unthreaded" in source.lower()
     assert "no adjuster screw" in source.lower()

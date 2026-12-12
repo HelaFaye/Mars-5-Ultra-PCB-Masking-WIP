@@ -653,7 +653,7 @@
       "No build-plate adapter, printer datum, Z offset, vat/LCD clearance or motion envelope is modelled.",
       "CAD exports are classified PRELIMINARY-CONCEPT and are not fabrication or installation files.",
       "The frame contains three open-entry slider guides, lateral keyways and widened contact-face apertures; all clearances remain assumptions and do not establish tolerance fit.",
-      "The slider body/key centre is offset 0.60 mm below PCB mid-thickness while the contact face remains centred; source-derived roof/floor ligaments are geometric checks only, not strength or printability qualification."",
+      "The slider body/key centre is offset 0.60 mm below PCB mid-thickness while the contact face remains centred; source-derived roof/floor ligaments are geometric checks only, not strength or printability qualification.",
       "Three unthreaded coaxial access bores pass through the blind guide-end walls; the 3.2 mm diameter is a placeholder, not a screw or thread selection.",
       "No captured-thread cartridge, captive nut, adjuster screw, positive axial retainer, travel stop, torque or allowable board-edge force is modeled or selected.",
       "Pusher shoe contact dimensions are placeholders only; no contact material, chemical compatibility, board-edge contact band or force is selected."
