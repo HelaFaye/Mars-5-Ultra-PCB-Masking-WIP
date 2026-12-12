@@ -417,3 +417,17 @@ The preliminary concept does not alter the legacy vat jig, direct-carriage plate
 | Assembly preview | `export_part=0` | Visualization only; includes a non-manufacturing board placeholder |
 
 The CAD validator adds an explicit `PRELIMINARY-CONCEPT` status so a watertight STL from this file cannot be mistaken for a fabrication pass. CI checks topology and selector behavior only. The model is not a fit, tolerance, material, retention, or printability simulation.
+
+
+## Final-head CI — preliminary cassette and pusher-bore concept — 2026-12-11
+
+Head: `4d3e6089e794e2a1c166076c4108f88b3ccadb5d`  
+Run: [48942337450](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48942337450)
+
+| Job | Result | Boundary |
+|---|---|---|
+| Python | PASS — 83 tests | Manifest consistency; fit preflight still reports 18 gaps |
+| OpenSCAD | PASS | Cassette frame: 1,850 triangles / 1 component; clips: 624 triangles / 3 components; assembly preview compiled, 3,450 triangles; invalid selector rejected |
+| PlatformIO | PASS | Generic ESP32-S3 compile only; no physical board qualification |
+
+The frame and clip exports are reported `PRELIMINARY-CONCEPT`; the full preview is `PREVIEW-ONLY`. Watertightness and preview rendering are not fit, strength, retention, material, printability or installation qualification. No factory plate adapter or printer-relative geometry is included.

@@ -782,3 +782,24 @@ Open design issues before any bench prototype:
 5. Only after measuring the original removable build plate, create the reversible adapter A and evaluate its contact pressure and deflection.
 
 No printer adapter, printer-relative dimensions, Z offset, motion envelope, load rating, physical test, material qualification or fabrication authorization was added. The GOO/UVtools seed-validation workstream remains independent.
+
+
+## Final-head verification — preliminary cassette design — 2026-12-11
+
+Latest implementation head before this handoff refresh: `4d3e6089e794e2a1c166076c4108f88b3ccadb5d` (`test(cad): compile carrier assembly preview in CI`).
+
+Hosted CI run [48942337450](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48942337450) completed successfully on that exact head:
+
+- Python: **83 passed**. Constraint-manifest arithmetic passed; the physical fit preflight continues to report **NOT TESTABLE / 18 fit-input gaps**.
+- OpenSCAD: passed. Cassette frame export: 1,850 triangles, one watertight connected component. Retention-clip export: 624 triangles, three watertight components. Assembly preview: 3,450 triangles and rendered successfully; its mesh was not assigned topology or fabrication approval. Invalid selector 99 was rejected.
+- PlatformIO: passed the repository's generic ESP32-S3 compile target. This remains compile-only, not an exact SuperMini board or hardware qualification.
+
+All cassette CAD outputs remain `PRELIMINARY-CONCEPT`; the assembly view is `PREVIEW-ONLY`. The 70 × 50 × 1.6 mm PCB, edge margins, clearances, clip dimensions and pusher bores remain example/assumption values. The printer-side adapter, fastening/insert design, compliant pusher shoes, bench cradle, materials, force and load ratings remain open. No printer measurement, fabrication, printer installation, motion, vacuum, UV exposure or process qualification occurred.
+
+Next design work:
+1. choose a replaceable pusher/contact-shoe concept and a fastener/insert strategy, still as clearly marked placeholders;
+2. design the independent bench cradle and liquid catch/containment arrangement;
+3. use the actual PCB drawing to replace the example outline/thickness/keepouts when available;
+4. only after a removable factory plate is measured, develop the reversible adapter A and test its clamp fit off-printer.
+
+The independent UVtools/GOO runtime-validation workstream remains blocked on a provenance-bearing Mars 5 Ultra seed.
