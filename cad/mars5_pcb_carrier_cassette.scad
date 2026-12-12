@@ -68,6 +68,10 @@ rail_top_z = board_top_z + clip_vertical_gap_mm;
 // Blind guide-end wall reserved for the unthreaded adjuster-access placeholder.
 pusher_guide_rear_wall_mm = frame_border_mm + pusher_shoe_body_overlap_mm
                             - pusher_shoe_body_length_mm - pusher_guide_clearance_mm;
+pusher_guide_top_web_mm = rail_top_z
+                          - (board_support_z + board_thickness_mm / 2
+                             + pusher_shoe_body_height_mm / 2
+                             + pusher_guide_clearance_mm);
 rail_height = rail_top_z;
 
 assert(board_width_mm > 2 * edge_keepout_mm,
@@ -100,6 +104,8 @@ assert(pusher_guide_clearance_mm > 0 && pusher_keyway_clearance_mm > 0
        "guide, keyway and face-aperture clearances must be positive assumptions");
 assert(pusher_guide_rear_wall_mm > 0,
        "pusher guide must leave a positive rear wall for the unthreaded access bore");
+assert(pusher_guide_top_web_mm > 0,
+       "pusher guide must leave a positive rail-top ligament above the slider passage");
 assert(pusher_shoe_key_width_mm + 2 * pusher_keyway_clearance_mm
        <= pusher_shoe_body_height_mm + 2 * pusher_guide_clearance_mm,
        "lateral keyway must fit within the guided shoe body's vertical envelope");

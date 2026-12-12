@@ -155,6 +155,8 @@ def test_pusher_guide_geometry_is_assumed_and_thread_hardware_remains_unselected
     assert params["pusher_face_aperture_clearance"]["value_mm"] == 0.2
     assert params["pusher_guide_rear_wall"]["value_mm"] == 2.5
     assert params["pusher_guide_rear_wall"]["evidence"] == "STATIC_VERIFIED"
+    assert params["pusher_guide_top_web"]["value_mm"] == 0.25
+    assert params["pusher_guide_top_web"]["evidence"] == "STATIC_VERIFIED"
     assert params["pusher_guide_profile"]["evidence"] == "PRELIMINARY_CONCEPT_ONLY"
     assert "unthreaded" in params["pusher_adjuster_access"]["value"]
     limits = model["preliminary_carrier_concept"]["limits"]

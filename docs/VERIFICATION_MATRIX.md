@@ -484,7 +484,22 @@ The frame and clip exports are reported `PRELIMINARY-CONCEPT`; the full preview 
 | Anti-rotation keyway | Side rib on each shoe matches a lateral keyway in the guide passage | 0.15 mm nominal keyway clearance is ASSUMPTION |
 | Contact-face window | A widened shallow aperture provides clearance around the longer face profile at the board edge | 0.20 mm nominal aperture clearance is ASSUMPTION; no approved edge band or copper keepout has been supplied |
 | Rear adjuster access | Coaxial unthreaded access passage through each blind guide-end wall | 3.2 mm is a placeholder only; the calculated 2.5 mm rear wall belongs to the illustrative parameter set and is not a selected insert envelope |
+| Guide roof ligament | 0.25 mm nominal material above the slider channel in the current parameter set | STATIC-VERIFIED arithmetic only; this is a thin section with no strength, fatigue, printability or process qualification and must be revisited before fabrication |
 | Threaded cartridge / retention | Not modeled | No screw, insert, captured-thread cartridge, captive nut, positive axial retainer, travel stop, material, torque, preload or allowable edge force selected |
 | Preview and export status | Frame mode 1, clip mode 2, shoe mode 3; shoes remain exploded in preview | All cassette exports remain PRELIMINARY-CONCEPT / NOT FOR FABRICATION OR PRINTER INSTALLATION |
 
 The guideways add a geometric mating concept to the former detached shoe profiles, but they do not close the pusher mechanism. The open-entry path is intended to make shoes replaceable; a future hardware review must still decide how to retain and actuate each shoe without loading the PCB edge beyond a measured limit. Do not fabricate or install these parts from the current example values.
+
+
+## Hosted CI — guided pusher interface baseline — 2026-12-12
+
+Head: `743b1f4a134beb3476589b72148f2a9541e0f8ba`  
+Run: [49003678018](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49003678018)
+
+| Job | Result | Boundary |
+|---|---|---|
+| Python tests | PASS | compileall, pytest, source-derived pump audit and printer constraint-manifest check |
+| OpenSCAD export validation | PASS | `scripts/validate_cad.py` completed for the configured concept/reference exports; topology is not fit, tolerance or strength qualification |
+| ESP32-S3 PlatformIO compile | PASS | Generic `esp32-s3-devkitc-1` compile only; no exact board or hardware qualification |
+
+The 18 physical-fit inputs remain incomplete. No factory build-plate adapter, printer transform, PCB-specific contact region or mechanical pusher hardware is qualified.

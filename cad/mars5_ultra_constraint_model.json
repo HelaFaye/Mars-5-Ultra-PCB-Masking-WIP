@@ -581,6 +581,11 @@
         "evidence": "STATIC_VERIFIED",
         "note": "Derived from frame_border + shoe_body_overlap - shoe_body_length - guide_clearance for the example parameters only; not a selected insert length or qualified wall thickness."
       },
+      "pusher_guide_top_web": {
+        "value_mm": 0.25,
+        "evidence": "STATIC_VERIFIED",
+        "note": "Derived from rail_top_z minus the guide passage top for the current example values. The 0.25 mm ligament is thin and has no strength or printability qualification."
+      },
       "pusher_guide_profile": {
         "value": "three open-entry body channels with lateral keyways and widened face apertures",
         "evidence": "PRELIMINARY_CONCEPT_ONLY",
