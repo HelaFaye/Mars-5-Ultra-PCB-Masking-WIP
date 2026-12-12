@@ -130,7 +130,7 @@ def test_archived_qwicktrace_fixture_retains_gerber_x2_and_drill_metadata():
     expected_markers = {
         "Exposure-control-F_Cu.gbr": "%TF.FileFunction,Copper,L1,Top*%",
         "Exposure-control-B_Cu.gbr": "%TF.FileFunction,Copper,L2,Bot*%",
-        b"%TF.FileFunction,Soldermask,Top*%\n%TF.FilePolarity,Negative*%\n%FSLAX46Y46*%",
+        "Exposure-control-F_Mask.gbr": "%TF.FileFunction,Soldermask,Top*%",
         "Exposure-control-B_Mask.gbr": "%TF.FileFunction,Soldermask,Bot*%",
         "Exposure-control-F_SilkS.gbr": "%TF.FileFunction,Legend,Top*%",
         "Exposure-control-B_SilkS.gbr": "%TF.FileFunction,Legend,Bot*%",
@@ -202,7 +202,7 @@ def test_negative_gerber_x2_file_polarity_is_rejected_for_manual_inputs(tmp_path
     outline = make_file(tmp_path / "board-Edge_Cuts.gbr", b"%TF.FilePolarity,Positive*%")
     negative_mask = make_file(
         tmp_path / "mask-F_Mask.gbr",
-        b"%TF.FileFunction,Soldermask,Top*%\\n%TF.FilePolarity,Negative*%\\n%FSLAX46Y46*%",
+        b"\\n".join([b"%TF.FileFunction,Soldermask,Top*%", b"%TF.FilePolarity,Negative*%", b"%FSLAX46Y46*%", ]),
     )
     with pytest.raises(ValueError, match="TF.FilePolarity"):
         module.validate_inputs(
