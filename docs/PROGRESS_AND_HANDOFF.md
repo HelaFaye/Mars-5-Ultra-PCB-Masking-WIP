@@ -10,9 +10,20 @@ The base branch had advanced by one commit from merge base `68e051f048090ca2ac9d
 
 The exact PR merge head passed all three CI jobs in [run 49011592562](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49011592562): Python tests, OpenSCAD export validation, and the generic ESP32-S3 PlatformIO compile. This compile is not exact SuperMini hardware qualification. The merge is integration of the experimental pre-alpha baseline; it does not establish physical fit, printer compatibility, resin/process performance, strength, safety, or fabrication readiness.
 
-**Documentation follow-up identified but not changed in this merge:** the contents of `docs/REVIEW_AND_REFINEMENT_PLAN.md` and `docs/VERIFICATION_MATRIX.md` do not match their filenames/headings. The former currently begins with “Progress and Handoff”; the latter begins with “Engineering Review and Refinement Plan”. The current handoff and project instructions should be reconciled with those paths in a separate documentation cleanup.
+**Documentation structure correction:** the misplaced refinement-plan and handoff content were identified after the merge; the plan is now under `docs/REVIEW_AND_REFINEMENT_PLAN.md`, the current work log remains under `docs/PROGRESS_AND_HANDOFF.md`, and `docs/VERIFICATION_MATRIX.md` is rebuilt as a subsystem evidence matrix. The new title/path regression tests are in `tests/test_documentation_structure.py`.
 
 **Worktree:** conflict resolution, merge, and this record update were performed through the GitHub API. No local clone or working tree was modified. Historical entries below may retain the PR's earlier draft/open state; this section supersedes those earlier snapshots.
+
+## Documentation structure correction — 2026-12-12
+
+The project records had drifted out of alignment: `docs/REVIEW_AND_REFINEMENT_PLAN.md` contained a stale handoff copy, while `docs/VERIFICATION_MATRIX.md` contained the engineering refinement plan. Corrected the content ownership:
+
+- `docs/PROGRESS_AND_HANDOFF.md` remains the canonical dated progress and handoff record.
+- `docs/REVIEW_AND_REFINEMENT_PLAN.md` now contains the full engineering review/refinement plan formerly stored under the verification-matrix path.
+- `docs/VERIFICATION_MATRIX.md` now records CI/static results separately from subsystem qualification, with explicit statuses, remaining gates and the 18 current printer-fit evidence gaps.
+- `tests/test_documentation_structure.py` asserts the three canonical H1 titles and key verification-matrix status/evidence content.
+
+This documentation-only correction changes no CAD, firmware, printer-control, exposure-generation or process behavior. The matrix explicitly avoids treating CI passes as physical qualification.
 
 ## Current continuation — pusher guide-section refinement and supplied accessory STEP audit — 2026-12-12
 

@@ -1,624 +1,542 @@
-# Progress and Handoff
+# Engineering Review and Refinement Plan
 
-Review date: 2026-12-11  
-Repository: `HelaFaye/Mars-5-Ultra-PCB-Masking-WIP`  
-Working branch: `review/engineering-baseline`  
-Starting commit inspected for this handoff: `2077bb66b9cf840e0496e2a52fedf212682c6cce`  
-Base branch: `main` at `271e4ed0e709669d59f43109dc44a68afa349bd9`  
-Draft PR: [#1 — Initial engineering review and safety-first project baseline](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/pull/1)  
-Baseline archive: `mars5_ultra_pcb_refined.zip`  
-Historical handoff: `mars5_ultra_pcb_handoff.pdf`
+Date: 2026-12-12  
+Baseline: `mars5_ultra_pcb_refined.zip` and `mars5_ultra_pcb_handoff.pdf` supplied for review  
+Current project status: experimental / pre-alpha
 
-## Handoff summary
+See [Progress and Handoff](PROGRESS_AND_HANDOFF.md) for the current continuation record and [Verification Matrix](VERIFICATION_MATRIX.md) for per-subsystem evidence and release gates.
 
-The next engineer's highest-priority task is to runtime-validate the new source-reviewed Gerber/Excellon workflow in `scripts/gerber_to_mars5_goo.py` against a valid Mars 5 Ultra `.goo` seed, then inspect generated layers and prove parser round-trip. The unsupported PNG-directory conversion calls have been removed from the raster-reference scripts.
+## Design intent
 
-The existing SVG rasterization and geometry tests are useful and should be retained, but they do **not** prove that a Mars 5 Ultra `.goo` file is generated. Source inspection of the current UVtools release identified a better-supported path: `OperationPCBExposure` accepts Gerber and Excellon inputs and can be run through UVtools' operation/script interfaces. This path is not yet runtime-tested.
+Use the Mars 5 Ultra's 405 nm monochrome LCD as an exposure source for a thin UV-curable PCB resist film. Register a copper-clad board against a repeatable datum, meter the resist volume, expose a calibrated mask, and separate the board from the FEP without disturbing the resist image. The dispenser and handling hardware should be external and reversible.
 
-Parallel mechanical workstream: the board-datum cassette K now has a preliminary frame/clip model and three keyed pusher-shoe profiles with matching open-entry body guides, lateral keyways and widened contact-face apertures. The slider body/key is lowered 0.60 mm below PCB mid-thickness while the contact face stays centred; the 0.60 mm face-aperture roof is the governing minimum section. All offsets and clearances remain assumptions, and the shoes still lack an adjuster and axial retention. The separate external bench handling concept is in `cad/mars5_pcb_bench_cradle.scad`: a passive three-pad catch tray, not a hinge or powered flipper. All dimensions mirror the illustrative cassette only; there is no material, chemical liner, spill, retention, or physical fit qualification. Factory adapter A remains blocked because no dimensioned Mars 5 Ultra build-plate/coupling geometry was found publicly.
+The intended system has six independently qualified subsystems:
 
-Do not start printer control, UV exposure, motion, vacuum/pump actuation, or resin processing as part of this software milestone.
+1. mechanical registration and carriage interface;
+2. resin dispensing and film formation;
+3. optical mask generation and exposure;
+4. board retention and FEP separation;
+5. firmware and electrical controls;
+6. printer file transfer and process orchestration.
 
-## Repository state and working-tree caveat
+Do not automate the full chain until each subsystem has passed its own bench and target-hardware gates.
 
-- Branch: `review/engineering-baseline`.
-- Starting head checked: `2077bb66b9cf840e0496e2a52fedf212682c6cce`.
-- PR #1 is open and draft, targets `main`, and contains 19 commits / 28 changed files at the time checked.
-- GitHub reported `mergeable=false` in the PR snapshot. Do not interpret that field alone as a confirmed conflict; inspect the current compare/status before any merge or rebase.
-- The branch changes in this session were performed through the GitHub repository API. No local clone or working tree was inspected or modified. The next engineer must fetch the branch and inspect their own local status before editing; do not overwrite local work.
-- The handoff is the continuation of `docs/PROGRESS_AND_HANDOFF.md`; do not create a competing handoff tracker.
+## Mechanical / optical integration baseline
 
-Suggested initial local checks:
+The vat-mounted registration frame and direct-carriage vacuum platen are separate fixture concepts, not a verified assembly. Their nominal origins are not proven coincident and no board-transfer datum is defined. Use [the Mechanical and Optical Interface Contract](MECHANICAL_OPTICAL_INTERFACE.md) for common coordinate and stack definitions. Do not create mating CAD until the vat-to-LCD and carriage-to-LCD transforms, board registration scheme, and transfer topology are measured and selected.
 
-```sh
-git status --short --branch
-git fetch origin
-git log --oneline --decorate -8 origin/review/engineering-baseline
-git diff --stat main...origin/review/engineering-baseline
-```
+## Baseline defects and risks
 
-Check out or fast-forward the existing branch only after reviewing any local changes.
+### P0 — stop unsafe or unsupported actions
 
-## CI evidence on the inspected branch head
+1. **Printer command compatibility is unproven.** The supplied uploader assumed SDCP discovery, upload, status and Cmd 128 semantics. The reviewed community protocol reference was specific to another Elegoo model and is not proof of Mars 5 Ultra compatibility. The repository uploader is now local-only and all printer operations fail closed. Establish the exact Mars 5 Ultra command envelope, response codes, request correlation and status transitions from safe read-only captures before developing a separate upload client. Keep print-start and motion disabled.
+2. **Legacy network actuator control is unsafe.** The archived original sketch starts an open fallback AP and exposes unauthenticated pump/vacuum/servo endpoints. It is retained for provenance only; never build or flash it. The canonical PlatformIO source does not initialize Wi-Fi or a web server and hard-disables actuators at compile time. Do not add remote actuator control until authentication, network isolation, local arming, input validation, timeouts, physical E-stop and fault handling are designed and bench-tested.
+3. **Flipper mechanism is not complete.** The yoke and fork remain separate with no complete bearing/pivot, torque-transfer linkage, constrained jaw actuation, verified grip force, travel feedback or validated mounting stack. Treat the CAD as an exploratory concept only.
+4. **Chemical etch recipe must be removed.** Do not publish a hydrogen-peroxide / hydrochloric-acid recipe. Specify a commercial etchant and its SDS / manufacturer's procedure.
+5. **Do not duplicate the factory vat-tilt mechanism.** ELEGOO documents tilt-release on the Mars 5 Ultra; an independent review describes the vat tilting after each layer. The handoff's separate left-hinged external cradle is not the default design direction. Characterize the OEM motion, pivot, swept envelope, attachments and load path first. The available sources do not provide dimensioned kinematics. Keep printer control disabled; only consider a supplemental cradle if OEM motion cannot satisfy the PCB process and the supplemental structure preserves factory movement.
 
-[GitHub Actions run 19](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48790847964), commit `2077bb66b9cf840e0496e2a52fedf212682c6cce`, completed successfully:
+### P1 — correct deterministic engineering defects
 
-| Job | Result | Exact boundary |
+1. **Lid grommet geometry repaired.** The original offset collapsed the thin L profile. The revised rounded-square difference produces non-empty output in both export modes under local OpenSCAD 2021.01. Physical acrylic fit remains unverified.
+2. **Lockout spacer export safety-gated.** The four sleeves sit at nominal ±55 × ±27 mm post coordinates, but `spring_lockout` was previously unused and the generic fallback exported these spacers. The CAD now asserts unless `spring_lockout=true` is explicitly supplied and rejects unknown export modes. CI checks default rejection and explicit render. Dimensions remain assumptions; the rigid spring replacement must not be installed before measured load-path, spring, and tramming review.
+3. **Side enclosure includes disconnected bodies.** Decide whether each body is separately printed/fastened or add an explicit attachment interface. Do not call the STL a complete one-piece assembly until the joining method is explicit.
+4. **Exposure-file generation is not yet runtime-qualified.** The SVG and calibration scripts now generate PNG reference rasters only; they do not attempt unsupported PNG-directory conversion. The new `scripts/gerber_to_mars5_goo.py` constructs the source-reviewed native route `UVtoolsCmd run <Mars-5-Ultra-seed.goo> PCBExposure -p FileArray=<outline.gko> -p FileArray=<artwork.gbr> ... -o <output.goo>`. The repeated-property route is confirmed by UVtools v7.2.1 `RunCommand`, `ReflectionPropertyValue`, and `OperationPCBExposure.FileArray` source and by the maintainer's [UVtools issue #1127](https://github.com/sn4k3/UVtools/issues/1127). The wrapper has structural tests but remains **not runtime-verified**. Because `FileArray` creates `PCBExposureFile` entries with `InvertPolarity=false`, the wrapper rejects negative-polarity X2/job artwork and requires `MergeFiles=true` for Excellon, which is drawn as black subtractive geometry after the Gerbers. The generated drill overlay and effective resist-cure polarity still need inspection using a valid seed and sacrificial coupon. Obtain the manufacturer-supplied `printing test` `.goo` from the included USB, record its provenance and SHA-256, and use only a disposable copy for parser/round-trip and operation testing. The [ELEGOO first-print guide](https://wiki.elegoo.com/en/mars/startprinting) references the USB file but does not host the binary. Fixed-offset binary `.goo` mutation remains removed.
+5. **Calibration coupon has geometry tests.** Tests cover 4/6/8 zones, image size, coupon bounds and invalid Y offsets. Verify all internal feature bounds and exposure polarity during a subsequent metrology pass.
+6. **Firmware was reduced to a non-actuating baseline.** No Wi-Fi, web UI, pump, vacuum or servo actuation is enabled; a compile-time assertion prevents turning actuators on in this revision. A future controller requires exact board identification, physical E-stop, power isolation, driver sizing, fault states, watchdogs, debounce and a reviewable state machine.
+7. **WebUI claims removed.** The PlatformIO implementation does not contain the promised functional WebUI. The legacy sketch is archived; do not describe a working network UI until it is actually implemented and qualified.
+8. **SDCP client reduced to local preflight.** It prints file metadata and hash only. It does not parse the .goo format or contact a printer.
+9. **Exposure stack and polarity require an explicit contract.** The inferred stack is LCD → vat window/FEP → metered resist film → copper face (toward FEP) → FR4 backing → carriage platen. This orientation is an assumption until checked on the actual assembly. Confirm exposure polarity with a simple registration coupon before using KiCad artwork.
+10. **Vacuum retention is open-loop.** The design has no documented pressure sensor, check-valve/reservoir strategy, or defined power-loss response. Do not claim PCB retention during peel until hold pressure, leak rate, lift force, and fail-state behavior are measured.
+
+### P2 — qualify materials and process
+
+1. Reconcile Blu Clear V2 cleaning and post-cure process with current Siraya Tech guidance. The documented guidance is approximately 15 minutes at 395–405 nm and limits IPA/ethanol soaking; a shorter cure, high-temperature bake or acetone strip is not manufacturer-qualified for this thin-film application.
+2. Replace “drops per 10 mL” pigment instructions with reproducible mass or calibrated-volume concentration, exact ink product, and batch record. Measure 405 nm transmission and test cure depth/adhesion.
+3. Calibrate delivered volume gravimetrically across multiple setpoints and repeated trials. Include line prime, suck-back, temperature, viscosity and tubing compliance.
+4. Establish copper preparation without assuming abrasive sanding is benign. Measure copper condition/thickness and compare controlled cleaning / micro-etch approaches.
+5. Establish line/space, adhesion, undercut, residue and stripping capability on sacrificial coupons. Pixel pitch is not process resolution.
+
+### P3 — consider automation only after qualification
+
+1. Characterize vacuum hold/release and board retention across representative board sizes and surface conditions.
+2. Characterize tilt-peel mechanics and ensure the PCB does not move or flex during separation.
+3. Qualify front and back exposure workflows separately.
+4. Only then design and validate double-sided handling, with physical position sensing, verified grip, guarded motion, E-stop and recovery path.
+5. Add closed-loop process reporting only when each signal corresponds to a validated physical measurement.
+
+## Recommended implementation order
+
+### Milestone A — repository and test foundation
+
+- [x] Import source baseline and add shared-format AGENTS.md.
+- [x] Add engineering plan, progress/handoff, verification matrix and provisional BOM notes.
+- [x] Add Python tests, OpenSCAD export validation, and CI workflow.
+- [x] Confirm all three hosted CI jobs passed on the source-import commit.
+- [ ] Pin/document exact PlatformIO platform/framework and exact target board once the SuperMini revision is confirmed.
+
+### Milestone B — CAD correctness
+
+- [x] Repair empty grommet geometry.
+- [x] Correct nominal lockout spacer coordinates and gate their CAD export behind explicit opt-in; physical spring replacement remains unqualified and prohibited pending measured load-path/tramming review.
+- [x] Compile every configured CAD export mode locally.
+- [ ] Resolve enclosure assembly method and flipper kinematics.
+- [ ] Select one board-support topology and define the datum/transfer interface between the vat-mounted frame and carriage platen.
+- [ ] Inspect and characterize the Mars 5 Ultra OEM tilt-release motion and full swept envelope before designing additional vat hardware.
+- [ ] Only consider a supplemental external cradle if the OEM mechanism is inadequate and the design preserves factory movement, load path, containment and recovery.
+- [x] Add connected-component, per-component bounds, edge-manifold, winding and degenerate-facet validation; retain the flipper and enclosure as explicit KNOWN-ISSUE states.
+
+### Milestone C — process image pipeline
+
+- [x] Add bounds/range checks for image conversion.
+- [x] Remove undocumented binary .goo mutation.
+- [x] Add coupon geometry tests.
+- [ ] Establish KiCad plot settings and known-good artwork.
+- [ ] Runtime-verify `scripts/gerber_to_mars5_goo.py` against a validated Mars 5 Ultra seed using the native `UVtoolsCmd run <seed> PCBExposure -p FileArray=...` operation; inspect the merged Excellon drill overlay against known drill hits and qualify effective resist-cure polarity on a sacrificial coupon. The SVG and calibration scripts emit PNG reference rasters only, not `.goo` files.
+- [ ] Pin UVtools and renderer versions; obtain or generate a Mars 5 Ultra-compatible native GOO seed; parse/round-trip a golden .goo fixture.
+- [x] Define the software coordinate convention, alpha-correct SVG mask rasterization, and board-bounded LCD placement tests.
+- [ ] Verify board datum, physical exposure-stack orientation, polarity, mirroring and exposure on a sacrificial coupon.
+- [x] Add a synthetic transparent-SVG fixture for foreground/background contrast.
+- [ ] Add a known-good KiCad plot fixture and UVtools .goo parse/round-trip fixture; validate polarity physically.
+
+### Milestone D — firmware and electronics
+
+- [x] Disable network and all actuators in canonical firmware baseline.
+- [x] Archive unsafe legacy sketch and ensure it is not the PlatformIO entry point.
+- [ ] Identify exact SuperMini board revision and validate GPIO/USB/power topology.
+- [ ] Design physical E-stop, fusing, isolation and driver current limits.
+- [ ] Specify vacuum check valve/reservoir, pressure sensing, leak tests and power-loss response.
+- [ ] After review, implement and bench-test a safe actuator state machine and pump calibration.
+- [ ] Use qemu_esp32 only for modeled ESP32-S3 behavior; keep physical electrical tests separate.
+
+### Milestone E — chemistry and physical process
+
+- [ ] Build controlled exposure matrix on sacrificial FR4 coupons.
+- [ ] Measure delivered film thickness/volume, post-cure, adhesion, etch resistance and stripping.
+- [ ] Record raw photographs, microscope measurements, timestamps and batch identifiers.
+- [ ] Publish only a validated recipe as an SOP.
+
+### Milestone F — printer integration
+
+- [x] Make current uploader local-only and fail closed.
+- [ ] Begin with read-only model-specific protocol capture.
+- [ ] Verify model-specific upload independently of print start.
+- [ ] Keep print start, Z motion and double-side orchestration disabled until explicit safety review and supervised verification.
+
+## Acceptance criteria for a process release
+
+A PCB process release requires repeatable results across multiple coupons and boards, with recorded:
+- exposure settings and resin/ink batch;
+- measured wet-film / dry-film behavior;
+- line/space and isolation results;
+- adhesion and edge undercut;
+- etch and strip performance;
+- residue and FEP condition;
+- board dimensions and registration repeatability;
+- failure modes and operator safety controls.
+
+A single reported “PASS” is not a process release.
+
+
+## Prior-art reuse direction — 2026-12-11
+
+The project should reuse proven software/process ideas while keeping its Mars 5 Ultra-specific interfaces and validation boundary:
+
+1. **Gerber ingest/render:** evaluate Photonic Etcher (`Andrew-Dickinson/photonic-etcher`, MIT, inspected commit `7e304390eb01825aa3515fc29dbf1e6228529e01`) for `pcb-stackup`, Gerber classification, per-layer SVG, previews, drill subtraction, inversion, and anchor/offset UI. Its existing output serializers target Anycubic Photon formats, not Elegoo GOO; do not reuse its binary writer. Preserve the MIT notice if selected code is copied.
+2. **Registration/alignment:** use Qwicktrace/QwickFab (`joelkoz/QwicktracePCB`, MIT, inspected commit `da129493096f6861ddb37b46a00a008400afb3a4`) as a reference for bounding-box/board coordinates, profiles, fiducial alignment, deskew and two-sided workpiece handling. Do not port its whole Electron/Raspberry Pi/CNC stack or rely on its hand-written Gerber transform code without independent parser/geometry validation.
+3. **Exposure method:** use Haidekker's 2026 UGA articles as the closest procedural precedent for direct Gerber/pixel exposure and a vat-mounting-point frame; preserve the distinction that its tested target is a Halot-One Plus and conventional photoresist-coated copper, not this Mars 5 Ultra/Blu Clear V2 concept. Consider a manually flipped, three-layer double-side prototype before any powered flipper.
+4. **File-format output:** keep the existing native UVtools `PCBExposure` wrapper and validate it with the pinned UVtools build. The UGA `.uvp` packaging is not proven compatible with UVtools v7.2.1's Generic ZIP manifest format. Do not add the Anycubic serializer or hand-edit GOO bytes.
+5. **Process chemistry:** keep conventional photoresist-coated copper and liquid Blu Clear V2/resin-film experiments as separate process branches. UGA's developer/exposure outcomes cannot qualify the resin-film chemistry; each needs its own datasheet-backed and coupon-tested SOP.
+
+Before adopting source code, check the exact dependency license graph, pin versions/commits, preserve notices, archive the selected source snapshot, add tests for the adapted behavior, and document any upstream changes.
+
+
+### CAD selector contract
+
+Every multi-part OpenSCAD source must enumerate each supported `export_part` value explicitly and fail with an assertion for all other values. Do not let a final `else` silently choose a default part. `scripts/validate_cad.py` checks the unsupported selector against every CAD source.
+
+
+### Preserved upstream code/design snapshots — 2026-12-11
+
+The project now archives 106 exact upstream files under `references/prior-art/`: Photonic Etcher (32 files) and QwicktracePCB (74 files). The archive includes both original MIT license texts, the full Photonic app source/dependency lock, Qwicktrace's relevant exposure/alignment modules, profiles, its original exposure-table Gerber/Excellon/KiCad design sources, and its nine exposure-table STL exports.
+
+Reuse roadmap:
+- First build a read-only Gerber fixture audit using Qwicktrace's archived example board outputs and a standards-aware parser; use Photonic Etcher's `pcb-stackup`/Tracespace architecture as the renderer reference.
+- Keep Gerber parse/render outputs independent of any printer file format. Reuse the current UVtools native PCBExposure wrapper to generate Mars 5 Ultra GOO after its seed-based parser round-trip gate is cleared.
+- Implement a Mars 5 Ultra-specific board/LCD coordinate transform as a project-owned tested contract, borrowing Qwicktrace's separation of PCB-mm, pixel and display frames. Test mirrored/asymmetric fiducials and dimensional unit conversions.
+- Do not reuse Photonic's Anycubic-specific binary serialization, Qwicktrace's handwritten Gerber rewriting, or its CNC/GPIO/laser controller as production code.
+- Preserve upstream MIT notices; evaluate dependencies independently. Keep UVtools as a CLI process boundary unless AGPL compliance is deliberately addressed.
+
+
+### Archived Gerber/Excellon fixture integration — 2026-12-11
+
+Use the archived QwicktracePCB Exposure-control project as a real external fixture for the native UVtools wrapper. Its X2 Gerbers cover both copper sides, both solder masks, both legends, paste layers and the board profile; the Excellon file is metric. Regression tests now ensure:
+- all supported image/drill paths are accepted and forwarded individually through repeated `FileArray` properties;
+- the `Edge_Cuts` file is identified as the board outline;
+- seed bytes remain unchanged and output is not pre-created by the wrapper;
+- the `.gbrjob` descriptor is not mistaken for a mask image.
+
+Do not describe this as Gerber parser compatibility until UVtools is run against a validated Mars 5 Ultra seed and the resulting .goo is read back and visually inspected.
+
+
+### STL topology and export contract
+
+The CAD validator now checks STL bounds, watertight edge incidence, degenerate triangles and connected components in addition to non-empty export. A normal part must be one closed component. The exploratory flipper combined export is intentionally two separate components; the optional spring-lockout export is four independent spacers and remains fail-closed by default. These are static mesh checks only, not physical fit, printability or strength evidence.
+
+
+### CAD multi-body issues confirmed by topology CI
+
+Static OpenSCAD output shows:
+- Side-station main-box export: 4 disconnected watertight components. Preserve as a multi-part assembly concept; define mechanical fasteners/retention rather than exporting it as though it were a single enclosure.
+- Flipper yoke export: 2 disconnected mesh components. Combined yoke/fork export: 2 components, so the intended assembly/part boundaries are not demonstrated. Keep flipper disabled; redesign the yoke and its relationship to the fork before any physical use.
+- These counts are now explicit CI expectations to prevent accidental topology changes, not acceptance criteria for assembly quality.
+
+
+### Gerber Job File intake
+
+The native UVtools wrapper accepts one `.gbrjob` manifest and expands its `FilesAttributes` into individual Gerber paths. The job descriptor is metadata, not a PCBExposure raster input. Paths must be project-relative and resolve inside the manifest's directory tree. Excellon drill inputs remain explicitly supplied separately when not listed by the job manifest. Regression tests cover the archived Qwicktrace project and malicious path forms.
+
+
+### Gerber Job File layer selection
+
+Never translate all `.gbrjob` entries directly into an exposure. Require explicit FileFunction selection (e.g. `Copper,L1,Top`), add the board profile as a non-exposure bounds input, exclude all unselected layers, and reject selected negative `FilePolarity` because UVtools CLI FileArray doesn't provide per-file polarity mapping. Do not treat FileFunction or FilePolarity metadata as proof that the resulting resist polarity is correct.
+
+
+### Excellon drill merge and Gerber X2 polarity
+
+- Require `--merge-files` whenever a drill file is supplied. UVtools v7.2.1 draws the default Excellon polarity black, after the white Gerber artwork, as subtractive geometry only in a shared merged matrix. A separate drill layer is blank/omitted.
+- Reject negative `TF.FilePolarity` Gerbers because the current UVtools FileArray API leaves `PCBExposureFile.InvertPolarity=false` and the Gerber parser does not import this job-level metadata. Keep positive copper layers selectable; do not silently reinterpret negative solder-mask layers.
+- Require at least one Gerber artwork file. Excellon alone is not a valid exposure mask.
+
+
+### Follow-up from component-bound diagnostics — 2026-12-11
+
+1. **Flipper yoke:** redesign from first principles before any actuator work. The current mode-1 yoke splits into a 32-triangle pivot/arm island at X=-10..6 mm and a 404-triangle carriage plate at X=45..65 mm. The 39 mm X gap has no connector. Do not add a guessed bridge; first define the measured pivot axis, servo mounting, loads, stop/retention features, carriage interface, and collision envelope. Keep all actuation disabled.
+2. **Side enclosure:** resolve the external pod and two internal supports as a documented assembly. Current bounds show the pod face meeting the shell at X=0 and the support blocks sitting on the nominal floor plane Z=2.6 mm, but there are no verified fastening features or retention method. Decide between a fused single body and removable screw-fastened parts after confirming pump/driver dimensions and service needs.
+3. Re-run per-component CAD diagnostics after any redesign. A single closed STL mesh is not automatically a printable/strong enclosure; assembly interfaces and physical test remain separate gates.
+
+
+### Gerber Job manifest/header consistency
+
+For every selected artwork or auto-included profile, compare the .gbrjob FilesAttributes FileFunction with the referenced Gerber X2 TF.FileFunction header when the latter exists. Reject mismatches rather than trusting a stale job manifest. Keep FilePolarity verification separate; neither the manifest nor Gerber header by itself qualifies the final exposure polarity.
+
+
+Gerber Job FileFunction matching allows the known KiCad shorthand `Profile` in the job manifest to match `Profile,NP` in the Gerber X2 header. Copper layer/side labels remain exact and mismatches are rejected.
+
+
+### UVtools PCBExposure output semantics
+
+Keep these source-reviewed v7.2.1 contracts explicit:
+- A recognized `.gko` / `Edge_Cuts` / `Outline` / `Profile` file is a board-bounds reference and is excluded from generated exposure layers. It supports anchor/bounds, it is not a PCB image layer.
+- Top/Bottom artwork should normally be generated as separate output files for a controlled manual-flip workflow. Do not pass both sides together unless combining them into one mask is a deliberate, independently tested operation.
+- Excellon drill holes are black subtractive geometry after Gerber artwork and therefore require `MergeFiles=true`. If separate, the drill-only layer is empty and skipped.
+- The current wrapper refuses drill files without `--merge-files`, uses explicit `.gbrjob` FileFunction selection, rejects negative job/X2 FilePolarity, and checks FileFunction metadata against the real Gerber header.
+
+
+### One board side per GOO output
+
+Reject a conversion when selected or detected artwork includes both Top and Bot side metadata. Generate separate top-side and bottom-side GOO files for a manual-flip workflow. This is especially important when `MergeFiles=true` is required to compose Excellon drill subtraction, since MergeFiles creates one combined exposure raster.
+
+
+### Peristaltic pump assembly gate
+
+The current stator, rotor and cover are independent exports with no documented assembly transform. Derived from the current nominal CAD, the radial tube gap is 1.75 mm for 4 mm OD / 2 mm ID tubing; rotor-bearing centre Z is 6.0 mm while stator channel centre Z is 6.5 mm; and the rotor plate at Z=0–2.5 mm overlaps the nominal 3 mm stator base web in a naive same-origin stack outside the centre bore. Treat this as an unresolved assembly interface—not a validated interference or a reason to add an arbitrary offset. Before geometry changes, produce a separate assembly model that defines motor/shaft entry, rotor axial position, bearing retention, stator orientation, cover and tube routing. Verify the tubing product's dimensions/material and characterize occlusion/flow/torque on an isolated fixture before any dispensing claim.
+
+
+## Peristaltic pump axial-envelope candidate — 2026-12-11
+
+| Derived interface | Candidate result | Evidence state |
+|---|---:|---|
+| Stator/rotor orientation | Stator inverted; rotor Z=0.625 mm | HYPOTHESIS ONLY |
+| Feasible rotor offset from axial inequalities | 0.15–1.10 mm | Source-driven arithmetic only |
+| Rotor plate / cover clearance | 0.625 mm | Nominal axial separation |
+| Bearing pin / stator web clearance | 0.475 mm | Nominal; tolerance not included |
+| Bearing / tube-channel axial fit margin | 0.475 mm | Full channel span within bearing envelope; center offset 0.875 mm |
+| Radial roller / stator clearance | 1.75 mm | Existing nominal CAD |
+| Tube OD minus radial gap | 2.25 mm | Intended compression/occlusion magnitude unknown |
+| Full 3D collisions, shaft fit, cover fasteners, tube path | NOT TESTED | Requires measured datasheets and 3D assembly review |
+| Pump torque, flow, fatigue, fluid compatibility | NOT TESTED | Requires isolated physical test and safety review |
+
+
+| Pump audit parameter traceability | REGRESSION TEST ADDED | Axial audit reads bearing-pin clearance and other key dimensions from named SCAD assignments, not duplicated Python literals |
+
+
+| Pump concentric clearances / axial window | REGRESSION TEST ADDED | Reads hub/cover diameters from SCAD, reports 4.1 mm stator-bore clearance, 1.5 mm cover-aperture clearance, 12.5 mm potential arm capture overlap and 0.95 mm axial positioning window. Retention itself remains NOT QUALIFIED. |
+
+
+| CI package installation | WORKFLOW HARDENED | Uses Ubuntu's own source list for `librsvg2-bin` and `openscad`; ignores optional third-party package feeds that may return 403. Does not skip tests or package install failures. |
+
+
+| Candidate axial-stop constraint | STATIC AUDIT / CI REPORT | A cover stop at the open-face z=0 datum needs at least 0.15 mm standoff to keep rotor position inside the axial bearing/channel fit interval; actual locator/retention is NOT DESIGNED |
+
+
+| Minimum cover-stop standoff | REGRESSION TEST ADDED | Confirms the source-derived 0.15 mm lower-bound requirement; still not a designed/qualified locator |
+
+
+## Current hosted verification — 2026-12-12
+
+Branch head 1fc4893b240c478895092671e11adc61d1b6971e:
+
+| Workflow | Python | OpenSCAD | PlatformIO |
+|---|---|---|---|
+| Push [48919326937](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48919326937) | PASS — 65 | PASS — export/topology checks | PASS — 92.72 s |
+| PR [48919330898](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48919330898) | PASS — 65 | PASS — export/topology checks | PASS — 91.23 s |
+
+PlatformIO environment: esp32s3_supermini; board definition: esp32-s3-devkitc-1; compiler size report: 22,864 / 327,680 RAM bytes and 305,169 / 3,342,336 flash bytes. This is a generic compile only; exact SuperMini board revision and physical hardware remain unqualified.
+
+The standalone pump report emitted by CI: rotor axial candidate approximately 0.15–1.10 mm, midpoint 0.625 mm, minimum cover-stop standoff approximately 0.15 mm, and explicit NOT QUALIFIED notice. It does not constitute full 3D assembly or mechanical retention validation.
+
+
+
+## CAD readiness reporting — 2026-12-11
+
+| Validator output | Meaning | Current examples |
 |---|---|---|
-| Python tests | **31 passed** | Python 3.12; includes an actual `rsvg-convert` alpha-preservation fixture |
-| OpenSCAD | **15/15 export modes passed** | OpenSCAD 2021.01; STL files were structurally inspected for non-empty/finiteness, not watertightness, fit or strength |
-| PlatformIO | **PASS** | PlatformIO 6.2.0 compile using `esp32-s3-devkitc-1`; not a confirmed SuperMini board profile or hardware test |
+| `PASS` | Structurally valid single-body STL only; not a fit, strength, printability, or installation qualification | Normal one-component exports |
+| `KNOWN-ISSUE` | Expected mesh is watertight but a documented design/assembly defect remains | Flipper yoke/combined export; side-station main enclosure |
+| `NOT-QUALIFIED` | Accepted multi-body export has no assembly or installation qualification; review notice is mandatory | Four independent spring-lockout sleeves, even with explicit CAD opt-in |
 
-Relevant reproducible project commands:
+The validator rejects unexpected component counts, boundary edges, non-manifold edges, inconsistent shared-edge orientation, and degenerate triangles. A future multi-body export cannot silently receive `PASS`: absent a specific known-issue notice it is reported as `NOT-QUALIFIED`. These STL checks do not detect all possible defects (including self-intersection, dimensional tolerance stack-up, mechanical loading, or print process behavior).
 
-```sh
-python -m compileall -q scripts tests
-python -m pytest -q
-python scripts/validate_cad.py
-pio run -d firmware/platformio
-```
 
-CI does not run UVtools, generate or parse a `.goo` file, connect to the printer, flash the ESP32, move actuators, expose resin, or validate PCB chemistry.
 
-## Current engineering baseline
+## Hosted verification — CAD readiness reporting correction — 2026-12-11
 
-### Mechanical and optical architecture
+Implementation commit `7ec67002ec74c603fb2ec397791f50cea1652d16`:
 
-- The vat-mounted registration/dispense frame and direct-carriage vacuum platen are separate CAD concepts. No measured transform or board-transfer mechanism joins them.
-- The interface contract is `docs/MECHANICAL_OPTICAL_INTERFACE.md`. It defines proposed LCD, image and board coordinate frames, an inferred exposure stack, a candidate A/B/C 3-2-1 board datum, vacuum failure cases and physical metrology requirements.
-- Nominal LCD geometry used by the software is 8520 × 4320 pixels, 153.36 × 77.76 mm and 0.018 mm nominal pixel pitch. These are sampling/nominal geometry, not proven feature resolution or measured board registration.
-- Mars 5 Ultra factory tilt-release exists. The earlier left-hinged vat-mounted cradle remains deferred; do not restrain or duplicate the OEM tilt mechanism. A distinct external bench-only tray now exists in `cad/mars5_pcb_bench_cradle.scad`; it has no printer/vat contact, hinge, or assisted inversion. K must be lifted out, manually inverted on the bench and reseated. Its three pads and catch walls are illustrative geometry only, not qualified spill containment or workholding.
-- The current vat frame and carriage platen are not an assembled station. Do not design mating features until physical datums and fixture ownership are measured and selected.
-- Flipper CAD remains an incomplete concept. No active flipper, servo, or double-sided motion is permitted.
-- Rigid spring/lockout spacers remain unqualified and must not be installed.
+| Trigger | Python tests | OpenSCAD export/topology | PlatformIO |
+|---|---:|---|---|
+| Push [48920407015](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48920407015) | PASS — 66 | PASS — expected single-body and classified multi-body outputs | PASS — 95.24 s |
+| PR [48920410897](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48920410897) | PASS — 66 | PASS — expected single-body and classified multi-body outputs | PASS — 98.87 s |
 
-### Firmware and printer controls
+PlatformIO environment: `esp32s3_supermini`; board definition: `esp32-s3-devkitc-1`; RAM 22,864 / 327,680 bytes (7.0%); flash 305,169 / 3,342,336 bytes (9.1%). Compile only; exact SuperMini hardware remains unqualified.
 
-- Canonical firmware: `firmware/platformio/src/main.cpp`.
-- PlatformIO config: `firmware/platformio/platformio.ini`; board `esp32-s3-devkitc-1` is a provisional compile target only.
-- Keep `MARS5_ENABLE_ACTUATORS=0`. Firmware is network-free and non-actuating.
-- `firmware/archive/resin_and_vac_webui_legacy.ino` is unsafe historical source with an open fallback AP and unauthenticated actuator routes. Never build or flash it.
-- SDCP utility is local-only file metadata preflight. No printer discovery/upload/start/motion is implemented or approved.
-- Do not use a printer idle/status bit or GPIO state as the sole physical Z/UV safety interlock.
-- No exact ESP32-S3 SuperMini board revision, power topology, USB isolation, fuse, actuator driver, or physical normally-closed E-stop has been verified.
+OpenSCAD's explicit opt-in spring-lockout output is now `NOT-QUALIFIED` (four separate sleeves, not an installed assembly). The flipper yoke/combined export and main side-station enclosure remain `KNOWN-ISSUE`. This CI result validates static export/reporting gates only; it does not qualify physical fit, printability, strength, fastening or assembly.
 
-### Image/raster pipeline
 
-`scripts/kicad_to_mars5_goo.py` now:
-- preserves SVG alpha during rasterization;
-- composites transparency onto a documented white background;
-- uses the software convention white = LCD-on, black = LCD-off;
-- requires physical board width/height;
-- enforces exact raster dimensions at nominal 18 µm/pixel;
-- rejects off-screen placement and dimension mismatch;
-- exposes inversion and X mirroring explicitly;
-- has deterministic tests for alpha, polarity, mirroring, coordinates and bounds.
+## Constraint-grade Mars 5 Ultra evidence — 2026-12-11
 
-This is **raster preparation only**. Resist polarity, real KiCad plotting semantics, board-to-LCD fiducial registration, physical orientation and exposure dose remain unqualified.
+| Constraint evidence | Source result | Current status |
+|---|---|---|
+| External printer envelope | ELEGOO: 260 × 268 × 451.5 mm | MANUFACTURER-DOCUMENTED; bounding box only |
+| Nominal build volume | ELEGOO: 153.36 × 77.76 × 165 mm | MANUFACTURER-DOCUMENTED; not physical vat or plate dimensions |
+| LCD resolution / nominal active area | 8520 × 4320; 18 µm; calculated 153.36 × 77.76 mm | MANUFACTURER-DOCUMENTED + DERIVED; alignment and optical plane unmeasured |
+| Published Z-axis accuracy | ELEGOO lists 0.02 mm | MANUFACTURER-DOCUMENTED performance value; not a mechanical tolerance |
+| Z-axis service relationships | Official spring procedure: damper, nut, limit switch, cantilever, slider and spring/sensor cable relationships | DOCUMENTED TOPOLOGY; no hole coordinates or final locating dimensions |
+| OEM tilt motion | Manufacturer confirms tilt-release | FEATURE CONFIRMED; pivot and swept envelope NOT MEASURED |
+| Whole-printer native CAD | Not located in targeted public search | SEARCH GAP; not proof that private CAD does not exist |
+| Ventilation adapter STEP | Community adapter only; reported 50 × 50 mm fan, 65 × 65 mm housing pattern, 60 mm duct | THIRD-PARTY MODEL; accessory geometry only |
+| Vat/plate/holder community STLs | Aftermarket accessories | THIRD-PARTY MODEL; no factory geometry authority |
+| L↔V, L↔P, C↔L and C↔V transforms | Not published in retrieved sources | NOT MEASURED; mating CAD cannot pass |
+| Tilt swept volume / external fixture loads | Not published in retrieved sources | NOT MEASURED; no cradle/flipper/attached-hose clearance approval |
+| Carriage, spring and post mounting coordinates | Service procedure shows topology but no coordinates | NOT MEASURED; no platen/lockout fit approval |
 
-## Critical new finding: current GOO conversion calls are unsupported
+Fit-check acceptance requires source-traceable dimensions, measured coordinate transforms, motion envelopes and worst-case clearance budgets including measurement uncertainty. A CAD export, STL watertightness or nominal printer envelope is not physical fit verification.
 
-Before the 2026-12-11 follow-up, both `scripts/kicad_to_mars5_goo.py` and `scripts/generate_native_cal_goo.py` created a temporary directory containing `0000.png`, then invoked the equivalent of:
 
-```sh
-UVtoolsCmd convert <temporary-slices-directory> goo <output.goo>
-```
+### Functional CAD parameter traceability — 2026-12-11
 
-This is not a supported conversion path in the UVtools source inspected below:
+| Design | Source CAD values being checked | Required evidence status |
+|---|---|---|
+| Vat registration jig | 236 × 166.7 mm vat envelope; 212 mm slot pitch; Ø6.5 mm slot assumption | NOT MEASURED: actual vat outline/slot geometry and LCD-to-vat transform |
+| Direct carriage platen | 110 × 54 mm four-post pattern; Ø3.4 mm holes; Ø9.5 mm spring seats; 12 mm lockout sleeves | NOT MEASURED: post coordinates, thread/fastener, spring seats, mounting plane and load path |
+| Flipper | Inherits platen pattern and derives pivot/jaw coordinates from nominal PCB dimensions | NOT QUALIFIED: carriage fit, pivot, grip and full swept envelope |
+| Side enclosure | 118 × 82 × 96 mm nominal box | NOT MEASURED: mounting/attachment, outside clearance, access, routing and airflow |
 
-1. `UVtools.Cmd/Symbols/ConvertCommand.cs` defines `convert` arguments as one existing `input-file`, a target format/type, and an optional output file.
-2. `UVtools.Core/FileFormats/ImageFile.cs` lists PNG among its image extensions, but its `Convert(Type, ...)` implementation throws `NotSupportedException`.
-3. Therefore the current directory-of-PNG invocation cannot be treated as a working `.goo` encoder. Do not rely on it, add a passing mock around it, or report a generated printer file until a runtime test proves a supported path.
+The CAD parameter values are source-derived but remain assumptions about the target printer. They are not promoted to measured or static-verified fit evidence.
 
-The Python CI tests exercise SVG-to-PNG rasterization and coordinate rules only. They do not exercise UVtools conversion.
 
-## UVtools upstream review
+## Constraint-reference scaffold — 2026-12-11
 
-The latest upstream release at review time was **UVtools v7.2.1**, published 2026-12-11.
+| Check | Implemented contract | Result boundary |
+|---|---|---|
+| Manifest schema / target identity | Requires exact ELEGOO Mars 5 Ultra target and millimetres | STATIC consistency only |
+| LCD active-area arithmetic | Verifies pixel count × nominal pitch | DERIVED nominal raster area; not glass/active edge measurement |
+| Frame/transform declaration | C/L/V/Z/P/B frames; unknown transforms remain null/UNSET | No printer-relative positions inferred |
+| Future measured transform | Requires proper rigid 4×4 matrix, positive position uncertainty, angular uncertainty and in-repo measurement record | Input validation only |
+| Geometry/motion prerequisites | Explicit factory geometry, vat sweep, Z travel, plate insertion and transfer topology gates | Currently BLOCKED |
+| OpenSCAD reference exports | External envelope, LCD nominal outline, build-volume envelope | REFERENCE-ONLY local frames; not fabricated parts |
+| Collision/tolerance analysis | Solver state explicitly NOT_IMPLEMENTED | NO FIT RESULT |
 
-- Release: https://github.com/sn4k3/UVtools/releases/tag/v7.2.1
-- Source tag: `v7.2.1`
-- Tag target commit: `3cd629d1672aa93ef5fe0c2a0a7bd785264ec4e5`
-- Annotated tag object: `5734ec095136df3f95550fc13ac00aa515d7b562`
-- The GitHub API marks the tag as unsigned / unverified. Treat the release asset digest as integrity metadata, not a publisher signature.
-- For the Linux x64 Arch package asset `UVtools_linux-x64_v7.2.1.pkg.tar.zst`, the release API lists SHA-256 `b95e0ac6ce47d160e676445d046d19b1b81d2e76c09a9d0ab060fb4ce4e34a11`. Verify the downloaded file with `sha256sum` before use. No release binary has yet been installed or runtime-tested for this project.
+The default manifest audit belongs in Python CI. The check-fit-inputs mode must return exit code 2 while required measurements/geometry/motion evidence is missing. It must not be interpreted as collision analysis even when all inputs later become available.
 
-Relevant pinned source:
-- [OperationPCBExposure.cs](https://github.com/sn4k3/UVtools/blob/v7.2.1/UVtools.Core/Operations/OperationPCBExposure.cs)
-- [RunCommand.cs](https://github.com/sn4k3/UVtools/blob/v7.2.1/UVtools.Cmd/Symbols/RunCommand.cs)
-- [ConvertCommand.cs](https://github.com/sn4k3/UVtools/blob/v7.2.1/UVtools.Cmd/Symbols/ConvertCommand.cs)
-- [ImageFile.cs](https://github.com/sn4k3/UVtools/blob/v7.2.1/UVtools.Core/FileFormats/ImageFile.cs)
-- [GooFile.cs](https://github.com/sn4k3/UVtools/blob/v7.2.1/UVtools.Core/FileFormats/GooFile.cs)
-- [GooV5File.cs](https://github.com/sn4k3/UVtools/blob/v7.2.1/UVtools.Core/FileFormats/GooV5File.cs)
-- [Changelog](https://github.com/sn4k3/UVtools/blob/v7.2.1/CHANGELOG.md)
-- [ReflectionPropertyValue.cs](https://github.com/sn4k3/UVtools/blob/v7.2.1/UVtools.Core/Objects/ReflectionPropertyValue.cs)
-- [UVtools issue #1127 — FileArray CLI implementation discussion](https://github.com/sn4k3/UVtools/issues/1127)
 
-The v7.2.1 changelog contains a fix for millimetre-to-pixel conversion preserving dimensions that land exactly on a pixel, and a PCB-exposure correction preserving physical Gerber track/aperture widths on non-square-pixel printers. Those are directly relevant to this station's pixel mapping. Keep the version pinned for the first integration proof; do not silently float to later releases.
+The reference geometry uses three independent plotting frames: E (external manufacturer bounding box), L0 (nominal raster-derived LCD active-area outline) and BV (nominal build-volume envelope). They are explicitly distinct from physical chassis frame C and physical LCD frame L. No relative transform is implied.
 
-### Native UVtools PCB exposure API
 
-In the inspected v7.2.1 source, `OperationPCBExposure.ValidExtensions` includes:
-
-- Gerber: `.gbr`, `.gtl`, `.gto`, `.gts`, `.gbl`, `.gbo`, `.gbs`, `.gml`, and `.gko`;
-- Excellon: `.drl` and `.xln`.
+### Manufacturer service-topology evidence — 2026-12-11
 
-A `.gko` file is recognized as a board outline. Common file-name suffixes such as `Edge_Cuts`, `Edge-Cuts`, `Edge.Cuts`, `Outline`, and `Profile` are also detected. When using an anchor other than `None` or `MiddleCenter`, validation requires a board outline/profile to preserve physical margins.
+| Evidence added | Validation contract | Fit consequence |
+|---|---|---|
+| Original Mars 5 Ultra tank and release-film kit guide | Source-linked observation IDs, source-register integrity, explicit limitations | Manufacturer topology only; no vat dimensions, FEP height or mounting pattern |
+| Build-plate quick-release, leveling, spring and lead-screw-nut service pages | Record functional sequence and service component relationships; retain temporary 10 mm nut setup as service-only | No connector mating geometry, carriage coordinates, thread data or spring-seat dimensions |
+| X-axis crank and limit-switch service guide | Exact-model applicability and explicit `linkage_to_vat_tilt_status: UNVERIFIED` | Do not infer vat pivot, motion law, travel or swept volume |
+| Service observation validator/tests | Every observation must have registered source IDs, an evidence class, observations and explicit limits | Service notes do not satisfy geometry, transform or motion gates |
 
-The operation exposes properties for:
-- `Files` / `AddFile` / `AddFiles`;
-- `LayerHeight` and `ExposureTime`;
-- `Anchor`, `OffsetX`, `OffsetY`;
-- `FlipVertically` (defaults true to correct Gerber Y-up versus image-row Y-down);
-- `Mirror` (display-mirror transform);
-- `InvertColor` and `InvertArea`;
-- `EnableAntiAliasing`;
-- `MergeFiles`.
-
-The operation uses the currently opened `SlicerFile` as its target and rebuilds its layer content. Treat the source `.goo` as a disposable template; never overwrite the only copy of a reference file.
-
-UVtools v7.2.1 provides a more direct CLI route than the previously proposed custom C# script. `UVtoolsCmd run` accepts an operation class and repeated `-p/--property` arguments. In `OperationPCBExposure`, the public `FileArray` property is a `string[]` adapter over `Files`; its setter creates one `PCBExposureFile` per path. `ReflectionPropertyValue.SetProperties` explicitly gathers repeated values for string-array properties. The UVtools maintainer confirmed this exact usage in [issue #1127](https://github.com/sn4k3/UVtools/issues/1127), then closed the request for a dedicated `pcb-expose` command as not planned because the generic `run` path had shipped:
-
-```sh
-UVtoolsCmd run mars5-ultra-seed.goo PCBExposure \\
-  -p FileArray=fixture-Edge_Cuts.gko \\
-  -p FileArray=fixture-F_Cu.gtl \\
-  -p LayerHeight=0.05 \\
-  -p ExposureTime=8.0 \\
-  -o fixture-output.goo
-```
-
-This is a **source-verified command shape, not a runtime-verified invocation**. Confirm it against `UVtoolsCmd run --help`, the actual installed v7.2.1 build, and a disposable seed before adoption. Keep the output path separate from the seed. The `FileArray` setter constructs `PCBExposureFile(path)` with its default `InvertPolarity=false`; it does not expose per-file polarity in this simple property path. Subsequent v7.2.1 source review established that this default draws Excellon holes black. The current wrapper requires `MergeFiles=true`, which composes the drill after Gerber artwork as subtractive geometry in a shared raster. Only an unusual drill-polarity override would require a reviewed `.csx`/GUI path. The merged output image and effective resist-cure polarity still require verification.
-
-The earlier `run` source also confirms `.cs`/`.csx` scripts are supported and `-o/--output` saves the modified slicer file. Script execution remains a fallback for per-file configuration, but is not required merely to populate the Gerber file list.
-
-#### Updated CLI integration finding (2026-12-11)
-
-The previous handoff understated the supported CLI surface. UVtools issue [#1127](https://github.com/sn4k3/UVtools/issues/1127) documents the history: the maintainer added a generic `FileArray` reflection property to `OperationPCBExposure`, demonstrated repeated `-p FileArray=...` values with `UVtoolsCmd run`, and closed the dedicated `pcb-expose` request as not planned because the generic mechanism was available. This was confirmed directly against the v7.2.1 source:
-
-- `UVtools.Cmd/Symbols/RunCommand.cs`: accepts an operation name/class and repeated `-p property=value`; `-o` selects output.
-- `UVtools.Core/Objects/ReflectionPropertyValue.cs`: repeated properties whose type is `string[]` are collected into an array.
-- `UVtools.Core/Operations/OperationPCBExposure.cs`: `FileArray` maps each path to `PCBExposureFile`; `ValidExtensions` includes Gerber and Excellon.
-- Important limitation: `FileArray` creates each `PCBExposureFile` with `InvertPolarity=false`; v7.2.1 draws drill holes black in that default state. The wrapper therefore enforces `MergeFiles=true` for Excellon so the holes subtract from the shared Gerber raster. A non-default per-file polarity override would still require a reviewed script/GUI route.
-
-A candidate, **not yet executed**, invocation is:
-
-```sh
-UVtoolsCmd run mars5-ultra-seed.goo PCBExposure \\
-  -p FileArray=fixture-Edge_Cuts.gko \\
-  -p FileArray=fixture-F_Cu.gtl \\
-  -p LayerHeight=0.05 \\
-  -p ExposureTime=8.0 \\
-  -o fixture-output.goo
-```
-
-Do not use the example exposure value as a process recommendation. The seed's existing machine metadata and the actual intended settings must be reviewed. `Anchor` defaults to `TopLeft`; include a board outline when using that anchor. This command shape is source-reviewed only and still requires runtime validation against the installed v7.2.1 CLI.
-
-## GOO seed is an explicit blocker
-
-No validated Mars 5 Ultra `.goo` golden fixture is currently present in this project tree. UVtools v7.2.1 contains both legacy `GooFile` and `GooV5File` implementations; source recognition of a machine name containing "Mars 5 Ultra" is not proof of the correct version/header/parameters for an output file.
+The fit-input preflight remains blocked at 15 unresolved requirements. No transform, factory geometry input, motion input or collision-solver status was promoted by this source review.
 
-A promising provenance source is the manufacturer's [ELEGOO first-print guide](https://wiki.elegoo.com/en/mars/startprinting), which directs Mars 5 / Mars 5 Ultra owners to select the included USB's `printing test` `.goo` file. The guide does not provide the binary itself. If available, obtain the original test `.goo` from the supplied USB (often named `Rook.goo` in owner reports), record its source and SHA-256, and use only a disposable copy for UVtools open/save/reopen and PCB exposure tests. Do not print it or use its resin exposure settings as PCB-process recommendations.
-
-First determine how to obtain or build a valid seed:
-- obtain a known-good, non-production Mars 5 Ultra `.goo` fixture with provenance and permission; or
-- use the documented UVtools API/GUI to create a minimal, valid Mars 5 Ultra file and prove it reopens in UVtools.
-
-Record the exact format version, machine name, resolution, display dimensions, display mirroring, layer height, exposure fields, delay/wait settings, lift/retract parameters, and any model-specific fields. Do not fabricate missing machine parameters or infer file-version compatibility from the `HaveTiltingVat` property.
 
-## Ordered next-engineer task list
+### Distributor model-code / replacement-part references — 2026-12-11
 
-### Task 1 — establish a valid UVtools seed and runtime
-1. Install UVtools v7.2.1 in an isolated development environment; verify the release asset checksum.
-2. Record `UVtoolsCmd --core-version`, `UVtoolsCmd --help`, `UVtoolsCmd run --help`, and relevant supported format output. Confirm the `PCBExposure` operation name and repeated `-p FileArray=...` syntax.
-3. First seek the manufacturer-supplied `printing test` `.goo` on the original USB; preserve the original and record SHA-256/provenance. If unavailable, obtain a known-good non-production Mars 5 Ultra seed with provenance and permission, or investigate a reproducible slicer-generated seed.
-4. Open/save/reopen the seed with UVtools v7.2.1 without modifying it; record parser output and SHA before/after. Determine expected metadata changes.
-5. Run the `PCBExposure` operation on a disposable copy using the `FileArray` command shape above. Verify output parser reopen and inspect the merged Gerber/Excellon mask. `MergeFiles=true` is mandatory for drill subtraction in the wrapper; verify known drill hits and final resist polarity on an independently reviewed sacrificial coupon.
+| Reference | New evidence | Boundary |
+|---|---|---|
+| Electus Distribution and Jaycar NZ parts-support articles | Mars 5 Ultra TL4832 vs Mars 5 TL4830; VAT KIT 001492; SCREEN KIT 001493; BUILD PLATE KIT 001502; T-TYPE SCREW MOTOR 001489; X-axis switch wire 001662 | Distributor catalogue references, not controlled dimensions, tolerances, drawings or proof of a hardware revision |
 
-### Task 2 — build a deterministic Gerber fixture
-1. Create a small KiCad test board with a rectangular `Edge_Cuts` outline, asymmetric fiducials, copper pads/tracks, deliberate gaps, drill hits and distinctive top/bottom features.
-2. Export Gerber and Excellon using the KiCad CLI; record KiCad version and exact commands/configuration.
-3. Include known feature coordinates and physical dimensions in millimetres. Make the fixture asymmetric so X/Y mirroring, vertical flip and rotation are unambiguous.
-4. Preserve original KiCad project and all raw Gerber/Excellon files as test inputs; do not retain only screenshots or rendered findings.
+Use these part codes to make the future manufacturer drawing request unambiguous. Do not infer cross-model mechanical interchangeability from the shared listing of a build-plate kit or PFA consumable.
 
-### Task 3 — execute UVtools PCB Exposure on a disposable seed
-1. Prefer the source-supported `UVtoolsCmd run <seed> PCBExposure -p FileArray=...` route. The wrapper rejects unsupported negative FilePolarity rather than assuming per-file polarity overrides. Supply Excellon separately and use the enforced merged-raster operation.
-2. Add board outline and artwork together; set an explicit anchor and measured/declared offsets. Check the operation's `FlipVertically` default and the seed's `DisplayMirror` before applying any mirror. Avoid double-flipping.
-3. Use `MergeFiles=true` whenever Excellon is supplied: UVtools draws drill holes as black subtractive geometry after artwork in the shared mask. Verify known drill hits in the generated layer image; final resist cure polarity remains an independent physical coupon check.
-4. Keep polarity, anti-aliasing and all exposure times explicit. Do not infer a chemistry cure polarity from software conventions.
-5. Save to a new output path. Do not add printer upload/start or connect to a live printer.
 
-### Task 4 — validate the generated GOO
-Check all of the following using UVtools reopen/parse and exported layer images:
-- correct GOO format/version and Mars 5 Ultra machine profile;
-- 8520 × 4320 resolution and 153.36 × 77.76 mm display geometry;
-- expected layer count and exact image dimensions;
-- layer pixel features at analytically predicted coordinates;
-- outline, fiducials, pads, traces, clearances and drill subtraction;
-- X/Y transforms, display mirror and vertical flip applied exactly once;
-- black/white values, inversion scope and background exposure;
-- layer height, bottom layer count, bottom exposure, normal exposure, light-off/delay/wait settings and lift/retract fields;
-- reopen/save/reopen success, with any expected metadata differences documented.
+## Final implementation CI — passive external bench cradle — 2026-12-11
 
-Compare the Gerber-generated mask to an independently generated reference raster. The existing SVG renderer is a comparison path, not a truth oracle; resolve differences from source coordinates and aperture definitions.
+Implementation head: `19d3e315337ba046c250ddd10ae677f7c540084a`  
+Run: [48945301271](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48945301271)
 
-### Task 5 — automate only after the manual/API path is proven
-1. The unsupported directory-to-`convert` invocations in both Python generators have been removed; those scripts emit PNG reference rasters only. The source-reviewed native UVtools wrapper and structural tests are in place, but actual operation, seed round-trip and rendered image validation remain blocked by the missing Mars 5 Ultra `.goo` seed.
-2. Add deterministic regression tests for the exact CLI/API invocation, error handling, output existence, parser reopen and raster comparisons. Mock external calls in fast CI only where genuine runtime installation is not practical.
-3. Add a pinned UVtools CI job only after its Linux runtime, assets, licensing and run time are assessed. CI must use a local fixture and must never contact or control a printer.
-4. Keep `--light-off` non-zero settings disabled until verified through supported native properties or a round-trip test. Never edit undocumented binary offsets.
+| Job | Result | Boundary |
+|---|---|---|
+| Python | PASS — 84 tests | Manifest consistency; printer fit remains NOT TESTABLE with 18 missing inputs |
+| OpenSCAD | PASS — OpenSCAD 2021.01 | Bench tray: 460 triangles / 1 watertight component; tray preview: 484 triangles / 1 mesh component, PREVIEW-ONLY; cassette frame, clips and shoes also pass |
+| PlatformIO | PASS | Generic `esp32-s3-devkitc-1` compile only; no physical board qualification |
 
-### Parallel work after optical file generation is understood
-- Continue physical metrology planning for LCD/vat/carriage transforms and factory tilt-release swept envelope.
-- Obtain actual printer measurements before modifying mating CAD.
-- Keep vacuum retention as an isolated bench test with pressure/leak/hold measurements and a passive catch.
-- Resolve board fixture ownership and a 3-2-1 board datum before CAD integration.
-- Retain the non-actuating firmware baseline; identify exact SuperMini board and power architecture before hardware work.
+The tray export is classified `PRELIMINARY-CONCEPT`. Its mesh result does not prove contact, stability, chemical compatibility, spill containment, printability, material strength or suitability for process use. The preview is not a detailed cassette or a fit result.
 
-## Evidence and safety limits
+## External bench cradle concept CAD — 2026-12-11
 
-- Project maturity remains **experimental / pre-alpha**.
-- No physical Mars 5 Ultra test, vat-motion survey, UV exposure, resin/copper/etch experiment, vacuum retention test, board registration test, ESP32 board upload or actuator bench test has been performed.
-- The 18 µm pitch is nominal sampling geometry, not PCB feature resolution.
-- CAD success does not prove watertightness, fit, strength, clearance or assembly.
-- PlatformIO success is a compile result against a provisional generic ESP32-S3 target.
-- The current SVG mask convention (white = LCD-on, black = LCD-off) is a software contract only, not a qualified process polarity.
-- Keep printer network access and all actuation disabled.
-- Do not install spring-lockout spacers or operate the incomplete flipper.
-- Do not add a second vat hinge/cradle before characterizing the OEM mechanism.
-- Use commercial etchant and its current SDS; do not restore the HCl/hydrogen-peroxide recipe.
-- Resin wash, cure, bake, pigment, etch resistance and strip conditions remain unqualified.
+| Item | CAD/CI treatment | Evidence boundary |
+|---|---|---|
+| Catch tray and perimeter wall | `cad/mars5_pcb_bench_cradle.scad`, export mode 1; expected one connected body | PRELIMINARY-CONCEPT; envelope and all clearances are assumptions; no spill/chemical/material qualification |
+| Three support pads | Integral raised seats on two left-rail and one near-rail cassette lands | Concept topology only; contact footprint and inverted-clip clearance mirrored from the example cassette |
+| Manual orientation change | Remove K, invert it on the bench, and reseat on the same pads | No hinge, capture, positive indexing, clamp or assisted inversion |
+| Assembly preview | `export_part=0` | PREVIEW-ONLY; transparent envelope placeholder, not detailed cassette geometry |
 
-## Pull request
+The external cradle remains a dry-handling/layout concept. It must not contact or mount to the printer, vat, build plate or carriage. No resin, solvent, liner or other chemical compatibility is claimed.
 
-PR #1 remains open and draft. Do not merge merely because the source CI passes. Reconcile the current base diff, keep the main branch's `AGENTS.md` authoritative, and request/perform review of the complete diff before removing draft status.
+## Preliminary carrier architecture — 2026-12-11
 
-## Handoff rule
+Selected concept: a manually handled PCB-datum cassette K retained with the board from bench loading through exposure; a reversible adapter A docks K to the original removable factory build plate P; a separate bench cradle supports loading/dispensing and cassette inversion. The original vat, FEP, LCD, quick-release, self-levelling interface, factory springs and Z load path remain unmodified.
 
-Every substantial next session must update this file, the refinement plan and verification matrix with exact branch/commit, changes, commands, CI run, evidence level, blockers and the next safe actions. Never equate raster-generation tests, CI, or a GOO parser pass with physical exposure or PCB-process qualification.
+| Design item | Preliminary decision | Evidence / verification boundary |
+|---|---|---|
+| Board-to-cassette registration | 3 hard FR4-side Datum A supports, 2 Datum B edge contacts, 1 Datum C edge contact | Design topology only; exact PCB, thickness, edge plating and clamp keepout missing |
+| Board retention | Low-force orthogonal preload plus positive removable edge-capture clips | Retention and flex not tested; no vacuum in first prototype |
+| Cassette dock | 3-2-1 seat with positive mechanical latch and asymmetric key | Dock geometry and repeatability not measured |
+| Printer interface | Reversible perimeter clamp adapter on the original removable build plate | Exact plate geometry, permissible load and deflection unknown; no installation authorized |
+| Public factory build-plate geometry search | ELEGOO product listing + V2 manual confirm alloy, quick release, self-levelling and insertion into a separate connecting block; Marathon OS STEP result is a Mercury X wash-station adapter | No factory plate dimensions/CAD found; third-party adapter bounds are not P geometry; keep coupling/transform gates blocked |
+| Replaceable lateral pusher shoes | Two B shoes and one C shoe now have matched open-entry body guides, lateral keyways and widened face apertures in frame export mode 1; shoe profiles remain export mode 3. Slider body/key is 0.60 mm below PCB mid-thickness; contact face remains centred. | The body-channel roof is 0.85 mm; the centred contact-face aperture governs the 0.60 mm minimum roof. The 3.4 mm floor web is guarded by 0.55 / 2.0 mm minima; all values are geometric checks, not structural allowables. No axial capture, screw, cartridge, travel, material, force or approved edge keepout selected. |
+| Handling | External three-pad passive catch tray; lift K out, manually invert on the bench, and reseat on the same pads | PRELIMINARY-CONCEPT; no positive indexing/retention, liner/chemical compatibility, spill rating, hinge or process qualification |
+| Initial process | One side, manual handling; manual unload/reload for opposite side | No flipper, pump, vacuum, printer connection, motion or exposure |
+| Factory hardware | Preserve original build-plate quick release, self-levelling parts, springs, carriage and vat tilt | Existing factory load path must not be modified |
 
+The new carrier frame K is represented in `cad/mars5_ultra_constraint_model.json`. Two additional transforms (`K_from_B`, `P_from_K`) and one carrier/dock geometry input are explicitly unset/missing. Fit-input gaps therefore increase from 15 to 18; no unknown has been filled to make the concept appear to fit.
 
-## Continuation update — 2026-12-11
+The preliminary concept does not alter the legacy vat jig, direct-carriage platen, flipper or side enclosure. Those exports retain their previous readiness classifications. Detailed adapter geometry, tolerances, materials, loads and printer-relative clearances remain blocked pending the actual PCB and factory build-plate measurements.
 
-- Reviewed upstream UVtools v7.2.1 `RunCommand.cs`, `OperationPCBExposure.cs`, `ReflectionPropertyValue.cs`, `OperationScripting.cs`, `GooV5File.cs`, and `Program.cs` directly from the `v7.2.1` tag. The supported headless operation path is `UVtoolsCmd run <seed> PCBExposure -p FileArray=<path> ... -o <output>`; this is source-reviewed, not runtime-tested. See upstream [issue #1127](https://github.com/sn4k3/UVtools/issues/1127) for the maintainer's exact `FileArray` syntax and rationale for not adding a dedicated command.
-- Found a manufacturer-documented seed acquisition route: ELEGOO's [first-print guide](https://wiki.elegoo.com/en/mars/startprinting) identifies a `printing test` `.goo` on the included USB. The actual binary is not published on that page. Prefer this original, provenance-bearing fixture if available.
-- Updated this handoff, the refinement plan, verification matrix and README to correct the CLI route and document the `FileArray` per-file-polarity limitation.
-- Current branch head after this handoff update: `f0e523f08718d692a1a70f99850819412806b860` (`chore: preserve main AGENTS.md`). Restored `AGENTS.md` byte-for-byte to the current `main` branch version, as required by the handoff's PR guidance. The preceding head's CI run [48905406212](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48905406212) had Python tests and OpenSCAD validation complete successfully; PlatformIO was still running at the last check. The earlier run [48904853914](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48904853914) completed all three jobs successfully.
-- No local clone/worktree was available in this session; changes were made through GitHub's repository API. No source code, firmware, CAD, printer file, or generated fixture was changed. No GOO seed was obtained and no UVtools command was executed.
-- Next blocker: obtain the original included `printing test` GOO seed (or another authorized known-good Mars 5 Ultra GOO), then install/checksum UVtools v7.2.1 and perform parser round-trip before generating any PCB output.
 
 
-## Session update — 2026-12-11: CAD export guard and native Gerber wrapper
+## Parametric cassette concept CAD — 2026-12-11
 
-Working branch: `review/engineering-baseline`  
-Parent branch head inspected: `f592d71169ee129dda85bdb3bdd0e0b75ad8c13c`  
-PR: [#1 — remains open and draft](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/pull/1)
+| Item | Model/CI treatment | Evidence boundary |
+|---|---|---|
+| Cassette K perimeter frame | OpenSCAD export mode 1; expected one connected watertight component | PRELIMINARY-CONCEPT; no fit/strength or print qualification |
+| Replaceable pusher shoe profiles and guideways | OpenSCAD frame export mode 1 includes three open-entry body channels, lateral keyways and widened face apertures; shoe export mode 3 contains three disconnected profiles | PRELIMINARY-CONCEPT; nominal guide clearances are assumptions; no axial retention or preload hardware |
+| Clip-to-pusher station spacing | OpenSCAD assertions compare clip-body footprints with the B/C pusher axes | STATIC-VERIFIED nominal spacing only; does not check tolerances, actual PCB edge keepouts, clip strength or installed motion |
+| Datum A support shelves | Three integrated underside shelves | Concept topology only; contact load distribution and board flatness untested |
+| Datum B/C locator shoulders | Two left-edge B contacts and one near-edge C contact | Fixed-stop concept only |
+| Lateral preload / adjuster reservation | Three open-entry guideways align the replaceable shoe profiles; each blind end has a coaxial unthreaded adjuster-access bore placeholder | No screw, insert, captured-thread cartridge, captive nut, axial retainer, hard stop, travel, torque, preload or force selected; shoes remain exploded in preview |
+| Edge retention | Three independent top-edge clips; export mode 2; expected three disconnected bodies | PRELIMINARY-CONCEPT; placeholder holes, no selected screw/thread/nut or verified retention load |
+| Board defaults | 70 × 50 × 1.6 mm | Example/illustrative only; not target PCB definition |
+| Clearance/keepout defaults | 0.35 mm XY clearance; 5 mm edge keepout; 1.5 mm clip overlap | Assumptions only; replace with drawing-specific constraints |
+| Printer adapter A | Not modelled | Factory plate geometry/load/deflection unknown; remains an explicit missing fit input |
+| Assembly preview | `export_part=0` | Visualization only; includes a non-manufacturing board placeholder |
 
-### Defects found and changes
+The CAD validator adds an explicit `PRELIMINARY-CONCEPT` status so a watertight STL from this file cannot be mistaken for a fabrication pass. CI checks topology and selector behavior only. The model is not a fit, tolerance, material, retention, or printability simulation.
 
-- The `spring_lockout` variable in `cad/mars5_direct_carriage_platen.scad` was declared disabled but never used. The previous `else lockout_spacers()` branch generated the rigid spring-replacement spacers for every export selector other than `1`, including unknown values. The selector now asserts unless `spring_lockout=true` is explicitly supplied and rejects unsupported selectors.
-- `scripts/validate_cad.py` now treats the platen as a normal export only for mode 1, verifies that lockout mode 2 is rejected by default, verifies that an explicit `spring_lockout=true` render is structurally non-empty, and verifies invalid selector rejection. This validates CAD export gating only; it does not authorize installation or prove fit/load capacity.
-- The former SVG and native-coupon scripts called an unsupported PNG-directory-to-`.goo` conversion path. They now generate PNG reference rasters only and explicitly identify them as non-printer files.
-- Added `scripts/gerber_to_mars5_goo.py`, which constructs the source-reviewed UVtools v7.2.1 `run ... PCBExposure` command with repeated `FileArray` properties. It preserves the seed by requiring a separate, non-existing output path, validates supported input extensions and outline requirements, and offers dry-run command inspection. It warns when Excellon files are present because `FileArray` creates entries with `InvertPolarity=false`.
-- Added tests for outline detection, required artwork/outline, supported extensions, duplicate inputs, immutable seed/output separation, overwrite refusal and exact repeated-property command construction.
 
-### Verification boundary and remaining blocker
+## Final-head CI — pusher-shoe profile CAD and clip/pusher separation — 2026-12-11
 
-The first Python CI run for code commit `81d8c294` caught a regression: the calibration canvas helper had been accidentally removed while removing the unsupported PNG-directory conversion path. All 8 failures were `AttributeError` failures for that missing helper; 28 other tests passed. The helper was restored in commit `b370b5cb`. Both hosted workflows on that corrected head then passed: [push run 39](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48907501784) and [pull-request run 40](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48907508542). Each run completed Python (**36 passed**), OpenSCAD export validation, and PlatformIO compile. OpenSCAD 2021.01 exported all 15 ordinary modes; the lockout mode was rejected by default, explicit `spring_lockout=true` exported a 1,536-triangle STL, and invalid selector 99 was rejected. PlatformIO compiled only against provisional `esp32-s3-devkitc-1`; this is not exact SuperMini or hardware qualification.
+Head: `15df1b7f8a854b2a93c6e63eebae168af38d6be5`  
+Run: [48944515438](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48944515438)
 
-The native Gerber wrapper is structurally tested only. It has **not** been run with UVtools, and no valid Mars 5 Ultra GOO output or parser round-trip is claimed. The original manufacturer-supplied `printing test` / Rook GOO seed from the supplied USB remains the key input needed to continue. Preserve the original and use only a disposable copy. The updated branch head after this handoff correction is recorded in Git; `AGENTS.md` was re-fetched from `main` and `review/engineering-baseline` and verified byte-for-byte identical.
+| Job | Result | Boundary |
+|---|---|---|
+| Python | PASS — 83 tests | Manifest consistency; physical fit remains NOT TESTABLE with 18 input gaps |
+| OpenSCAD | PASS | Frame: 1,574 triangles / 1 component; clips: 624 triangles / 3 components; shoes: 756 triangles / 3 components; preview: 2,522 triangles / 4 components, PREVIEW-ONLY |
+| PlatformIO | PASS | Generic ESP32-S3 compile only; not physical board qualification |
 
-### Current repository state and safe next steps
+The nominal clip/pusher layout assertions passed. They compare the clip footprint width against pusher-bore radius and prevent the previous default station overlap. No manufacturing tolerances, real fasteners, board outline, edge keepouts, material or mechanical fit are established. All cassette exports remain PRELIMINARY-CONCEPT and must not be fabricated or installed.
 
-- Keep `AGENTS.md` byte-for-byte aligned with `main`; it was not edited in this follow-up.
-- Keep PR #1 draft. Do not merge/rebase as part of this milestone.
-- Do not print, upload, start a job, move the vat/carriage, actuate the pump/vacuum, or expose resin.
-- Next: obtain and hash the original Mars 5 Ultra seed; install/checksum pinned UVtools v7.2.1; validate seed reopen/round-trip; create and preserve the asymmetric KiCad Gerber/Excellon fixture and raw exports; run native PCBExposure on a disposable copy; inspect output layers and parser round-trip; validate Excellon polarity.
+## Final-head CI — preliminary cassette and pusher-bore concept — 2026-12-11
 
+Head: `4d3e6089e794e2a1c166076c4108f88b3ccadb5d`  
+Run: [48942337450](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48942337450)
 
-## Prior-art and upstream-reuse review — 2026-12-11
+| Job | Result | Boundary |
+|---|---|---|
+| Python | PASS — 83 tests | Manifest consistency; fit preflight still reports 18 gaps |
+| OpenSCAD | PASS | Cassette frame: 1,850 triangles / 1 component; clips: 624 triangles / 3 components; assembly preview compiled, 3,450 triangles; invalid selector rejected |
+| PlatformIO | PASS | Generic ESP32-S3 compile only; no physical board qualification |
 
-This review identifies reusable software and process precedents for the existing Mars 5 Ultra project. It does not claim that external code or hardware is already integrated or qualified.
+The frame and clip exports are reported `PRELIMINARY-CONCEPT`; the full preview is `PREVIEW-ONLY`. Watertightness and preview rendering are not fit, strength, retention, material, printability or installation qualification. No factory plate adapter or printer-relative geometry is included.
 
-### Photonic Etcher — Gerber-to-mask software
 
-- Repository: https://github.com/Andrew-Dickinson/photonic-etcher
-- Inspected ref: `master` at `7e304390eb01825aa3515fc29dbf1e6228529e01` (2024-03-19; package version 1.3.1).
-- License: MIT; preserve Andrew Dickinson's 2022 copyright and license text if code is copied.
-- Inspected implementation: `src/renderer/stackup-renderer.ts`, `src/renderer/pcbAPI.ts`, `src/renderer/render-to-photon.ts`, `src/renderer/build-photon-file.ts`, `src/ui/utils/pcb_api_utils.ts`.
-- Useful parts: Gerber ZIP intake, `pcb-stackup` / `gerber-to-svg` rendering, automatic layer identification, per-layer SVGs, board preview, per-layer inversion, drill subtraction, per-side flips, anchor placement and offsets.
-- Not reusable as-is for this printer: its serializer writes Anycubic Photon families (`.dlp`, `.pm*`, `.pw*`); it does not implement Elegoo Mars 5 Ultra GOO. Retain its Gerber/stackup concepts or selectively adapt the renderer, but route final output through the pinned UVtools PCBExposure / GOO path. Review dependency licenses and versions before vendoring packages.
-- Age caveat: repository head is from March 2024. It is a good functional baseline, not a current dependency stack to import unreviewed.
+## Guided lateral pusher/contact-shoe interface — 2026-12-12
 
-### Qwicktrace / QwickFab — alignment, registration and workflow
+| Interface element | Current CAD representation | Evidence / boundary |
+|---|---|---|
+| B-edge shoes | Two keyed slider bodies and shallow broad faces, each aligned to an open-entry guideway in the right rail | 70 × 50 × 1.6 mm board and all shoe dimensions remain illustrative assumptions |
+| C-edge shoe | One matching keyed slider body and face in the far rail, using the rotated local guide profile | Same assumption boundary; no selected board or contact band |
+| Body guideway | Frame export mode 1 subtracts a rectangular open-entry slider passage through each rail, leaving a blind rear guide termination | 0.20 mm nominal running clearance is ASSUMPTION, not a tolerance stack or print-fit result |
+| Anti-rotation keyway | Side rib on each shoe matches a lateral keyway in the guide passage | 0.15 mm nominal keyway clearance is ASSUMPTION |
+| Contact-face window | A widened shallow aperture provides clearance around the longer face profile at the board edge | 0.20 mm nominal XY clearance and 0.05 mm vertical clearance are ASSUMPTION; no approved edge band or copper keepout has been supplied |
+| Rear adjuster access | Coaxial unthreaded access passage through each blind guide-end wall | 3.2 mm is a placeholder only; the calculated 2.5 mm rear wall belongs to the illustrative parameter set and is not a selected insert envelope |
+| Guide roof ligament | 0.85 mm body-channel roof; 0.60 mm governing roof at the centred contact-face aperture | STATIC-VERIFIED arithmetic only; 0.55 mm minimum is a geometry guard, not a strength/fatigue/printability/process qualification |
+| Threaded cartridge / retention | Not modeled | No screw, insert, captured-thread cartridge, captive nut, positive axial retainer, travel stop, material, torque, preload or allowable edge force selected |
+| Preview and export status | Frame mode 1, clip mode 2, shoe mode 3; shoes remain exploded in preview | All cassette exports remain PRELIMINARY-CONCEPT / NOT FOR FABRICATION OR PRINTER INSTALLATION |
 
-- Repository: https://github.com/joelkoz/QwicktracePCB
-- Inspected ref: `main` at `da129493096f6861ddb37b46a00a008400afb3a4` (2025-04-12).
-- License: MIT; preserve Joel Kozikowski's 2021 copyright and license text if code is copied.
-- Inspected implementation: `app/main/pcb/GerberData.js`, `GerberTransforms.js`, `PCBProject.js`, `app/render/AlignmentController.js`, `ExposureCanvas.js`, and `docs/profile-example-expose.txt`.
-- Useful parts: explicit PCB/mm and display/pixel coordinate contracts, board bounding boxes, board-side profiles, fiducial/cursor alignment, deskew concept, repeatable stock positioning, and a double-sided workflow that keeps exposure/milling/drill placement related.
-- Do not transplant its whole Electron/Raspberry Pi/CNCjs/Grbl controller stack. Its hand-written Gerber/Excellon coordinate rewrites and transforms require independent validation against modern X2, aperture, arc, and drill fixtures before any reuse. Use the coordinate model and workflow as design references first.
-- QwickFab deliberately supports mixing its controller with other hardware. Our project only needs the exposure and alignment concepts, not its CNC mill or networked controller.
+The guideways add a geometric mating concept to the former detached shoe profiles, but they do not close the pusher mechanism. The open-entry path is intended to make shoes replaceable; a future hardware review must still decide how to retain and actuate each shoe without loading the PCB edge beyond a measured limit. Do not fabricate or install these parts from the current example values.
 
-### University of Georgia — direct PCB photolithography process
 
-- Part 1: https://photonics.engr.uga.edu/pcbs_with_3dprinter/index.html
-- Part 2: https://photonics.engr.uga.edu/pcbs_with_3dprinter/part2.html
-- Part 3: https://photonics.engr.uga.edu/pcbs_with_3dprinter/part3.html
-- Author/date shown: M. A. Haidekker, April 2026. The tutorial describes photoresist-coated copper boards, Gerber-to-pixel mapping, UVtools conversion, exposure frames and double-sided handling.
-- Their Halot-One Plus has 4320 × 2560 pixels at about 40 µm/pixel. Reported results include SMD features around 0.5 mm pin pitch and 0.25 mm pad width. These are source-reported outcomes for that printer/process, not Mars 5 Ultra qualification.
-- Their mechanical approach removes both vat and build plate, protects the LCD with FEP, and attaches a PCB frame at the vat mounting points. They use a manual board flip for the opposite side. This is valuable prior art, but do not copy the frame or assume the Mars 5 Ultra's vat tilt, mounting geometry, swept clearance, or load path is equivalent.
-- Their double-sided process uses a three-image sequence with a dark middle layer as a manual-flip pause. This is a plausible first-prototype option that avoids the unqualified active flipper; it still depends on model-specific file semantics and safe manual handling.
-- Their article's Part 2 says the downloadable content is CC BY-SA. Attribute any adapted text/images and preserve the applicable share-alike terms. Do not copy article images or prose into this repository without the corresponding attribution.
+## Hosted CI — guided pusher interface baseline — 2026-12-12
 
-### Academic process precedent
+Head: `743b1f4a134beb3476589b72148f2a9541e0f8ba`  
+Run: [49003678018](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49003678018)
 
-- Q. Wu et al., “Low-Cost Maskless Photolithography Using an LCD-3D Printer for Microelectronic Devices,” `Small Methods`, 2025, DOI: https://doi.org/10.1002/smtd.202501336.
-- The work reports an unmodified Elegoo Mars 4 9K used as a programmable mask for photoresist-coated silicon, with feature sizes approaching 20 µm. It supports the MSLA-LCD photolithography principle. It is not a PCB etch process, does not test Mars 5 Ultra, and does not validate Blu Clear V2 as PCB resist.
+| Job | Result | Boundary |
+|---|---|---|
+| Python tests | PASS | compileall, pytest, source-derived pump audit and printer constraint-manifest check |
+| OpenSCAD export validation | PASS | `scripts/validate_cad.py` completed for the configured concept/reference exports; topology is not fit, tolerance or strength qualification |
+| ESP32-S3 PlatformIO compile | PASS | Generic `esp32-s3-devkitc-1` compile only; no exact board or hardware qualification |
 
-### Compatibility and licensing decisions
+The 18 physical-fit inputs remain incomplete. No factory build-plate adapter, printer transform, PCB-specific contact region or mechanical pusher hardware is qualified.
 
-- Direct source reuse candidates: Photonic Etcher's MIT-licensed Gerber ingestion/stackup and mask-preview functions; Qwicktrace's MIT-licensed coordinate/profile/alignment concepts.
-- Keep UVtools as an external process boundary for now. UVtools is AGPL-3.0; the current wrapper launches its CLI and does not copy or link its source. A future in-process UVtools.Core integration needs a separate AGPL/compliance review.
-- Important archive-format caveat: UGA's tutorial builds a ZIP renamed to `.uvp` with `config.json`, `slice/` and `preview/`. The pinned UVtools v7.2.1 source inspected here exposes `GenericZIPFile` as `.zip` and expects a `manifest.uvtools` manifest. Do not assume the tutorial's exact `.uvp` archive opens in v7.2.1 unchanged. Test it on a disposable archive or construct a GenericZIPFile-compatible package. The already-reviewed native `PCBExposure` route remains the preferred current path once a valid Mars 5 Ultra GOO seed is available.
-- No external repository was cloned, copied into this tree, or executed in this review. No source reuse has yet been committed.
 
+## Hosted CI — guided pusher interface and roof-ligament guard — 2026-12-12
 
-## Session update — CAD selector hardening — 2026-12-11
+Head: `b70d2d035945498a85eb632bb1720f11ea8cb042`  
+Run: [49003966237](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49003966237) — all three jobs passed.
 
-A follow-on static review found that several OpenSCAD files used a final `else` as the default/last part. A typo or unsupported `export_part` value could therefore export a plausible but incorrect component instead of failing. This was especially misleading for the pump (invalid values exported the front cover), enclosure (invalid values exported the lid), flipper (invalid values exported both concept bodies), and tube riser (invalid values exported the plain riser).
+| Job | Result | Evidence boundary |
+|---|---|---|
+| Python | PASS — **86 tests** | Includes source compilation, new pusher-guide assertions/manifest checks, pump audit and printer constraint input completeness |
+| OpenSCAD | PASS | Cassette frame: 1,806 triangles / 1 watertight component; clips: 624 triangles / 3 components; shoes: 756 triangles / 3 components; assembly preview: 2,754 triangles / 4 mesh components, PREVIEW-ONLY |
+| PlatformIO | PASS | Generic `esp32-s3-devkitc-1` compile only; not exact SuperMini board or hardware qualification |
 
-Changes on this follow-up:
-- Added explicit `else if` cases and fail-closed `assert(false, "Unsupported export_part...")` branches to the jig, tube grommet, side enclosure, flipper, and peristaltic pump CAD.
-- Extended `scripts/validate_cad.py` so every CAD source is invoked with `export_part=99` and CI requires the explicit assertion. The existing platen lockout denial/opt-in checks remain.
-- No geometry dimensions or bodies were changed. The flipper remains an unassembled exploratory concept; the lockout spacers remain disabled by default; all mounting dimensions remain assumptions.
-- Hosted CI for this patch is pending. No physical print, fit, strength, bearing, tubing or pump test was performed.
+At that historical guard commit, the source-derived roof ligament was 0.25 mm; the subsequent lower-body and face-aperture refinements below supersede that geometry. The run is retained as historical CI evidence only. The manifest still reports **18 fit-input gaps** and **PHYSICAL FIT STATUS: NOT TESTABLE**. Adapter A, PCB contact keepouts, pusher retention and thread hardware remain unqualified.
 
-Next: inspect the CI logs for each selector assertion, then assess the pump and enclosure mesh topology/bounds separately. Do not conflate successful exports with part fit or function.
 
+## Pusher guide section refinement — 2026-12-12
 
-## Upstream source archive — 2026-12-11
+The guide body's vertical centre is offset 0.60 mm below the illustrative PCB mid-thickness. The broad shoe face and its frame aperture remain centred on the PCB mid-thickness. In the current 70 × 50 × 1.6 mm example, the body-channel roof is **0.85 mm**, while the centred contact-face aperture governs the minimum roof at **0.60 mm**; the guide leaves **3.4 mm** of material below to the cassette underside. The shoe body overlaps the contact-face profile vertically by **0.4 mm** so the two shapes remain joined in the concept geometry.
 
-Preserved curated upstream source snapshots under `references/prior-art/`:
-- Photonic Etcher commit `7e304390eb01825aa3515fc29dbf1e6228529e01`: 32 verbatim files, including its MIT license, full application source, package manifests/lockfile and build workflows.
-- QwicktracePCB commit `da129493096f6861ddb37b46a00a008400afb3a4`: 74 verbatim files, including MIT license, Gerber parsing/transformation and alignment/exposure source, profiles, relevant docs, complete example exposure-table Gerber/Excellon/KiCad sources and nine STL exports.
-- `references/prior-art/ARCHIVE_INDEX.md` records all original paths, sizes and Git blob IDs. Every mirrored file currently matches the upstream tree's blob ID and size exactly (106/106).
-- Omitted assets are enumerated in `references/prior-art/README.md`; notable omissions are the Qwicktrace prebuilt `pcb2gcode.zip`, unrelated CNC/etch-tank assets and manuals, and Photonic Etcher artwork/demo output.
-- These are reference sources, not an integration. Photonic's output binary serializer is Anycubic-specific. Qwicktrace's CNC/GPIO/laser control code is not imported or run. No printer or actuator interfaces were enabled.
+OpenSCAD asserts a minimum 0.55 mm governing roof (the lesser of the body-channel and face-aperture roofs), 2.0 mm base floor and 0.20 mm face/body overlap. The face aperture now has an independent 0.05 mm vertical clearance while retaining 0.20 mm XY clearance. These thresholds are explicitly geometry guards only. They do not establish strength, fatigue, layer adhesion, print orientation, chemical compatibility or production tolerances. The new body-drop value and guard thresholds remain ASSUMPTION. Do not infer fabrication readiness from the positive sections or watertight mesh.
 
-### Next source-reuse tasks
-1. Build deterministic tests around the archived Qwicktrace example Gerber/Excellon job and compare parsing/bounds with current `scripts/gerber_to_mars5_goo.py` and UVtools.
-2. Prototype a project-owned Gerber intake/stackup preview, reusing well-supported libraries rather than copying Anycubic file generation.
-3. Define a board-frame/LCD-frame transform and registration data model inspired by Qwicktrace, then test it with asymmetric fiducial fixtures. Keep physical coordinates ASSUMPTION until measured on the Mars 5 Ultra.
-4. Use the UGA manual-flip workflow as a possible double-sided prototype; leave the powered flipper disabled.
 
+## Exact-head verification — governing pusher aperture section — 2026-12-12
 
-## Archived Qwicktrace input-fixture regression — 2026-12-11
+Head: `17cf893d4d2068564cd6de773f47a667f2da07a1`  
+Run: [49008816105](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49008816105)
 
-Added deterministic tests using the preserved Qwicktrace Exposure-control example:
-- The wrapper accepts its eight copper/mask/legend/paste Gerber images, the `Edge_Cuts` profile Gerber, and metric Excellon `.drl` as input paths.
-- Tests assert the real Gerber X2 `TF.FileFunction` metadata (Top/Bottom Copper, Soldermask, Legend and Profile) and Excellon drill header survive the archive.
-- Tests verify the wrapper emits one repeated `FileArray` per selected layer, preserves the seed bytes, and does not create an output itself.
-- The `.gbrjob` file is explicitly excluded from `FileArray` because it is board-job metadata, not a supported image/drill input extension.
-- This is a path/metadata/command-construction regression only. UVtools v7.2.1 is not invoked, no GOO seed is available, and actual Gerber geometry interpretation, Excellon polarity and GOO encoding remain blocked by the manufacturer seed requirement.
+| Job | Result at last check | Evidence boundary |
+|---|---|---|
+| Python | PASS — **86 tests** | Includes manifest JSON parsing, derived pusher section assertions, pump audit and printer fit-input preflight |
+| OpenSCAD | PASS | Cassette frame: 1,922 triangles / 1 watertight component; clips: 624 triangles / 3 components; shoes: 744 triangles / 3 components; assembly preview: 2,858 triangles / 4 mesh components, PREVIEW-ONLY |
+| PlatformIO | PASS | Generic `esp32s3-devkitc-1` compile only; no exact SuperMini board or hardware qualification |
 
-
-## CAD mesh-topology validation — 2026-12-11
-
-Expanded `scripts/validate_cad.py` beyond STL byte/facet checks:
-- Binary STL detection uses the declared triangle count and exact file length before considering ASCII text, including for valid binary headers that begin with `solid`.
-- Reports CAD-unit bounds, connected-component count, boundary edges, non-manifold edges, and degenerate triangles.
-- Ordinary exports are expected to be one watertight connected component. The flipper combined export is expected to remain two unassembled bodies; the opt-in spring-lockout export is expected to remain four independent spacers.
-- Adds synthetic regression fixtures for closed and disjoint solids, an open surface, a degenerate facet, and ASCII STL.
-- These are mesh-topology checks only—not fit, printability, dimensional tolerance, load capacity or strength qualification. Hosted CI is pending for this change.
-
-
-## OpenSCAD mesh-topology findings — 2026-12-11
-
-The first hosted run with the mesh analyser exposed two already-present component-count discrepancies:
-- `mars5_side_station_enclosure.scad` `export_part=1` has **4 watertight disconnected components**. Its source comment already says it emits multiple separate bodies; CI now records 4 rather than assuming a single connected enclosure. Do not treat the STL as a finished one-piece enclosure; the mounting-ring and internal supports still need an explicitly fastened assembly/interface.
-- `mars5_carriage_flipper.scad` `export_part=1` (yoke bracket) has **2 watertight disconnected components**, not one. Its combined `export_part=3` has **2 components** as well, so it is not a verified three-independent-body export of bracket and fork. The flipper remains exploratory, incomplete and disabled; do not print/install it as a mechanism until the yoke, fork, pivot, grip, stops and clearances are redesigned and reviewed.
-- All other documented valid CAD exports in the run were one watertight component. The explicit lockout option produced four watertight spacers, but remains denied by default.
-- All six invalid selectors were rejected. The OpenSCAD run did not establish physical fit, printability, mechanical strength or actual assembly.
-
-
-## Gerber Job File input support — 2026-12-11
-
-Added safe expansion of one standard KiCad/Gerber `.gbrjob` manifest in `scripts/gerber_to_mars5_goo.py`:
-- The manifest's individual `FilesAttributes[].Path` files are expanded relative to the job file and forwarded as repeated UVtools `FileArray` inputs.
-- The `.gbrjob` descriptor itself is never forwarded as image artwork.
-- Excellon files remain explicit separate positional inputs because the archived Qwicktrace job manifest does not list its `.drl` file.
-- Absolute paths, drive-qualified paths, parent traversal, project-root escapes, multiple job manifests, malformed JSON and empty/malformed file lists are rejected.
-- Tests use the archived Qwicktrace Exposure-control job plus its metric Excellon file, and negative path-traversal fixtures. UVtools execution and GOO generation remain blocked by the missing Mars 5 Ultra seed.
-
-
-### CI correction note — Gerber Job File input order
-
-The first hosted run after adding `.gbrjob` expansion caught that `validate_inputs()` was still applying its pre-existing extension check to the raw argument list before calling the new expander. Result: the real archived .gbrjob fixture and two path-security tests failed early with “Unsupported PCBExposure input extension”; the helper itself was not reached. The validator now expands manifests before checking the resolved individual Gerber/Excellon extensions. The failed test run is preserved as evidence; verification is pending on the corrected commit.
-
-
-## Gerber Job File layer-selection safety — 2026-12-11
-
-The initial `.gbrjob` expansion implementation selected every `FilesAttributes` entry. Review against UVtools v7.2.1 source showed that its `FileArray` property only constructs `PCBExposureFile(path)`, leaving per-file `InvertPolarity=false`; its Gerber parser handles in-file `%LPD/%LPC` but does not import the job's `FilePolarity` metadata. Qwicktrace's example includes negative-polarity solder-mask files alongside copper, paste and legend, so silently forwarding all entries was unsafe.
-
-Updated design:
-- A job manifest now requires one or more explicit `--job-file-function 'Copper,L1,Top'` arguments; repeat the option to request additional exact FileFunction values.
-- Only requested function entries are added as artwork. `Profile` entries are automatically included as board outline, and UVtools must recognize their filename/extension as an outline.
-- Selected entries declaring a negative/non-positive `FilePolarity` are rejected because the wrapper cannot map that metadata to UVtools' per-file polarity property.
-- Unselected solder-mask, paste and legend artwork is excluded by default. Excellon remains a separately supplied positional input, and the wrapper requires merged raster composition for its black subtractive geometry.
-- Added tests for explicit copper selection, automatic profile inclusion, negative layer exclusion, unknown selection, and negative-polarity rejection.
-
-
-## UVtools Excellon merge contract — 2026-12-11
-
-Source review of pinned UVtools v7.2.1 `OperationPCBExposure`, `GerberFormat`, and `ExcellonDrillFormat` established:
-- Gerber dark image polarity is drawn white when `InvertPolarity=false`; Excellon drill circles are drawn black when `InvertPolarity=false`.
-- With `MergeFiles=true`, artwork is drawn first and drill geometry later into the same matrix, so Excellon can subtract drill holes from the Gerber mask.
-- With `MergeFiles=false`, each Excellon input gets its own black-only image; the operation skips layers with no nonzero pixels. Drill subtraction therefore does not happen.
-- The wrapper now refuses Excellon inputs unless `--merge-files` is supplied, requires at least one non-outline Gerber artwork file, and logs the expected subtractive geometry behavior.
-- The pinned Gerber parser does not map X2 `TF.FilePolarity` to PCBExposure per-file inversion. The wrapper now rejects negative-polarity X2 Gerber artwork both when explicitly selecting a .gbrjob FileFunction and when passing a Gerber path directly. This does not prove the positive Gerber/resist cure polarity; actual mask inspection and coupon verification remain mandatory.
-
-
-### Path containment regression — symlink escape
-
-Added a .gbrjob security test where a project-relative layer path is a symlink to a file outside the job directory. The wrapper resolves symlinks and rejects the escaped target before checking the file extension or passing it to UVtools.
-
-
-### CAD disconnected-body diagnostics
-
-The STL analyser now records the triangle count and 3D bounds of each connected component, not only the total component count. CI logs will identify the specific spatial extents of detached bodies in the flipper and side-station enclosure. The synthetic two-tetrahedron fixture verifies stable component ordering and each component's individual bounds.
-
-
-## Measured-in-CI CAD component diagnostics — 2026-12-11
-
-Hosted OpenSCAD 2021.01 validation on branch commit `b4a9bc760379b96d7601e208ae5e9e37c6855c1a` now reports each disconnected STL component's triangle count and bounding box. The run passed all documented selectors, topology, lockout-deny/opt-in and invalid-selector checks.
-
-### Flipper discontinuity
-
-- `mars5_carriage_flipper.scad` mode 1 (yoke bracket) consists of two watertight mesh islands:
-  - 32 triangles, min `(-10, -34, -40)`, max `(6, -12, 14)`: the vertical pivot/arm block.
-  - 404 triangles, min `(45, -35, 6)`, max `(65, 35, 12)`: the carriage mounting plate.
-- The X interval from 6 to 45 mm is a 39 mm separation; there is no connecting geometry. This is a confirmed structural discontinuity in the yoke as named. No bridge was added because that would be a load-bearing design decision without a reviewed pivot, servo axis, lever arm, collision envelope, material or measured carriage interface.
-- Mode 2 fork is one closed mesh (60 triangles; bounds `(-88,-32,2.3)` to `(-10,-14,11)`). In combined mode 3 it shares a connected component with the vertical arm block, while the 404-triangle mounting plate remains isolated. Do not treat this as an assembled or actuable flipper.
-
-### Side-station enclosure interfaces
-
-Mode 1 contains four watertight components:
-- External pump-mount pod: 268 triangles, min `(-64,9,0)`, max `(-16,73,52)`.
-- Main enclosure shell: 1,488 triangles, min `(0,0,0)`, max `(118,82,96)`.
-- Internal support 1: 112 triangles, min `(8.6,22,2.6)`, max `(52.6,27,18.6)`.
-- Internal support 2: 112 triangles, min `(8.6,56,2.6)`, max `(52.6,61,18.6)`.
-
-The pump pod meets the main shell at the nominal X=0 plane; the two internal supports start at the nominal floor top Z=2.6 mm. These are face-contact interfaces, not a boolean-connected/fused manifold. The source has no verified fastening or retention method for these joints. This is not accepted as a complete enclosure assembly until mechanical attachment/retention and serviceability are drawn and reviewed.
-
-### CI evidence at this head
-
-- Push run `48916685080`: Python tests **53 passed**; OpenSCAD export/topology validation **passed**; generic ESP32-S3 PlatformIO compile was still running at the last poll.
-- PR run `48916689926`: created for this same head; poll for final completion before handoff.
-- Scope remains static/software validation only. No physical fit, load, printability, printer motion, pump, vacuum, UV or process claims are made.
-
-
-## Gerber Job metadata/header consistency check — 2026-12-11
-
-The .gbrjob parser now compares each selected/profile entry's declared FileFunction with the referenced Gerber's actual X2 TF.FileFunction header when present. A stale manifest can no longer silently relabel (for example) top copper as bottom copper. A mismatch is rejected before UVtools is invoked. The real Qwicktrace top copper and profile files are used to assert the expected X2 function strings; a synthetic top/bottom mismatch is a negative regression test.
-
-
-### X2 Function matching correction
-
-The first CI run with the real Qwicktrace job caught a valid KiCad shorthand: the .gbrjob entry declares `Profile`, while the corresponding Gerber's X2 header says `Profile,NP`. The strict equality check was too strong. It now permits exactly this standard profile shorthand and still requires exact matches for copper layer/side functions. A dedicated regression covers both the permitted shorthand and mismatched copper sides.
-
-
-## STL triangle-orientation validation — 2026-12-11
-
-The CAD mesh analyser now records oriented edge traversal in addition to edge incidence. A closed mesh edge must be used by exactly two faces in opposite directions; if both adjacent faces traverse the shared edge the same way, CI reports an orientation conflict. Added a reversed-tetrahedron regression alongside the valid closed tetrahedron, open triangle, disconnected solids and degenerate-facet fixtures.
-
-
-## UVtools PCBExposure source contract and CLI example — 2026-12-11
-
-Pinned UVtools v7.2.1 source review establishes:
-- `PCBExposureFile.IsBoardOutline` recognizes `.gko` or names ending in `Edge_Cuts`, `Edge-Cuts`, `Edge.Cuts`, `Outline`, or `Profile`. `ExecuteInternally` excludes these files from `orderFiles`; they are reference geometry for board bounds/anchor placement, not exposure layers.
-- `ValidateInternally` requires at least one non-outline artwork file. A non-centre anchor requires a board outline. The wrapper's outline filename validation matches this behavior.
-- `ExecuteInternally` first draws all non-outline artwork into a shared matrix, draws drills after artwork, flips the raster vertically once, then either emits individual layers (`MergeFiles=false`) or one composed exposure layer (`MergeFiles=true`). Excellon draws as black holes. If it is not merged, the drill-only layer is black-on-black and skipped as empty.
-- Consequently the wrapper rejects any Excellon input unless `--merge-files` is supplied. A separate output file per board side is the preferred manual-flip workflow; do not combine top/bottom copper in a single invocation unless superposition is intended and tested.
-- README includes a dry-run command for top copper plus separately supplied metric Excellon. This is not an execution result; it awaits the actual Mars 5 Ultra seed.
-
-
-## Single-side-per-GOO guard — 2026-12-11
-
-The wrapper now rejects mixed top and bottom artwork in one conversion, whether side identity comes from explicit `.gbrjob` FileFunction selections or direct Gerber X2 headers. This prevents a dual-sided fabrication job from silently superimposing both copper sides into one UVtools raster (including when `--merge-files` is required for Excellon subtraction). Added regressions for both the archived Qwicktrace job and direct X2 files. The intended two-sided path remains separate top and bottom GOO outputs with a deliberate manual flip; neither active flipper nor automatic printer sequencing is enabled.
-
-
-### CI follow-up — one-side fixture correction
-
-The first hosted run after adding the mixed-side guard correctly rejected the pre-existing accepted-fixture test because it still supplied both `F_Cu` and `B_Cu` in one invocation. The test has been corrected to model the intended top-side conversion only (top copper + profile + drill) and now also asserts the built command contains `MergeFiles=true`. Separate negative tests cover top+bottom rejection in both .gbrjob selection and direct X2 inputs.
-
-
-## Peristaltic pump geometry audit — 2026-12-11
-
-Static arithmetic review of `cad/nema17_peristaltic_pump.scad` (no geometry modified):
-- `stator_inner_r=28.25` mm; bearing outer radial limit is 26.5 mm; the nominal radial roller-to-stator gap is 1.75 mm.
-- With the assumed 4 mm tube OD / 2 mm ID, this is 2.25 mm below the outside diameter and 0.25 mm below the nominal lumen size. It is an apparent full-occlusion target; tube force, material strain, torque, life, flow and resin/solvent compatibility are unknown.
-- Bearing posts are 7.85 mm against a stated 8 mm bore (0.15 mm nominal diametral clearance).
-- Rotor bearing centre height in its local frame is 6.0 mm; stator tube-channel centre height is 6.5 mm, a 0.5 mm offset.
-- The stator has a 3 mm bottom web outside a Ø23.2 mm centre bore. The rotor plate is 2.5 mm thick at Z=0 and its arms extend beyond that centre bore. Thus a naive same-origin placement intersects the stator bottom web. There is no documented assembly transform/orientation to resolve this.
-- Recorded in `docs/BOM_and_Wiring.md`, `docs/REVIEW_AND_REFINEMENT_PLAN.md`, and `docs/VERIFICATION_MATRIX.md`. Do not bridge/offset parts by guesswork; first make an explicit assembly model with shaft access, bearing retention, cover and tube path. No pump or tubing test has been performed.
-
-
-## CAD status labels — avoid false release signal
-
-The STL validator now distinguishes mesh integrity from assembly readiness in its log:
-- Normal single-body, watertight exports report `PASS`.
-- The flipper yoke and combined export report `KNOWN-ISSUE` with an explicit “NOT FOR FABRICATION” notice. Their exported triangles are watertight, but the mounting plate is not connected to the pivot/arm block.
-- The side-station main enclosure reports `KNOWN-ISSUE` / unqualified assembly because the pod and two supports are separate bodies with no verified fastening.
-- The optional four-spacer platen mode remains a separate explicit opt-in and is not promoted to the default export set.
-
-This is a reporting distinction only; it does not alter CAD geometry or make CI fail on documented unresolved states.
-
-
-### Peristaltic pump assembly-transform analysis
-
-The new static axial-envelope audit considers an inverted-stator hypothesis rather than changing dimensions by guesswork:
-- Stator original base web moves to the far end; open face and front-cover datum are at z=0.
-- The 7 mm roller bearing must span the 4.3 mm tube-channel opening.
-- The bearing-pin extension must stop before the inverted stator base web.
-- Rotor offset is bounded by those constraints and the plate/cover datum.
-
-Current source parameters permit an axial offset interval 0.15–1.10 mm; midpoint 0.625 mm balances the limiting clearances. **Do not make this the released assembly transform yet.** The audit does not render/intersect the complete 3D assembly, resolve bearing retention, cover fastening, actual NEMA 17 shaft length/projection, motor envelope, tubing routing or validate roller/tube occlusion. Next, build a separate non-exporting assembly review scene using measured motor, bearing and tubing datasheets, then run solid-interference checks and physical coupon/flow testing.
-
-
-The pump audit must parse the named bearing-pin diametral clearance from the SCAD parameter block; do not duplicate the nominal 0.15 mm in Python. Keep the cover-height and all axial dimensions as source-owned parameters.
-
-
-#### Concentric clearances and axial retention
-
-The pump audit additionally reports the nominal radial clearance around the Ø15 mm hub, potential arm-to-cover capture overlap, and the 0.95 mm feasible axial-position window. Do not interpret the 12.5 mm arm/cover radial overlap as a retention mechanism; no fasteners, preload, bearing clips or axial locating feature are modeled or qualified.
-
-
-The candidate axial fit window is 0.15–1.10 mm. A cover stop at the unmodified z=0 open-face plane would allow the rotor to travel below the lower bound; this risks partial loss of bearing/channel axial coverage. The candidate would require at least 0.15 mm cover standoff or a different positive axial locator. This is a derived requirement for the hypothesis, not a designed part.
-
-
-### Verified implementation baseline — 2026-12-12
-
-At branch head 1fc4893b240c478895092671e11adc61d1b6971e, hosted push and PR CI both passed:
-- 65 Python tests;
-- OpenSCAD 2021.01 export/topology validation, with unresolved multi-body CAD components explicitly shown as KNOWN-ISSUE;
-- PlatformIO build for esp32s3_supermini using the provisional esp32-s3-devkitc-1 board definition (compile only, not hardware qualification).
-- The standalone pump axial-envelope report runs after pytest and prints the candidate interval, minimum stop standoff, radial clearances and NOT QUALIFIED label.
-
-PR #1 remains open and draft. Keep the GOO seed runtime-validation gate, pump assembly gate, flipper/enclosure repair gates and exact board-revision identification open.
-
-
-## Constraint-grade printer reference assembly — 2026-12-11
-
-The new priority is physical constraint verification, not a cosmetic whole-printer recreation. Manufacturer data establishes the external envelope and nominal LCD/build-volume limits; official Mars 5 Ultra service procedures establish component topology and some fastener counts; the published tilt-release feature establishes that the vat moves. None of those sources supplies the relative chassis/LCD/vat/carriage transforms, pivot axis or swept envelope, so they cannot independently qualify mating CAD.
-
-Use the source inventory and interface plan in docs/PRINTER_CONSTRAINT_EVIDENCE.md. Build a lightweight reference assembly with separate chassis, LCD, vat, Z-axis, platform and PCB frames. Keep all undocumented transforms unknown and make fit checks fail closed until physical metrology records exist. Treat the service guide's temporary lead-screw-nut positioning instruction as a service setup step, not a final geometry datum. Third-party adapter STEP and aftermarket STL files are accessory references only.
-
-
-### Existing CAD assumptions: measurement targets — 2026-12-11
-
-Before changing the vat jig, measure its assumed 236 × 166.7 mm vat envelope and 212 mm slot-centre spacing relative to the LCD. Before changing the direct-carriage platen or flipper, measure the assumed 110 × 54 mm four-post pattern, hole/thread details, post heights, spring seats and load path. The flipper inherits that unverified pattern and its previously observed disconnected geometry; do not add a bridge or pivot from the online service imagery. The side enclosure's 118 × 82 × 96 mm envelope needs a measured external attachment/clearance volume. The exact parameter values, source blob SHAs and ordered measurement work are recorded in docs/PRINTER_CONSTRAINT_EVIDENCE.md.
-
-
-## Constraint-model implementation milestone — 2026-12-11
-
-Implement a separate constraint-reference scaffold before changing the functional fixtures. The manifest keeps manufacturer parameters, calculated LCD raster dimensions, third-party/source geometry, and existing project assumptions in separate evidence classes. Leave the five printer-relative transforms (C↔L, C↔V, C↔Z, Z↔P, P↔B) unset until measured with raw records and stated uncertainty. Keep OEM vat sweep, Z travel, build-plate insertion path and PCB-transfer topology unknown.
-
-The first OpenSCAD exports are only independent local-coordinate markers for the external envelope, LCD active area and print-volume envelope. They are not an assembled printer model. The Python checker verifies manifest arithmetic and evidence completeness; it does not compute collision or tolerance results. The next major technical task, after approved measurements/source drawings are available, is a validated transform/composition and geometry-interference engine with tolerance propagation.
-
-
-### Local coordinate-frame distinction — 2026-12-12
-
-Keep the manufacturer external bounding box, nominal LCD raster outline and nominal print-volume envelope in independent E/L0/BV plotting frames. They are not physical C/L datums and must not be positioned relative to one another using matching dimensions or coincident CAD origins. Keep C and physical L unmeasured until actual datum features are selected and measured.
-
-
-### Manufacturer service-topology cross-check — 2026-12-11
-
-A second official-source pass added source-linked observations for the original Mars 5 Ultra tank/release-film frame, build-plate and Z-axis service interfaces, and X-axis crank/limit-switch topology. The X-axis service guide explicitly applies to Mars 5 Ultra, but it does not identify the crank axis as the vat hinge axis or define the crank-to-vat linkage. Keep `linkage_to_vat_tilt_status` UNVERIFIED.
-
-Record these notes as service topology only. They do not reduce the 15 unresolved fit-input gaps, populate factory geometry, define any transform, or provide a vat-tilt trajectory. The next external acquisition task is to request controlled, dimensioned ELEGOO drawings or native CAD for the vat/FEP assembly, LCD/support stack, Z carriage/build-plate coupling, OEM tilt linkage and chassis service keep-outs. Preserve source revision and datum metadata; do not reverse-engineer internal dimensions from uncalibrated photos.
-
-
-### Distributor part-number cross-reference — 2026-12-11
-
-Regional distributor support pages identify the Mars 5 Ultra as model code TL4832 (distinct from Mars 5 TL4830) and list service references including VAT KIT 001492, SCREEN KIT 001493, BUILD PLATE KIT 001502, T-TYPE SCREW MOTOR 001489 and Mars 5 Ultra X-axis limit-switch wire 001662. Use these codes when requesting the exact parts drawings from ELEGOO. Treat the two distributor pages as the same parts-catalogue content, not independent engineering specifications. TL4832 is not a hardware revision. The part list adds identity/procurement traceability only; it does not supply geometry or reduce the 15 blocked fit inputs.
+The CAD geometry derives a 0.85 mm body-channel roof, a 0.60 mm face-aperture roof (governing minimum), 3.4 mm base-floor web and 0.4 mm vertical face/body overlap. The SCAD and tests enforce 0.55 mm minimum roof and 2.0 mm minimum floor geometry guards. No strength, fatigue, printability or physical fit is established. The exact-head run completed successfully. PlatformIO remains compile-only evidence for the generic board target.

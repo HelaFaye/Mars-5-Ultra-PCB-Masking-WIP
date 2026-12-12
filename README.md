@@ -55,9 +55,9 @@ Record exact tool versions and commands in CI and handoff notes. A tool being av
 
 - [Preliminary fixture architecture](docs/PRELIMINARY_FIXTURE_ARCHITECTURE.md)
 - [Mechanical and optical interface contract](docs/MECHANICAL_OPTICAL_INTERFACE.md)
-- [Engineering refinement plan](docs/REVIEW_AND_REFINEMENT_PLAN.md)
-- [Verification matrix](docs/VERIFICATION_MATRIX.md)
-- [Progress and handoff](docs/PROGRESS_AND_HANDOFF.md)
+- [Engineering refinement plan](docs/REVIEW_AND_REFINEMENT_PLAN.md) — priorities, rationale and implementation sequence
+- [Verification matrix](docs/VERIFICATION_MATRIX.md) — CI/static evidence, qualification status and release gates
+- [Progress and handoff](docs/PROGRESS_AND_HANDOFF.md) — dated work history and current continuation state
 - [BOM and wiring](docs/BOM_and_Wiring.md)
 
 
