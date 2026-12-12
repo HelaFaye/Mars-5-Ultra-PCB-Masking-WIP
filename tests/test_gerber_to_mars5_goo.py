@@ -147,7 +147,7 @@ def test_archived_qwicktrace_fixture_retains_gerber_x2_and_drill_metadata():
 
     drill = (ARCHIVED_FIXTURE / "Exposure-control.drl").read_text(encoding="ascii")
     assert drill.startswith("M48")
-    assert "\\nMETRIC\\n" in drill
+    assert "METRIC" in drill.splitlines()
     assert "T1C0.762" in drill
 
 
