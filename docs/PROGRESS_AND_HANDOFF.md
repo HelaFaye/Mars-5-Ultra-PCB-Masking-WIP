@@ -644,3 +644,16 @@ Added an explicit tolerance-based assertion that `minimum_cover_stop_standoff_mm
 - `AGENTS.md` remains byte-identical to `main`.
 
 PR #1 remains open, draft and mergeable. The GOO seed/runtime validation, physical assembly/metrology, pump retention and full 3D interference, flipper, enclosure fastening, and all physical process qualification gates remain open.
+
+
+## Constraint-grade Mars 5 Ultra reference model — 2026-12-11
+
+The goal has been clarified: verify physical constraints of the PCB masking fixtures against the actual printer. A complete visual model is not the acceptance target. See docs/PRINTER_CONSTRAINT_EVIDENCE.md for the detailed source register and metrology protocol.
+
+Key findings:
+- ELEGOO documents 260 × 268 × 451.5 mm external dimensions, 153.36 × 77.76 × 165 mm build volume, 8520 × 4320 pixels at nominal 18 µm pitch, 0.02 mm stated Z-axis accuracy, and tilt-release. The 153.36 × 77.76 mm nominal active-area calculation is not proof of alignment with vat, FEP, or carriage.
+- The official spring replacement procedure shows Z-axis damper, lead-screw nut, limit switch, cantilever/slider fasteners, spring-cable routing and sensor-cable orientation. It provides no hole coordinates or final locating dimensions. Its temporary instruction to place the nut approximately 10 mm from the screw top is followed by lowering/alignment and final tightening; do not treat that temporary setup as an OEM assembly datum.
+- One public STEP candidate is a third-party ventilation adapter only (50 × 50 mm fan pattern, 65 × 65 mm reported housing pattern, 60 mm duct, CC-BY-NC-SA as indexed). It is not chassis CAD. Community vat/plate and holder files are STL accessories, not factory parts. No complete Mars 5 Ultra/TL4832 native-CAD assembly or manufacturer dimensioned drawing package was located in this targeted search.
+- The official service index and teardown are useful for part hierarchy but not dimensional fit. OEM tilt pivot, angle, linkage, swept volume and external loads remain unknown.
+
+No printer was disassembled or actuated and no physical metrology was performed. Next work: establish independent chassis/LCD/vat/Z-axis/platform/PCB frames; define the physical datum features; obtain repeatable coordinates, dimensions and uncertainty; then implement collision and tolerance checks. Keep the current printer fixture CAD unqualified until those measurements are linked to its parameters.

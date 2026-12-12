@@ -80,3 +80,8 @@ python scripts/gerber_to_mars5_goo.py \
 ```
 
 This only prints the native UVtools command. It does not invoke UVtools or contact a printer. For a bottom-side mask, select that side's exact copper FileFunction in a separate invocation and keep the two sides as separate files for a deliberate manual-flip procedure. Never select top and bottom artwork together unless superimposing them is explicitly intended and coupon-verified.
+
+
+## Printer constraint evidence
+
+See [the Mars 5 Ultra constraint-evidence register](docs/PRINTER_CONSTRAINT_EVIDENCE.md) for manufacturer/service sources, public CAD search results, coordinate frames, metrology requirements and physical-fit acceptance boundaries.

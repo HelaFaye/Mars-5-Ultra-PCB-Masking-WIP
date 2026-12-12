@@ -584,3 +584,10 @@ At branch head 1fc4893b240c478895092671e11adc61d1b6971e, hosted push and PR CI b
 - The standalone pump axial-envelope report runs after pytest and prints the candidate interval, minimum stop standoff, radial clearances and NOT QUALIFIED label.
 
 PR #1 remains open and draft. Keep the GOO seed runtime-validation gate, pump assembly gate, flipper/enclosure repair gates and exact board-revision identification open.
+
+
+## Constraint-grade printer reference assembly — 2026-12-11
+
+The new priority is physical constraint verification, not a cosmetic whole-printer recreation. Manufacturer data establishes the external envelope and nominal LCD/build-volume limits; official Mars 5 Ultra service procedures establish component topology and some fastener counts; the published tilt-release feature establishes that the vat moves. None of those sources supplies the relative chassis/LCD/vat/carriage transforms, pivot axis or swept envelope, so they cannot independently qualify mating CAD.
+
+Use the source inventory and interface plan in docs/PRINTER_CONSTRAINT_EVIDENCE.md. Build a lightweight reference assembly with separate chassis, LCD, vat, Z-axis, platform and PCB frames. Keep all undocumented transforms unknown and make fit checks fail closed until physical metrology records exist. Treat the service guide's temporary lead-screw-nut positioning instruction as a service setup step, not a final geometry datum. Third-party adapter STEP and aftermarket STL files are accessory references only.

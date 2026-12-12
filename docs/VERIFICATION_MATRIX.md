@@ -309,3 +309,23 @@ Implementation commit `7ec67002ec74c603fb2ec397791f50cea1652d16`:
 PlatformIO environment: `esp32s3_supermini`; board definition: `esp32-s3-devkitc-1`; RAM 22,864 / 327,680 bytes (7.0%); flash 305,169 / 3,342,336 bytes (9.1%). Compile only; exact SuperMini hardware remains unqualified.
 
 OpenSCAD's explicit opt-in spring-lockout output is now `NOT-QUALIFIED` (four separate sleeves, not an installed assembly). The flipper yoke/combined export and main side-station enclosure remain `KNOWN-ISSUE`. This CI result validates static export/reporting gates only; it does not qualify physical fit, printability, strength, fastening or assembly.
+
+
+## Constraint-grade Mars 5 Ultra evidence — 2026-12-11
+
+| Constraint evidence | Source result | Current status |
+|---|---|---|
+| External printer envelope | ELEGOO: 260 × 268 × 451.5 mm | MANUFACTURER-DOCUMENTED; bounding box only |
+| Nominal build volume | ELEGOO: 153.36 × 77.76 × 165 mm | MANUFACTURER-DOCUMENTED; not physical vat or plate dimensions |
+| LCD resolution / nominal active area | 8520 × 4320; 18 µm; calculated 153.36 × 77.76 mm | MANUFACTURER-DOCUMENTED + DERIVED; alignment and optical plane unmeasured |
+| Published Z-axis accuracy | ELEGOO lists 0.02 mm | MANUFACTURER-DOCUMENTED performance value; not a mechanical tolerance |
+| Z-axis service relationships | Official spring procedure: damper, nut, limit switch, cantilever, slider and spring/sensor cable relationships | DOCUMENTED TOPOLOGY; no hole coordinates or final locating dimensions |
+| OEM tilt motion | Manufacturer confirms tilt-release | FEATURE CONFIRMED; pivot and swept envelope NOT MEASURED |
+| Whole-printer native CAD | Not located in targeted public search | SEARCH GAP; not proof that private CAD does not exist |
+| Ventilation adapter STEP | Community adapter only; reported 50 × 50 mm fan, 65 × 65 mm housing pattern, 60 mm duct | THIRD-PARTY MODEL; accessory geometry only |
+| Vat/plate/holder community STLs | Aftermarket accessories | THIRD-PARTY MODEL; no factory geometry authority |
+| L↔V, L↔P, C↔L and C↔V transforms | Not published in retrieved sources | NOT MEASURED; mating CAD cannot pass |
+| Tilt swept volume / external fixture loads | Not published in retrieved sources | NOT MEASURED; no cradle/flipper/attached-hose clearance approval |
+| Carriage, spring and post mounting coordinates | Service procedure shows topology but no coordinates | NOT MEASURED; no platen/lockout fit approval |
+
+Fit-check acceptance requires source-traceable dimensions, measured coordinate transforms, motion envelopes and worst-case clearance budgets including measurement uncertainty. A CAD export, STL watertightness or nominal printer envelope is not physical fit verification.

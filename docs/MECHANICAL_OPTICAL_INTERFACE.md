@@ -160,3 +160,11 @@ Use sacrificial coupons to measure registration error, exposed polarity, edge/fe
 - Independent mechanical review documenting vat tilt during release and clearance around the vat: https://3dwithus.com/elegoo-mars-5-ultra-review-plug-and-play-printing
 
 The manufacturer feature description is authoritative for the existence of tilt-release and optical specifications. The independent review is supporting evidence for visible motion behavior, not a replacement for a manufacturer mechanical drawing. Neither source establishes the exact motion envelope or external-fixture loads.
+
+## 10. Constraint-grade printer reference model
+
+The goal is to verify physical fit, clearances, registration and motion envelopes against the actual Mars 5 Ultra—not to recreate every cosmetic surface. See [PRINTER_CONSTRAINT_EVIDENCE.md](PRINTER_CONSTRAINT_EVIDENCE.md) for the source register, interface frames, measurement plan and acceptance method.
+
+Manufacturer external dimensions and LCD specifications establish only global limits. They do not prove that the LCD, vat rim/FEP, build plate, carriage or chassis share origins or centres. Official service photos establish component hierarchy and some fastener counts, not mounting coordinates. The OEM tilt feature is documented, but its pivot and swept envelope remain unknown.
+
+Do not create mating geometry from a whole-printer bounding box, an aftermarket vat STL, or a ventilation adapter STEP. The next useful assembly is a lightweight constraint model with independent C/L/V/Z/P/B frames and explicit unknown transforms. Populate those transforms from measured datums; a fit check must fail closed while a required transform or tolerance is unknown.
