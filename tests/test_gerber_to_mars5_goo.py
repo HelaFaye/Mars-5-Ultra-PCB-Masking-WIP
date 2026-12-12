@@ -229,7 +229,7 @@ def test_gbrjob_rejects_parent_path_traversal(tmp_path):
     project.mkdir()
     job = project / "board.gbrjob"
     job.write_text(
-        '{"FilesAttributes":[{"Path":"../outside.gbr"}]}',
+        '{"FilesAttributes":[{"Path":"../outside.gbr","FileFunction":"Copper,L1,Top"}]}',
         encoding="utf-8",
     )
     seed = make_file(tmp_path / "seed.goo")
@@ -247,7 +247,7 @@ def test_gbrjob_rejects_absolute_paths_and_empty_file_lists(tmp_path):
 
     absolute = project / "absolute.gbrjob"
     absolute.write_text(
-        '{"FilesAttributes":[{"Path":"/etc/passwd"}]}',
+        '{"FilesAttributes":[{"Path":"/etc/passwd","FileFunction":"Copper,L1,Top"}]}',
         encoding="utf-8",
     )
     with pytest.raises(ValueError, match="relative and stay inside"):
