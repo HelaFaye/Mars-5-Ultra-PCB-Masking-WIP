@@ -211,6 +211,33 @@ def validate_inputs(seed: Path, gerber_files: list[Path], output: Path, anchor: 
     ]
     if not gerber_artwork:
         raise ValueError("At least one Gerber artwork file is required in addition to an outline")
+
+    # One GOO output is one mask/process side. Do not superimpose top and
+    # bottom artwork into a single raster, especially when MergeFiles is needed
+    # to compose Excellon drill geometry.
+    selected_side_tokens = {
+        part.strip().casefold()
+        for value in (job_file_functions or [])
+        for part in value.split(",")
+    }
+    observed_sides = set()
+    if "top" in selected_side_tokens:
+        observed_sides.add("top")
+    if "bot" in selected_side_tokens:
+        observed_sides.add("bottom")
+    for item in gerber_artwork:
+        function = gerber_file_function(item)
+        if function:
+            function_parts = {part.strip().casefold() for part in function.split(",")}
+            if "top" in function_parts:
+                observed_sides.add("top")
+            if "bot" in function_parts:
+                observed_sides.add("bottom")
+    if len(observed_sides) > 1:
+        raise ValueError(
+            "Top and bottom artwork must be generated in separate invocations and separate GOO files; "
+            "a single output represents one board side."
+        )
     for item in gerber_artwork:
         polarity = gerber_file_polarity(item)
         if polarity is not None and polarity.casefold() != "positive":

@@ -219,6 +219,29 @@ def test_gbrjob_requires_explicit_file_function_selection(tmp_path):
         module.validate_inputs(seed, [job], tmp_path / "out.goo", "TopLeft")
 
 
+def test_gbrjob_rejects_top_and_bottom_copper_in_one_output(tmp_path):
+    seed = make_file(tmp_path / "seed.goo")
+    job = ARCHIVED_FIXTURE / "Exposure-control-job.gbrjob"
+    drill = ARCHIVED_FIXTURE / "Exposure-control.drl"
+    with pytest.raises(ValueError, match="separate invocations and separate GOO files"):
+        module.validate_inputs(
+            seed, [job, drill], tmp_path / "both-sides.goo", "TopLeft",
+            job_file_functions=["Copper,L1,Top", "Copper,L2,Bot"],
+            merge_files=True,
+        )
+
+
+def test_direct_gerber_inputs_reject_top_and_bottom_headers_together(tmp_path):
+    seed = make_file(tmp_path / "seed.goo")
+    outline = make_file(tmp_path / "board-Edge_Cuts.gbr")
+    top = make_file(tmp_path / "board-F_Cu.gbr", b"%TF.FileFunction,Copper,L1,Top*%")
+    bottom = make_file(tmp_path / "board-B_Cu.gbr", b"%TF.FileFunction,Copper,L2,Bot*%")
+    with pytest.raises(ValueError, match="separate invocations and separate GOO files"):
+        module.validate_inputs(
+            seed, [outline, top, bottom], tmp_path / "both-sides.goo", "TopLeft"
+        )
+
+
 def test_gbrjob_rejects_unknown_file_function_selection(tmp_path):
     seed = make_file(tmp_path / "seed.goo")
     job = ARCHIVED_FIXTURE / "Exposure-control-job.gbrjob"

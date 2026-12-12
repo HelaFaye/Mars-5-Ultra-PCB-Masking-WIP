@@ -220,3 +220,12 @@ Bounds are model-space millimetres. Component counts, watertightness and bounds 
 | Excellon drawn after Gerber into merged raster | SOURCE-REVIEWED / WRAPPER-ENFORCED | Reject any supplied `.drl`/`.xln` unless `--merge-files` is enabled |
 | Separate-side output | PROCESS PLAN | Generate top and bottom as separate files for manual flip; do not assume one merged raster represents a two-sided PCB workflow |
 | Real Mars 5 Ultra GOO output | BLOCKED | Requires original Mars 5 Ultra seed and runtime parser/round-trip plus image inspection |
+
+
+## Single-side-per-GOO guard — 2026-12-11
+
+| Check | Status | Boundary |
+|---|---|---|
+| Mixed Top/Bottom `.gbrjob` selection | REGRESSION TEST ADDED | Rejects simultaneous `Copper,L1,Top` and `Copper,L2,Bot` in one output |
+| Mixed direct Gerber X2 sides | REGRESSION TEST ADDED | Detects Top/Bot side values in direct Gerber `TF.FileFunction` headers and rejects superposition |
+| Separate-side output | PROCESS PLAN | Two invocations, distinct GOO outputs, manual board flip; no powered flipper or automated printer sequence |

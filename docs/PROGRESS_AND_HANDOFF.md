@@ -519,3 +519,8 @@ Pinned UVtools v7.2.1 source review establishes:
 - `ExecuteInternally` first draws all non-outline artwork into a shared matrix, draws drills after artwork, flips the raster vertically once, then either emits individual layers (`MergeFiles=false`) or one composed exposure layer (`MergeFiles=true`). Excellon draws as black holes. If it is not merged, the drill-only layer is black-on-black and skipped as empty.
 - Consequently the wrapper rejects any Excellon input unless `--merge-files` is supplied. A separate output file per board side is the preferred manual-flip workflow; do not combine top/bottom copper in a single invocation unless superposition is intended and tested.
 - README includes a dry-run command for top copper plus separately supplied metric Excellon. This is not an execution result; it awaits the actual Mars 5 Ultra seed.
+
+
+## Single-side-per-GOO guard — 2026-12-11
+
+The wrapper now rejects mixed top and bottom artwork in one conversion, whether side identity comes from explicit `.gbrjob` FileFunction selections or direct Gerber X2 headers. This prevents a dual-sided fabrication job from silently superimposing both copper sides into one UVtools raster (including when `--merge-files` is required for Excellon subtraction). Added regressions for both the archived Qwicktrace job and direct X2 files. The intended two-sided path remains separate top and bottom GOO outputs with a deliberate manual flip; neither active flipper nor automatic printer sequencing is enabled.
