@@ -423,6 +423,19 @@ The preliminary concept does not alter the legacy vat jig, direct-carriage plate
 The CAD validator adds an explicit `PRELIMINARY-CONCEPT` status so a watertight STL from this file cannot be mistaken for a fabrication pass. CI checks topology and selector behavior only. The model is not a fit, tolerance, material, retention, or printability simulation.
 
 
+## Final-head CI — pusher-shoe profile CAD and clip/pusher separation — 2026-12-11
+
+Head: `15df1b7f8a854b2a93c6e63eebae168af38d6be5`  
+Run: [48944515438](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48944515438)
+
+| Job | Result | Boundary |
+|---|---|---|
+| Python | PASS — 83 tests | Manifest consistency; physical fit remains NOT TESTABLE with 18 input gaps |
+| OpenSCAD | PASS | Frame: 1,574 triangles / 1 component; clips: 624 triangles / 3 components; shoes: 756 triangles / 3 components; preview: 2,522 triangles / 4 components, PREVIEW-ONLY |
+| PlatformIO | PASS | Generic ESP32-S3 compile only; not physical board qualification |
+
+The nominal clip/pusher layout assertions passed. They compare the clip footprint width against pusher-bore radius and prevent the previous default station overlap. No manufacturing tolerances, real fasteners, board outline, edge keepouts, material or mechanical fit are established. All cassette exports remain PRELIMINARY-CONCEPT and must not be fabricated or installed.
+
 ## Final-head CI — preliminary cassette and pusher-bore concept — 2026-12-11
 
 Head: `4d3e6089e794e2a1c166076c4108f88b3ccadb5d`  

@@ -9,7 +9,37 @@ Draft PR: [#1 — Initial engineering review and safety-first project baseline](
 Baseline archive: `mars5_ultra_pcb_refined.zip`  
 Historical handoff: `mars5_ultra_pcb_handoff.pdf`
 
-## Latest continuation — online build-plate evidence and pusher design direction — 2026-12-11
+## Latest continuation — pusher-shoe profile CAD and clip/pusher layout correction — 2026-12-11
+
+Current branch head: `15df1b7f8a854b2a93c6e63eebae168af38d6be5`  
+Key commits after the initial cassette model:
+- `7fe304e10a165b7a8e3655c2ba81ad33121e72d1` — public build-plate source review and pusher design notes.
+- `03e76fa5fd2bd1e2f428ac01f7cab2bf9d670264` — three standalone pusher-shoe profile exports, constraint manifest, OpenSCAD validator and tests.
+- `c8c5223c8124f817fde3a6862b05519201b622ca` — documentation/handoff sync.
+- `15df1b7f8a854b2a93c6e63eebae168af38d6be5` — moved clip fastener stations away from pusher axes and added OpenSCAD layout assertions.
+
+Hosted CI [run 48944515438](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48944515438) completed successfully on the exact implementation head:
+- Python: **83 passed**; constraint manifest consistent; physical fit remains **NOT TESTABLE**, with 18 missing fit inputs.
+- OpenSCAD: cassette frame 1,574 triangles / 1 watertight component; retention clips 624 triangles / 3 components; shoe profiles 756 triangles / 3 components; assembly preview 2,522 triangles / 4 mesh components and explicitly PREVIEW-ONLY. Invalid export selector rejected. All cassette part exports remain PRELIMINARY-CONCEPT.
+- PlatformIO: success using the generic `esp32-s3-devkitc-1` compile target only; no exact SuperMini or hardware qualification.
+
+### Pusher shoe profile
+
+The separate export `export_part=3` contains two B-edge and one C-edge shoe profile mockups. Each combines a broad/shallow contact-face placeholder, rectangular slider body and asymmetric key feature. The preview offsets the three pieces clear of K so they are not misrepresented as fitted.
+
+Current dimensions are assumptions only: face 6.5 × 0.9 × 0.8 mm; body 7.5 × 4.6 × 1.2 mm; key 0.65 × 0.25 mm. No matching guide channel, captured retainer, screw/insert cartridge, adjuster screw, travel stop or installed pusher is modeled. No board contact zone, material, chemical compatibility, force, torque or thread family is selected.
+
+### Clip-to-pusher interference correction
+
+Review found that the prior right/far clip fastener stations lay on the B/C pusher axes. The default right clip stations are now at y=±0.4 of the example board height (±20 mm for the 50 mm example); the far clip is at x=−⅓ of the example board width (−23.33 mm for the 70 mm example). OpenSCAD assertions fail if the clip body footprint envelope overlaps the pusher bore axes. The model/manifest/verification matrix record these as assumed layout offsets and STATIC-VERIFIED nominal separation only; this is not a tolerance stack, actual PCB edge clearance, or hardware clearance qualification.
+
+### Factory build-plate online search
+
+The official ELEGOO replacement listing confirms aluminum-alloy construction, quick release and self-levelling; the V2 manual shows insertion into a separate connecting block and handle locking. Neither publishes dimensions or CAD. The found Marathon OS STEP file is a Mercury X wash-station adapter, login-gated and not factory plate geometry. No dimensioned factory plate CAD was found in the public-source search. Keep adapter A and P-from-K blocked; request the drawing/native CAD from ELEGOO using TL4832 and BUILD PLATE KIT 001502.
+
+The changes were made through the GitHub API; no local clone or working tree was used. PR #1 remains draft and unmerged. Do not fabricate/install the cassette or connect it to the printer.
+
+## Previous continuation — online build-plate evidence and pusher design direction — 2026-12-11
 
 Starting head: f0f52b68c116daba79244a7ecb935821dde266a6  
 Hosted CI on that exact head: [run 48942580978](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48942580978), all three jobs successful (83 Python tests; OpenSCAD CAD validation; generic ESP32-S3 PlatformIO compile).

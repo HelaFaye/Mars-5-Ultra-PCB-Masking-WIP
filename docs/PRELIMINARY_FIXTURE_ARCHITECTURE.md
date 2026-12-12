@@ -262,6 +262,8 @@ The next pusher iteration should use three **guided, replaceable edge shoes** ra
 
 The first profile-only shoe mockup is now in export mode 3. It has two B-edge shoe solids and one C-edge shoe solid, each with a rounded contact-face placeholder, slider body and asymmetric key profile. The assembly preview shows them exploded clear of K. The model has no mating guide channels, removable retainers, adjuster screw or thread cartridge; no shoe is shown installed or moving in the cassette. All dimensions are ASSUMPTION placeholders.
 
+The vertical clip fastener stations have been moved clear of the pusher axes after the earlier default layout placed them on those axes. OpenSCAD assertions check the nominal station separation; the offsets are not a physical tolerance allowance and must be revisited against real hardware and PCB constraints.
+
 This remains a concept-only shape study, not an implemented or tested mechanism. The current bore and shoe profile geometry must remain PRELIMINARY-CONCEPT; do not fabricate it. Before adding guide channels or retention hardware, obtain the PCB edge/keepout drawing, select candidate hardware from manufacturer drawings, and verify shoe travel, board-edge contact height and tool access against the actual cassette envelope.
 
 The printer adapter A is intentionally absent. K's outer perimeter is reserved as a future dock datum region, but there is no defined clamp, fastener pattern, build-plate contact surface, allowable load, or Z offset.
