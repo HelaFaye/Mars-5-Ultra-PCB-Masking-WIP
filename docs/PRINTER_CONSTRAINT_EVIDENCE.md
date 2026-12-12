@@ -246,3 +246,57 @@ The three reference exports use separate local plotting frames:
 - BV: nominal build-volume envelope, centred in XY at its base.
 
 These are not the physical C (chassis) or L (measured LCD) frames. No transform among E, L0, BV, C, L, V, Z, P or B is defined by matching dimensions or by the OpenSCAD default origins. The physical C datum is intentionally still unselected.
+
+
+## 8. Additional manufacturer service-topology evidence — 2026-12-11
+
+A further pass over ELEGOO's model-specific parts and service pages adds useful interface topology. These sources improve identification of components and service relationships; none supplies dimensioned mating geometry, a physical datum scheme or printer-relative transforms.
+
+### Original resin tank and release-film frame
+
+**ELEGOO replacement metal resin tank, Mars 5 Ultra**  
+https://us.elegoo.com/collections/3d-printing/products/metal-resin-tank-for-mars-5-ultra
+
+The product listing identifies this as the original tank for Mars 5 Ultra, describes an aluminum-alloy body and an FEP release liner pre-installed, and says the tank is fastened securely and replaced using hex keys. The manufacturer also distinguishes it from the non-Ultra Mars 5 tank. This is exact-model/product-identity evidence, not a dimensional drawing.
+
+**ELEGOO release-film-kit replacement guide**  
+https://wiki.elegoo.com/en/mars/mars-5-u-how-to-replace-the-release-film-kit
+
+The service images show the inner release-film/frame assembly as a removable part and depict two side hand knobs on the tank assembly. Keep the internal film-frame clamp/retention features distinct from the vat-to-printer attachment. Neither the product page nor this photo procedure publishes the vat planform, flange/rim profile, mounting-slot centres, screw/boss coordinates, FEP plane height or LCD-to-FEP transform.
+
+### Build-plate quick-release, leveling and Z service interfaces
+
+**ELEGOO manual leveling tutorial**  
+https://wiki.elegoo.com/en/mars/mars-5-u-manual-leveling-tutorial
+
+**ELEGOO spring replacement guide**  
+https://wiki.elegoo.com/zh/mars/mars-5-u-the-spring-replacement
+
+**ELEGOO lead-screw-nut replacement guide**  
+https://wiki.elegoo.com/zh/mars/mars-5-ultra-replace-lead-screw-nut
+
+Together with the user manual and replacement build-plate listing, these identify the functional quick-release: the plate is inserted into a connecting block and secured by a handle, with self-levelling described by ELEGOO. The service material also identifies the leveling adjustment, damper, lead-screw nut, connecting arm/cantilever, slider, spring cable and mechanical-sensor cable relationships. The lead-screw-nut service guide specifies two nut-retention screws and four Z-axis top-plate screws.
+
+The service guide's approximately 10 mm nut position is a temporary reassembly step before the arm is aligned and the Z-axis is lowered for final tightening. It is not a final assembled height or datum. Allen-key sizes are tool sizes, not proof of screw diameter or thread pitch.
+
+These guides do **not** publish the connector-block geometry, locating surfaces, insertion path, mating dimensions, carriage/post coordinates, hole-centre patterns, thread specifications, spring-seat diameters, installed spring geometry, final support plane or permissible loads.
+
+### X-axis crank and limit-switch distinction
+
+**ELEGOO Self Test: X-axis Motor Status**  
+https://wiki.elegoo.com/en/saturn/saturn-4-ultra-16k/self-test-x-axis-motor-status
+
+ELEGOO explicitly lists the Mars 5 Ultra among the models covered by this guide. It identifies an X-axis motor, a crank, crank fixing screws and an X-axis limit switch; the service check describes moving the crank manually and checking smooth travel and limit-switch contact.
+
+This adds a documented X-axis service relationship, but it does **not** supply a dimensioned crank/pivot location, angle, motion law, or swept envelope. It also does not prove that the crank rotation axis is the vat hinge axis or define the crank-to-vat linkage. The reference model therefore records `linkage_to_vat_tilt_status: UNVERIFIED`; do not use this service image to populate the vat-pivot frame or `vat_tilt_sweep`.
+
+### Geometry-acquisition consequence
+
+The new records remain `MANUFACTURER_SERVICE_TOPOLOGY_ONLY`. They do not populate any transform, factory geometry input or motion input. The next high-value external request is a controlled Mars 5 Ultra drawing/CAD package from ELEGOO for:
+- the vat body and printer attachment, including rim, bosses/slots and FEP plane;
+- the LCD module, glass/protective stack and support/mounting surfaces;
+- the Z rail, carriage/cantilever, spring seats and build-plate connecting block;
+- the X-axis crank, limit switch and complete OEM vat-tilt linkage;
+- chassis service keep-outs and approved datum features.
+
+Request STEP (with units and coordinate origin stated) plus dimensioned PDF drawings, revision identifiers, tolerances, material and hardware revision applicability. A STEP file without controlled provenance or a defined datum is still not sufficient to qualify fit. Continue to prefer non-destructive external metrology; do not open the printer merely to reproduce service-guide photographs.

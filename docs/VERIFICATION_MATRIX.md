@@ -359,3 +359,15 @@ The default manifest audit belongs in Python CI. The check-fit-inputs mode must 
 
 
 The reference geometry uses three independent plotting frames: E (external manufacturer bounding box), L0 (nominal raster-derived LCD active-area outline) and BV (nominal build-volume envelope). They are explicitly distinct from physical chassis frame C and physical LCD frame L. No relative transform is implied.
+
+
+### Manufacturer service-topology evidence — 2026-12-11
+
+| Evidence added | Validation contract | Fit consequence |
+|---|---|---|
+| Original Mars 5 Ultra tank and release-film kit guide | Source-linked observation IDs, source-register integrity, explicit limitations | Manufacturer topology only; no vat dimensions, FEP height or mounting pattern |
+| Build-plate quick-release, leveling, spring and lead-screw-nut service pages | Record functional sequence and service component relationships; retain temporary 10 mm nut setup as service-only | No connector mating geometry, carriage coordinates, thread data or spring-seat dimensions |
+| X-axis crank and limit-switch service guide | Exact-model applicability and explicit `linkage_to_vat_tilt_status: UNVERIFIED` | Do not infer vat pivot, motion law, travel or swept volume |
+| Service observation validator/tests | Every observation must have registered source IDs, an evidence class, observations and explicit limits | Service notes do not satisfy geometry, transform or motion gates |
+
+The fit-input preflight remains blocked at 15 unresolved requirements. No transform, factory geometry input, motion input or collision-solver status was promoted by this source review.

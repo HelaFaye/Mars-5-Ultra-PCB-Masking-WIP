@@ -85,6 +85,37 @@ def validate_transform(transform_id: str, transform: dict[str, Any], root: Path 
     return errors
 
 
+
+def validate_service_observations(model: dict[str, Any]) -> list[str]:
+    """Validate provenance for service notes without treating them as fit geometry."""
+    errors: list[str] = []
+    observations = model.get("service_observations", {})
+    sources = model.get("source_register", {})
+    if not isinstance(observations, dict):
+        return ["service_observations must be an object keyed by observation ID"]
+    if not isinstance(sources, dict):
+        return ["source_register must be an object"]
+    for observation_id, item in observations.items():
+        if not isinstance(item, dict):
+            errors.append(f"{observation_id}: service observation must be an object")
+            continue
+        if not isinstance(item.get("status"), str) or not item["status"]:
+            errors.append(f"{observation_id}: status is required")
+        if not isinstance(item.get("evidence_class"), str) or not item["evidence_class"]:
+            errors.append(f"{observation_id}: evidence_class is required")
+        source_ids = item.get("source_ids")
+        if not isinstance(source_ids, list) or not source_ids:
+            errors.append(f"{observation_id}: at least one source_id is required")
+        else:
+            for source_id in source_ids:
+                if not isinstance(source_id, str) or source_id not in sources:
+                    errors.append(f"{observation_id}: unregistered source_id {source_id!r}")
+        for field in ("observations", "limits"):
+            values = item.get(field)
+            if not isinstance(values, list) or not values or any(not isinstance(value, str) or not value.strip() for value in values):
+                errors.append(f"{observation_id}: non-empty {field} text is required")
+    return errors
+
 def validate_model(model: dict[str, Any], root: Path = ROOT) -> list[str]:
     errors: list[str] = []
     if model.get("schema_version") != 1:
@@ -122,6 +153,7 @@ def validate_model(model: dict[str, Any], root: Path = ROOT) -> list[str]:
         frame = frames[frame_id]
         if not frame.get("origin_definition") or not frame.get("axes_definition"):
             errors.append(f"frame {frame_id} must state its origin and axes definition, including unknowns")
+    errors.extend(validate_service_observations(model))
     transforms = model.get("transforms", {})
     requirements = model.get("fit_input_requirements", {})
     for transform_id in requirements.get("required_transforms", []):
@@ -198,6 +230,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     lcd = model["manufacturer_parameters"]["lcd"]["nominal_active_area_mm"]
     print(f"MODEL DATA CONSISTENCY PASS: nominal LCD active area {lcd['x']:.2f} × {lcd['y']:.2f} mm (pixel-count × nominal-pitch arithmetic only)")
+    service_count = len(model.get("service_observations", {}))
+    print(f"SERVICE TOPOLOGY NOTES: {service_count} source-linked observations (no geometry/transform fit credit)")
     gaps = fit_input_gaps(model)
     if gaps:
         print("PHYSICAL FIT STATUS: NOT TESTABLE")

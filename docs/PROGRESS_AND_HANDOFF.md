@@ -704,3 +704,22 @@ Implementation commit: 72c3397b76070b4101f899d985207ebe16c3b300
 ### Local-frame naming refinement — 2026-12-12
 
 The three static reference exports now have separate plotting frames E (published external envelope), L0 (nominal raster-derived LCD active-area outline) and BV (nominal build volume). These must not be confused with physical chassis frame C or measured LCD frame L. The C datum remains unselected and no transforms among the plotting frames and physical frames are populated. This is a naming/evidence correction; no geometry dimensions or functional fixtures changed.
+
+
+### Manufacturer service-topology cross-check — 2026-12-11
+
+The constraint evidence register and machine-readable source list now include additional official ELEGOO pages for the Mars 5 Ultra replacement metal tank, release-film-kit replacement, manual leveling, spring replacement, lead-screw-nut replacement and X-axis motor-status service. Added structured observations distinguish:
+- vat/tank and inner release-film frame;
+- build-plate quick-release and Z-axis service topology;
+- X-axis crank and limit-switch relationship.
+
+The most important new caution is that the X-axis service guide names a crank and limit switch for Mars 5 Ultra but does not define the crank-to-vat linkage or prove that its rotation axis is the vat hinge. That relationship remains `UNVERIFIED`. The temporary approximately 10 mm lead-screw-nut reassembly position remains explicitly excluded from CAD datum use.
+
+The new validator checks every service observation's evidence class, registered source IDs, observation text and limits. Regression tests assert that these notes do not populate factory geometry, transforms or motion inputs and do not change the 15-gap fit preflight.
+
+**Hosted verification on the preceding source-model head `be20e743eaebda293a91bb975b532488ec820e11`:**
+- Python: 77 passed.
+- OpenSCAD: all expected exports/topology classifications passed; reference models remained `REFERENCE-ONLY`.
+- PlatformIO: passed, 22,864 / 327,680 RAM bytes (7.0%) and 305,169 / 3,342,336 flash bytes (9.1%); provisional generic ESP32-S3 compile only.
+
+The service-topology changes are source/documentation/validator/test changes only. No local hardware, printer, UV exposure, motion, disassembly, metrology, fabrication or fit test was performed. Re-run hosted CI on the resulting commit before treating the new checks as verified.

@@ -381,6 +381,74 @@
     "elegoo_mars5_ultra_user_manual": "https://f00.psgsm.net/product/921680/elegoo-mars-5-ultra-user-manual-eng.pdf",
     "elegoo_mars5_ultra_build_plate": "https://us.elegoo.com/products/mars-5-series-build-plate",
     "elegoo_z_motor_diagnostic": "https://wiki.elegoo.com/en/mars/mars-5-ultra/z-motor-not-rotating-or-stuttering",
-    "elegoo_mars5_ultra_wiki": "https://wiki.elegoo.com/en/mars/mars-5-ultra"
+    "elegoo_mars5_ultra_wiki": "https://wiki.elegoo.com/en/mars/mars-5-ultra",
+    "elegoo_mars5_ultra_resin_tank_product": "https://us.elegoo.com/collections/3d-printing/products/metal-resin-tank-for-mars-5-ultra",
+    "elegoo_mars5_ultra_release_film_guide": "https://wiki.elegoo.com/en/mars/mars-5-u-how-to-replace-the-release-film-kit",
+    "elegoo_mars5_ultra_manual_leveling_guide": "https://wiki.elegoo.com/en/mars/mars-5-u-manual-leveling-tutorial",
+    "elegoo_mars5_ultra_spring_replacement_guide": "https://wiki.elegoo.com/zh/mars/mars-5-u-the-spring-replacement",
+    "elegoo_mars5_ultra_lead_screw_nut_guide": "https://wiki.elegoo.com/zh/mars/mars-5-ultra-replace-lead-screw-nut",
+    "elegoo_mars5_ultra_x_axis_self_test": "https://wiki.elegoo.com/en/saturn/saturn-4-ultra-16k/self-test-x-axis-motor-status"
+  },
+  "service_observations": {
+    "vat_tank_and_release_film": {
+      "status": "MANUFACTURER_SERVICE_TOPOLOGY_ONLY",
+      "evidence_class": "MANUFACTURER_PRODUCT_AND_SERVICE_DOCUMENTATION",
+      "source_ids": [
+        "elegoo_mars5_ultra_resin_tank_product",
+        "elegoo_mars5_ultra_release_film_guide",
+        "elegoo_mars5_ultra_wiki"
+      ],
+      "observations": [
+        "ELEGOO lists an original replacement metal resin tank specifically compatible with Mars 5 Ultra; the product page describes an aluminum-alloy tank with the FEP release liner pre-installed.",
+        "The manufacturer release-film-kit service guide depicts the inner film/frame assembly as a removable service component and shows two side hand knobs on the tank assembly.",
+        "The product page describes secure tank fastening and replacement using hex keys, but does not publish fastener dimensions or coordinates."
+      ],
+      "limits": [
+        "No dimensioned factory vat planform, rim/flange profile, mounting-slot or screw-centre coordinates, boss geometry, or installation/removal swept path is supplied.",
+        "No FEP plane height, FEP tension specification, LCD-to-FEP transform, or tolerance is supplied.",
+        "Do not treat internal release-film clamp/frame fasteners as vat-to-printer attachment datums.",
+        "The product material and compatibility do not establish geometry or dimensional interchangeability with any community vat model."
+      ]
+    },
+    "build_plate_and_z_service_interfaces": {
+      "status": "MANUFACTURER_SERVICE_TOPOLOGY_ONLY",
+      "evidence_class": "MANUFACTURER_PRODUCT_AND_SERVICE_DOCUMENTATION",
+      "source_ids": [
+        "elegoo_mars5_ultra_user_manual",
+        "elegoo_mars5_ultra_build_plate",
+        "elegoo_mars5_ultra_manual_leveling_guide",
+        "elegoo_mars5_ultra_spring_replacement_guide",
+        "elegoo_mars5_ultra_lead_screw_nut_guide"
+      ],
+      "observations": [
+        "The user manual describes inserting the build plate into a connecting block and securing it with a handle; the plate is described as self-levelling.",
+        "The model-specific leveling and spring service material identifies the leveling adjustment, Z-axis damper, lead-screw nut, connecting arm/cantilever, slider, spring cable, and mechanical-sensor cable as related service elements.",
+        "The lead-screw-nut guide describes a two-screw nut attachment and a four-screw Z-axis top plate. Its approximately 10 mm nut position is a temporary service reassembly step before alignment, not a final operating datum."
+      ],
+      "limits": [
+        "No dimensioned quick-release connector block, build-plate mating face, locating features, insertion path, or retention/load rating is published.",
+        "No carriage/post coordinates, rail datum, cantilever hole-centre pattern, thread pitch, fastener diameter, spring-seat dimensions, installed spring height, or final support-plane height is published.",
+        "Hex-key sizes are tool sizes and do not establish fastener thread or shank dimensions.",
+        "The temporary lead-screw-nut positioning instruction must not be encoded as a carriage coordinate or CAD dimension."
+      ]
+    },
+    "x_axis_crank_and_limit_switch": {
+      "status": "MANUFACTURER_SERVICE_TOPOLOGY_ONLY",
+      "evidence_class": "MANUFACTURER_SERVICE_DOCUMENTATION",
+      "source_ids": [
+        "elegoo_mars5_ultra_x_axis_self_test",
+        "elegoo_mars5_ultra_wiki"
+      ],
+      "observations": [
+        "ELEGOO's X-axis motor-status service guide explicitly lists Mars 5 Ultra as an applicable model and identifies an X-axis motor, crank, crank fixing screws, and X-axis limit switch.",
+        "The guide's service check describes manually moving the crank and checking smooth movement and contact with the X-axis limit switch."
+      ],
+      "linkage_to_vat_tilt_status": "UNVERIFIED",
+      "limits": [
+        "The guide does not provide crank-axis coordinates, a dimensioned linkage drawing, travel angle, motion law, pivot bearing details, or a complete swept envelope.",
+        "The guide does not establish that the visible crank rotation axis is the vat hinge/pivot axis or define the crank-to-vat linkage; do not equate those axes.",
+        "No dynamic clearance, repeatability, force, bearing-load, or permissible external-load rating is published."
+      ]
+    }
   }
 }

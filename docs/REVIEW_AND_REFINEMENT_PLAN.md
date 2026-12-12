@@ -608,3 +608,10 @@ The first OpenSCAD exports are only independent local-coordinate markers for the
 ### Local coordinate-frame distinction — 2026-12-12
 
 Keep the manufacturer external bounding box, nominal LCD raster outline and nominal print-volume envelope in independent E/L0/BV plotting frames. They are not physical C/L datums and must not be positioned relative to one another using matching dimensions or coincident CAD origins. Keep C and physical L unmeasured until actual datum features are selected and measured.
+
+
+### Manufacturer service-topology cross-check — 2026-12-11
+
+A second official-source pass added source-linked observations for the original Mars 5 Ultra tank/release-film frame, build-plate and Z-axis service interfaces, and X-axis crank/limit-switch topology. The X-axis service guide explicitly applies to Mars 5 Ultra, but it does not identify the crank axis as the vat hinge axis or define the crank-to-vat linkage. Keep `linkage_to_vat_tilt_status` UNVERIFIED.
+
+Record these notes as service topology only. They do not reduce the 15 unresolved fit-input gaps, populate factory geometry, define any transform, or provide a vat-tilt trajectory. The next external acquisition task is to request controlled, dimensioned ELEGOO drawings or native CAD for the vat/FEP assembly, LCD/support stack, Z carriage/build-plate coupling, OEM tilt linkage and chassis service keep-outs. Preserve source revision and datum metadata; do not reverse-engineer internal dimensions from uncalibrated photos.

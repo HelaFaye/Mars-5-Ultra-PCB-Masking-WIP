@@ -101,3 +101,28 @@ def test_local_reference_frames_are_not_physical_printer_transforms():
     assert frames["L0"]["evidence_status"] == "CALCULATED_LOCAL_ONLY"
     assert frames["BV"]["evidence_status"] == "MANUFACTURER_DIMENSIONS_LOCAL_ONLY"
     assert not {"E", "L0", "BV"} & set(model["transforms"])
+
+
+
+def test_service_observations_are_source_linked_and_do_not_satisfy_fit_inputs():
+    model = module.load_model()
+    observations = model["service_observations"]
+    assert len(observations) == 3
+    for item in observations.values():
+        assert item["status"] == "MANUFACTURER_SERVICE_TOPOLOGY_ONLY"
+        assert item["source_ids"]
+        assert all(source_id in model["source_register"] for source_id in item["source_ids"])
+        assert item["observations"]
+        assert item["limits"]
+    assert all(item["status"] == "MISSING" for item in model["geometry_inputs"].values())
+    assert all(item["matrix_4x4_mm"] is None for item in model["transforms"].values())
+    assert model["motion_inputs"]["vat_tilt_sweep"]["status"] == "UNKNOWN"
+    assert len(module.fit_input_gaps(model)) == 15
+    assert model["service_observations"]["x_axis_crank_and_limit_switch"]["linkage_to_vat_tilt_status"] == "UNVERIFIED"
+
+
+def test_service_observation_rejects_unregistered_source():
+    model = module.load_model()
+    model["service_observations"]["vat_tank_and_release_film"]["source_ids"].append("not_in_source_register")
+    errors = module.validate_service_observations(model)
+    assert any("unregistered source_id" in error for error in errors)
