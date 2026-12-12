@@ -21,6 +21,7 @@ EXPORTS = {
     "mars5_lid_tube_grommet.scad": (1, 2),
     "nema17_peristaltic_pump.scad": (1, 2, 3),
     "mars5_ultra_constraint_reference.scad": (0, 1, 2),
+    "mars5_pcb_carrier_cassette.scad": (1, 2),
 }
 
 # Multi-component counts are observed from OpenSCAD 2021.01 output. They are
@@ -30,6 +31,7 @@ EXPECTED_COMPONENTS = {
     ("mars5_carriage_flipper.scad", 3): 2,  # combined exploratory export is not a 3-body assembly
     ("mars5_side_station_enclosure.scad", 1): 4,  # enclosure source documents separate internal/external bodies
     ("mars5_direct_carriage_platen.scad", 2): 4,  # opt-in lockout mode: four independent sleeves
+    ("mars5_pcb_carrier_cassette.scad", 2): 3,  # three separate retention clips; concept only
 }
 
 KNOWN_COMPONENT_NOTICES = {
@@ -39,6 +41,12 @@ KNOWN_COMPONENT_NOTICES = {
         "KNOWN DEFECT / NOT FOR FABRICATION: fork joins pivot block but carriage plate remains disconnected",
     ("mars5_side_station_enclosure.scad", 1):
         "UNQUALIFIED ASSEMBLY: pump pod and two internal supports are separate bodies with no verified fastening",
+}
+PRELIMINARY_CONCEPT_NOTICES = {
+    "mars5_pcb_carrier_cassette.scad": (
+        "PRELIMINARY CONCEPT ONLY / NOT FOR FABRICATION OR PRINTER INSTALLATION: "
+        "example PCB, clip-hole and clearance inputs are unverified; no printer adapter is modelled"
+    ),
 }
 REFERENCE_ONLY_NOTICES = {
     "mars5_ultra_constraint_reference.scad": (
@@ -286,6 +294,8 @@ def mesh_readiness_status(
     It is not a physical fit, strength, printability, or installation approval.
     """
     key = (filename, mode)
+    if filename in PRELIMINARY_CONCEPT_NOTICES:
+        return "PRELIMINARY-CONCEPT", PRELIMINARY_CONCEPT_NOTICES[filename]
     if filename in REFERENCE_ONLY_NOTICES:
         return "REFERENCE-ONLY", REFERENCE_ONLY_NOTICES[filename]
     known_issue = KNOWN_COMPONENT_NOTICES.get(key)

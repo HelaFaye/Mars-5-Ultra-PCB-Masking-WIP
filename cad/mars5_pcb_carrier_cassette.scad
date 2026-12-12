@@ -1,0 +1,216 @@
+//
+// PRELIMINARY CONCEPT ONLY — NOT FOR FABRICATION OR PRINTER INSTALLATION.
+//
+// Parametric PCB carrier cassette K for architecture exploration.
+// All dimensions are millimetres.
+//
+// The 70 x 50 mm example board outline is inherited from the earlier
+// exploratory flipper design input; it is NOT an identified project PCB.
+// The 1.6 mm board thickness and every fit/clearance/clip value below are
+// illustrative inputs only. Replace them from a controlled PCB drawing and
+// bench design review before producing manufacturing files.
+//
+// No Mars 5 Ultra build-plate adapter, vat interface, carriage interface,
+// Z offset, dynamic clearance, load rating, or printer-relative transform
+// is modelled here. The printer-side adapter deliberately remains abstract.
+
+board_width_mm = 70.0;       // EXAMPLE ONLY; inherited concept envelope
+board_height_mm = 50.0;      // EXAMPLE ONLY; inherited concept envelope
+board_thickness_mm = 1.6;    // ILLUSTRATIVE ONLY; not actual board stack data
+
+board_xy_clearance_mm = 0.35; // ASSUMPTION; cassette wall-to-board gap
+edge_keepout_mm = 5.0;        // ASSUMPTION; requires actual copper/component drawing
+frame_border_mm = 10.0;       // CONCEPT PARAMETER
+frame_base_thickness_mm = 4.0;
+frame_corner_radius_mm = 4.0;
+
+support_overlap_mm = 6.0;     // ASSUMPTION; underside support shelf intrusion
+support_pad_width_mm = 8.0;   // CONCEPT PARAMETER
+support_pad_near_inset_mm = 7.0;
+
+datum_contact_width_mm = 5.0; // CONCEPT PARAMETER; B/B/C fixed stop blocks
+clip_lip_mm = 1.5;             // ASSUMPTION; clip overlap into edge keepout
+clip_width_mm = 10.0;
+clip_fastener_hole_d_mm = 3.2; // PLACEHOLDER ONLY; no fastener/thread selected
+clip_vertical_gap_mm = 0.25;   // ASSUMPTION; retention play, not clamp preload
+clip_thickness_mm = 2.0;
+
+export_part = 0; // 0=assembly preview, 1=cassette frame, 2=three retention clips
+
+$fn = 48;
+
+inner_opening_x = board_width_mm + 2 * board_xy_clearance_mm;
+inner_opening_y = board_height_mm + 2 * board_xy_clearance_mm;
+outer_x = inner_opening_x + 2 * frame_border_mm;
+outer_y = inner_opening_y + 2 * frame_border_mm;
+board_support_z = frame_base_thickness_mm;
+board_top_z = board_support_z + board_thickness_mm;
+rail_top_z = board_top_z + clip_vertical_gap_mm;
+rail_height = rail_top_z;
+
+assert(board_width_mm > 2 * edge_keepout_mm,
+       "board_width_mm must leave a positive active area after edge keepout");
+assert(board_height_mm > 2 * edge_keepout_mm,
+       "board_height_mm must leave a positive active area after edge keepout");
+assert(board_thickness_mm > 0, "board_thickness_mm must be positive");
+assert(board_xy_clearance_mm >= 0, "board_xy_clearance_mm cannot be negative");
+assert(frame_border_mm > clip_fastener_hole_d_mm,
+       "frame_border_mm must exceed the placeholder clip-hole diameter");
+assert(frame_base_thickness_mm > 0, "frame_base_thickness_mm must be positive");
+assert(support_overlap_mm > 0 && support_pad_width_mm > 0,
+       "support shelf dimensions must be positive");
+assert(clip_lip_mm > 0 && clip_lip_mm <= edge_keepout_mm,
+       "clip_lip_mm must remain within the declared edge keepout");
+assert(clip_vertical_gap_mm >= 0, "clip_vertical_gap_mm cannot be negative");
+assert(clip_thickness_mm > 0, "clip_thickness_mm must be positive");
+
+module rounded_rectangle_2d(width, depth, radius) {
+  offset(r = radius)
+    square([width - 2 * radius, depth - 2 * radius], center = true);
+}
+
+module frame_ring() {
+  difference() {
+    linear_extrude(height = rail_height)
+      rounded_rectangle_2d(outer_x, outer_y, frame_corner_radius_mm);
+    translate([0, 0, -0.1])
+      linear_extrude(height = rail_height + 0.2)
+        rounded_rectangle_2d(inner_opening_x, inner_opening_y,
+                             min(frame_corner_radius_mm, 2.0));
+
+    // Three vertical placeholder holes for removable edge-retention clips.
+    // Hole diameter is illustrative and no screw/nut/thread system is chosen.
+    for (y_pos = [-board_height_mm / 4, board_height_mm / 4])
+      translate([board_width_mm / 2 + board_xy_clearance_mm
+                 + frame_border_mm * 0.65,
+                 y_pos, -0.1])
+        cylinder(d = clip_fastener_hole_d_mm, h = rail_height + 0.2);
+
+    translate([0,
+               board_height_mm / 2 + board_xy_clearance_mm
+               + frame_border_mm * 0.65, -0.1])
+      cylinder(d = clip_fastener_hole_d_mm, h = rail_height + 0.2);
+  }
+}
+
+module three_datum_support_shelves() {
+  // Datum A: three separated underside support lands.
+  // The shelves overlap the perimeter ring by 0.5 mm so they form one body.
+  shelf_start_x = -board_width_mm / 2 - board_xy_clearance_mm - 0.5;
+  shelf_length_x = board_xy_clearance_mm + support_overlap_mm + 0.5;
+  shelf_start_y = -board_height_mm / 2 - board_xy_clearance_mm - 0.5;
+  shelf_length_y = board_xy_clearance_mm + support_overlap_mm + 0.5;
+
+  union() {
+    // A1: near-left
+    translate([shelf_start_x,
+               -board_height_mm / 2 + support_pad_near_inset_mm
+               - support_pad_width_mm / 2, 0])
+      cube([shelf_length_x, support_pad_width_mm, frame_base_thickness_mm]);
+
+    // A2: near-right
+    translate([board_width_mm / 2 - support_overlap_mm,
+               -board_height_mm / 2 + support_pad_near_inset_mm
+               - support_pad_width_mm / 2, 0])
+      cube([shelf_length_x, support_pad_width_mm, frame_base_thickness_mm]);
+
+    // A3: far-centre
+    translate([-support_pad_width_mm / 2,
+               board_height_mm / 2 - support_overlap_mm, 0])
+      cube([support_pad_width_mm, shelf_length_y, frame_base_thickness_mm]);
+  }
+}
+
+module fixed_datum_stops() {
+  // Datum B: two fixed edge contacts along the left board edge.
+  // Datum C: one fixed end contact on the near board edge.
+  // These are conceptual shoulders, not measured datum hardware.
+  stop_height = board_thickness_mm + 0.3;
+  stop_width = datum_contact_width_mm;
+  inner_x = -board_width_mm / 2 - board_xy_clearance_mm;
+  inner_y = -board_height_mm / 2 - board_xy_clearance_mm;
+
+  union() {
+    for (y_pos = [-board_height_mm / 4, board_height_mm / 4])
+      translate([inner_x - 0.5,
+                 y_pos - stop_width / 2,
+                 frame_base_thickness_mm])
+        cube([board_xy_clearance_mm + 0.5, stop_width, stop_height]);
+
+    translate([-stop_width / 2,
+               inner_y - 0.5,
+               frame_base_thickness_mm])
+      cube([stop_width, board_xy_clearance_mm + 0.5, stop_height]);
+  }
+}
+
+module cassette_frame() {
+  union() {
+    frame_ring();
+    three_datum_support_shelves();
+    fixed_datum_stops();
+  }
+}
+
+module right_edge_clip(y_pos) {
+  difference() {
+    translate([board_width_mm / 2 - clip_lip_mm,
+               y_pos - clip_width_mm / 2,
+               rail_top_z])
+      cube([board_xy_clearance_mm + frame_border_mm + clip_lip_mm,
+            clip_width_mm, clip_thickness_mm]);
+    translate([board_width_mm / 2 + board_xy_clearance_mm
+               + frame_border_mm * 0.65,
+               y_pos, rail_top_z - 0.1])
+      cylinder(d = clip_fastener_hole_d_mm, h = clip_thickness_mm + 0.2);
+  }
+}
+
+module far_edge_clip() {
+  difference() {
+    translate([-clip_width_mm / 2,
+               board_height_mm / 2 - clip_lip_mm,
+               rail_top_z])
+      cube([clip_width_mm,
+            board_xy_clearance_mm + frame_border_mm + clip_lip_mm,
+            clip_thickness_mm]);
+    translate([0,
+               board_height_mm / 2 + board_xy_clearance_mm
+               + frame_border_mm * 0.65,
+               rail_top_z - 0.1])
+      cylinder(d = clip_fastener_hole_d_mm, h = clip_thickness_mm + 0.2);
+  }
+}
+
+module retention_clip_set() {
+  right_edge_clip(-board_height_mm / 4);
+  right_edge_clip(board_height_mm / 4);
+  far_edge_clip();
+}
+
+module board_placeholder() {
+  // Visualization only. The real PCB outline, thickness, copper keepouts,
+  // edge plating, components and flatness must replace these example values.
+  color([0.20, 0.24, 0.29, 0.72])
+    translate([-board_width_mm / 2, -board_height_mm / 2, board_support_z])
+      cube([board_width_mm, board_height_mm, board_thickness_mm]);
+}
+
+module assembly_preview() {
+  color([0.75, 0.78, 0.82]) cassette_frame();
+  board_placeholder();
+  color([0.90, 0.62, 0.18]) retention_clip_set();
+}
+
+if (export_part == 0) {
+  assembly_preview();
+}
+else if (export_part == 1) {
+  cassette_frame();
+}
+else if (export_part == 2) {
+  retention_clip_set();
+}
+else {
+  assert(false, "Unsupported export_part: choose 0 (preview), 1 (cassette frame), or 2 (retention clips).");
+}

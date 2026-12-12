@@ -142,4 +142,5 @@ def test_preliminary_carrier_frame_and_dock_remain_unmeasured():
     geometry = model["geometry_inputs"]["preliminary_carrier_and_docking_adapter"]
     assert geometry["status"] == "MISSING"
     assert geometry["model_path"] is None
+    assert geometry["concept_model_path"] == "cad/mars5_pcb_carrier_cassette.scad"
     assert len(module.fit_input_gaps(model)) == 18

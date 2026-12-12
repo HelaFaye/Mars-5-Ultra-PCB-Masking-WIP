@@ -265,7 +265,8 @@
       "status": "MISSING",
       "model_path": null,
       "evidence_record": null,
-      "note": "Selected preliminary architecture only; no dimensioned cassette, dock or reversible build-plate adapter geometry exists."
+      "note": "Cassette concept CAD exists at concept_model_path, but remains CONCEPT_ONLY and is not AVAILABLE factory geometry. The reversible printer-side adapter is not modelled; do not use this file to satisfy the physical-fit geometry gate.",
+      "concept_model_path": "cad/mars5_pcb_carrier_cassette.scad"
     }
   },
   "current_design_assumptions": [
@@ -494,5 +495,58 @@
         "No dynamic clearance, repeatability, force, bearing-load, or permissible external-load rating is published."
       ]
     }
+  },
+  "preliminary_carrier_concept": {
+    "status": "PRELIMINARY_CONCEPT_ONLY",
+    "source_file": "cad/mars5_pcb_carrier_cassette.scad",
+    "board_example_mm": {
+      "x": {
+        "value": 70,
+        "evidence": "EXAMPLE_ONLY",
+        "note": "Inherited from earlier exploratory flipper input; not a selected PCB."
+      },
+      "y": {
+        "value": 50,
+        "evidence": "EXAMPLE_ONLY",
+        "note": "Inherited from earlier exploratory flipper input; not a selected PCB."
+      },
+      "thickness": {
+        "value": 1.6,
+        "evidence": "ILLUSTRATIVE_ASSUMPTION",
+        "note": "No target PCB thickness has been supplied."
+      }
+    },
+    "design_parameters_mm": {
+      "board_xy_clearance": {
+        "value": 0.35,
+        "evidence": "ASSUMPTION"
+      },
+      "edge_keepout": {
+        "value": 5,
+        "evidence": "ASSUMPTION"
+      },
+      "frame_border": {
+        "value": 10,
+        "evidence": "CONCEPT_PARAMETER"
+      },
+      "support_overlap": {
+        "value": 6,
+        "evidence": "ASSUMPTION"
+      },
+      "clip_lip": {
+        "value": 1.5,
+        "evidence": "ASSUMPTION"
+      },
+      "clip_fastener_hole_diameter": {
+        "value": 3.2,
+        "evidence": "PLACEHOLDER_ONLY"
+      }
+    },
+    "limits": [
+      "No real PCB outline, copper keepout, edge plating, component envelope or thickness is established.",
+      "No retention force, clip fastener/thread/nut, clamp force, material, print orientation or strength is qualified.",
+      "No build-plate adapter, printer datum, Z offset, vat/LCD clearance or motion envelope is modelled.",
+      "CAD exports are classified PRELIMINARY-CONCEPT and are not fabrication or installation files."
+    ]
   }
 }

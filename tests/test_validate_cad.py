@@ -157,3 +157,19 @@ def test_printer_reference_exports_are_never_labeled_as_fabrication_passes():
         )
         assert status == "REFERENCE-ONLY"
         assert "NON-FABRICATION" in notice
+
+
+
+def test_preliminary_carrier_exports_are_never_fabrication_passes():
+    assert module.EXPECTED_COMPONENTS[("mars5_pcb_carrier_cassette.scad", 2)] == 3
+    for export_part, components in ((1, 1), (2, 3)):
+        status, notice = module.mesh_readiness_status(
+            "mars5_pcb_carrier_cassette.scad", export_part, components
+        )
+        assert status == "PRELIMINARY-CONCEPT"
+        assert "NOT FOR FABRICATION" in notice
+        assert "no printer adapter is modelled" in notice
+
+
+def test_preliminary_carrier_is_in_existing_cad_ci_matrix():
+    assert module.EXPORTS["mars5_pcb_carrier_cassette.scad"] == (1, 2)
