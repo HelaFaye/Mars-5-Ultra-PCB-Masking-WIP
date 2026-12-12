@@ -1,0 +1,24 @@
+{
+   "material": {
+       "name": "Generic 2 sided",
+       "actions": ["expose", "mill", "drill"],
+       "sides": 2,
+       "thickness": 1.75
+   },
+
+   "exposure": {
+    "time": 240,
+    "power": 0.8
+   },
+
+   "mill": {
+       "marginLeft": 5,
+       "marginTop": 5
+   },
+
+   "drill": {
+    "marginLeft": 3,
+    "marginTop": 3
+   }
+
+}

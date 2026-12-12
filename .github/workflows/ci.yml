@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install librsvg from Ubuntu repositories
+        run: |
+          if [ -f /etc/apt/sources.list.d/ubuntu.sources ]; then
+            ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+          elif [ -f /etc/apt/sources.list ]; then
+            ubuntu_sources=/etc/apt/sources.list
+          else
+            echo "Could not locate the Ubuntu package source list"
+            exit 1
+          fi
+          sudo apt-get update \
+            -o "Dir::Etc::sourcelist=${ubuntu_sources}" \
+            -o "Dir::Etc::sourceparts=-" \
+            -o "APT::Get::List-Cleanup=0"
+          sudo apt-get install -y \
+            -o "Dir::Etc::sourcelist=${ubuntu_sources}" \
+            -o "Dir::Etc::sourceparts=-" \
+            librsvg2-bin
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m compileall -q scripts tests
+      - run: python -m pytest -q
+      - name: Report source-derived pump axial envelope
+        run: python scripts/audit_pump_geometry.py
+      - name: Validate printer constraint-reference manifest (input completeness only)
+        run: python scripts/validate_printer_constraints.py
+
+  cad:
+    name: OpenSCAD export validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install OpenSCAD from Ubuntu repositories
+        run: |
+          if [ -f /etc/apt/sources.list.d/ubuntu.sources ]; then
+            ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+          elif [ -f /etc/apt/sources.list ]; then
+            ubuntu_sources=/etc/apt/sources.list
+          else
+            echo "Could not locate the Ubuntu package source list"
+            exit 1
+          fi
+          sudo apt-get update \
+            -o "Dir::Etc::sourcelist=${ubuntu_sources}" \
+            -o "Dir::Etc::sourceparts=-" \
+            -o "APT::Get::List-Cleanup=0"
+          sudo apt-get install -y \
+            -o "Dir::Etc::sourcelist=${ubuntu_sources}" \
+            -o "Dir::Etc::sourceparts=-" \
+            openscad
+      - run: python scripts/validate_cad.py
+
+  firmware:
+    name: ESP32-S3 PlatformIO compile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install platformio
+      - run: pio run -d firmware/platformio
