@@ -202,7 +202,7 @@ def test_negative_gerber_x2_file_polarity_is_rejected_for_manual_inputs(tmp_path
     outline = make_file(tmp_path / "board-Edge_Cuts.gbr", b"%TF.FilePolarity,Positive*%")
     negative_mask = make_file(
         tmp_path / "mask-F_Mask.gbr",
-        b"\\n".join([b"%TF.FileFunction,Soldermask,Top*%", b"%TF.FilePolarity,Negative*%", b"%FSLAX46Y46*%", ]),
+        b"\n".join([b"%TF.FileFunction,Soldermask,Top*%", b"%TF.FilePolarity,Negative*%", b"%FSLAX46Y46*%", ]),
     )
     with pytest.raises(ValueError, match="TF.FilePolarity"):
         module.validate_inputs(
