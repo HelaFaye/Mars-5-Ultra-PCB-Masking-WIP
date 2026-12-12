@@ -111,6 +111,8 @@ Never promote a claim without new evidence. A generated STL is not a fit test. A
 ### CAD and mechanical design
 
 - Use explicit datums and coordinate frames. Identify whether coordinates are LCD-centred, vat-centred, carriage-centred, or fixture-local.
+- ELEGOO's Mars 5 Ultra X-axis motor-status service guide documents an X-axis crank and limit switch, but does not dimension or establish the crank-to-vat linkage. Do not equate the crank rotation axis with the vat pivot; keep vat-pivot and vat-sweep inputs unknown until controlled OEM geometry or measured motion evidence establishes the relationship.
+- Distributor parts catalogues identify Mars 5 Ultra as sales/model code TL4832 (Mars 5 is TL4830) and list replacement IDs such as VAT KIT 001492 and SCREEN KIT 001493. Treat these as procurement/model cross-references only: TL4832 is not a hardware revision, and a parts listing is not dimensional or tolerance evidence.
 - Maintain cad/mars5_ultra_constraint_model.json as the evidence manifest for printer reference geometry. Leave unmeasured transforms and motion inputs null/UNSET; do not fill them with convenient origins. Run python scripts/validate_printer_constraints.py for manifest consistency; --check-fit-inputs is a fail-closed evidence preflight only, not a collision solver or fit result. Keep reference SCAD exports labelled REFERENCE-ONLY.
 - All nominal printer/vat/carriage/hood dimensions are assumptions until measured on the actual machine with dated raw evidence. The initial handoff reports zero physical caliper fields confirmed.
 - Compile all CAD export modes and check non-empty output, bounds, intended connected-component count and mesh integrity. The current validator does not establish watertightness, fit, printability or strength.
