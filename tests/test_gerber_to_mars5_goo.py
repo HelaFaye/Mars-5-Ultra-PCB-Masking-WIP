@@ -234,7 +234,7 @@ def test_gbrjob_rejects_manifest_filefunction_mismatch(tmp_path):
     project.mkdir()
     actual = make_file(
         project / "top-copper.gbr",
-        b"\\n".join([
+        b"\n".join([
             b"%TF.FileFunction,Copper,L1,Top*%",
             b"%TF.FilePolarity,Positive*%",
             b"%FSLAX46Y46*%",
