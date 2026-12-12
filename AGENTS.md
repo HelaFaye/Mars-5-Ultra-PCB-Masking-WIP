@@ -18,8 +18,6 @@ These shared rules apply throughout this repository. More-specific nested AGENTS
 - Add focused regression coverage for confirmed bugs. Keep unrelated refactors separate.
 - Keep mechanical dimensions in millimetres in CAD and document units explicitly at conversion boundaries.
 - Do not silently change exposure polarity, bottom-side mirroring, board datum, image origin, or printer start behavior. These are process-critical contracts and require tests.
-- Preserve SVG alpha until it is composited onto an explicitly documented mask background. Never flatten transparent KiCad artwork onto black without a verified mask contract.
-- Require physical board width/height for LCD artwork placement; reject dimension mismatch instead of stretching/cropping. Keep white=LCD-on, black=LCD-off and the bottom-side X mirror explicit in tests and docs. Physical resist polarity/orientation still requires a sacrificial coupon.
 
 ## 3. Plans, progress, and handoffs
 
@@ -117,7 +115,6 @@ Never promote a claim without new evidence. A generated STL is not a fit test. A
 - Compile all CAD export modes and check non-empty output, bounds, intended connected-component count and mesh integrity. The current validator does not establish watertightness, fit, printability or strength.
 - Do not install rigid spring spacers or modify the factory carriage load path without measured post locations, load-path review, tramming checks and explicit approval.
 - The flipper is exploratory and incomplete. Keep servo/flip operation disabled until the complete pivot, drive, grip, stops, sensors, guarding, collision envelope and E-stop pass bench qualification.
-- The Mars 5 Ultra has a factory tilt-release mechanism. Inspect and characterize its complete vat-motion envelope before proposing an external cradle or attachment; never restrain or duplicate the OEM mechanism based on marketing images.
 - Resolve the side enclosure's disconnected bodies into a documented, fastened assembly before treating it as a complete enclosure.
 
 ### Firmware and electrical controls
@@ -135,7 +132,6 @@ Never promote a claim without new evidence. A generated STL is not a fit test. A
 - The KiCad converter's actual plot polarity and SVG background behavior require a known-good KiCad fixture; do not assume the .goo output is correct merely because the script exits successfully.
 - The current scripts reject non-zero light-off delay because the former fixed-offset .goo mutation was not format-verified. Do not reintroduce binary offset writes.
 - Pin and document the UVtools CLI version and verify output with a parser/round-trip fixture before claiming .goo compatibility.
-- Do not pass a directory of PNG slices to `UVtoolsCmd convert` as a GOO-generation path. In inspected UVtools v7.2.1 source, `convert` accepts one existing input file and `ImageFile.Convert` throws `NotSupportedException`. Prefer the native `OperationPCBExposure` Gerber/Excellon operation against a validated Mars 5 Ultra GOO seed, or another source-inspected and runtime-tested encoder path.
 
 ### Printer protocol and network
 
