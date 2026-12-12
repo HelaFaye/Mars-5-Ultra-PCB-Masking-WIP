@@ -587,3 +587,8 @@ The SCAD parameter reader now matches only unindented top-level declarations. Mo
 The source-driven candidate now also calculates the centre-bore/hub and cover-aperture/hub radial clearances, the rotor-arm radial extent against the cover aperture, and the width of the feasible axial-position window. Current nominal results: 4.1 mm stator-bore/hub radial clearance, 1.5 mm cover-aperture/hub radial clearance, 12.5 mm potential arm-to-cover capture overlap, and a 0.95 mm axial window.
 
 Crucial boundary: no positive axial locating or bearing-retaining feature is represented in CAD. The cover geometry may block the arms from passing through its aperture, but no bolt/fastener or preload/load path is qualified. Treat this as an interface to design, not a completed retention system.
+
+
+## CI package-feed isolation — 2026-12-11
+
+A GitHub-hosted runner began returning HTTP 403 for the configured Microsoft Ubuntu package feed during the workflow's full `apt-get update`. This failed before dependency installation or Python tests and is unrelated to repository code. Both CI package-install steps now restrict apt to the runner's Ubuntu source list (`ubuntu.sources` or the legacy `sources.list` fallback), isolating `librsvg2-bin` and `openscad` installation from optional third-party feeds. The workflow still fails closed if the Ubuntu source list cannot be located; tests are not skipped.

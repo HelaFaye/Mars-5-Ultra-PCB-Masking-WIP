@@ -259,3 +259,6 @@ The current stator, rotor and cover are independent exports with no documented a
 
 
 | Pump concentric clearances / axial window | REGRESSION TEST ADDED | Reads hub/cover diameters from SCAD, reports 4.1 mm stator-bore clearance, 1.5 mm cover-aperture clearance, 12.5 mm potential arm capture overlap and 0.95 mm axial positioning window. Retention itself remains NOT QUALIFIED. |
+
+
+| CI package installation | WORKFLOW HARDENED | Uses Ubuntu's own source list for `librsvg2-bin` and `openscad`; ignores optional third-party package feeds that may return 403. Does not skip tests or package install failures. |
