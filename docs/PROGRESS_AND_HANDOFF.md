@@ -529,3 +529,14 @@ The wrapper now rejects mixed top and bottom artwork in one conversion, whether 
 ### CI follow-up — one-side fixture correction
 
 The first hosted run after adding the mixed-side guard correctly rejected the pre-existing accepted-fixture test because it still supplied both `F_Cu` and `B_Cu` in one invocation. The test has been corrected to model the intended top-side conversion only (top copper + profile + drill) and now also asserts the built command contains `MergeFiles=true`. Separate negative tests cover top+bottom rejection in both .gbrjob selection and direct X2 inputs.
+
+
+## Peristaltic pump geometry audit — 2026-12-11
+
+Static arithmetic review of `cad/nema17_peristaltic_pump.scad` (no geometry modified):
+- `stator_inner_r=28.25` mm; bearing outer radial limit is 26.5 mm; the nominal radial roller-to-stator gap is 1.75 mm.
+- With the assumed 4 mm tube OD / 2 mm ID, this is 2.25 mm below the outside diameter and 0.25 mm below the nominal lumen size. It is an apparent full-occlusion target; tube force, material strain, torque, life, flow and resin/solvent compatibility are unknown.
+- Bearing posts are 7.85 mm against a stated 8 mm bore (0.15 mm nominal diametral clearance).
+- Rotor bearing centre height in its local frame is 6.0 mm; stator tube-channel centre height is 6.5 mm, a 0.5 mm offset.
+- The stator has a 3 mm bottom web outside a Ø23.2 mm centre bore. The rotor plate is 2.5 mm thick at Z=0 and its arms extend beyond that centre bore. Thus a naive same-origin placement intersects the stator bottom web. There is no documented assembly transform/orientation to resolve this.
+- Recorded in `docs/BOM_and_Wiring.md`, `docs/REVIEW_AND_REFINEMENT_PLAN.md`, and `docs/VERIFICATION_MATRIX.md`. Do not bridge/offset parts by guesswork; first make an explicit assembly model with shaft access, bearing retention, cover and tube path. No pump or tubing test has been performed.

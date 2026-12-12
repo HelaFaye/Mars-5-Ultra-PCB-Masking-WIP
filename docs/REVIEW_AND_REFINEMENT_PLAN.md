@@ -233,3 +233,8 @@ Keep these source-reviewed v7.2.1 contracts explicit:
 ### One board side per GOO output
 
 Reject a conversion when selected or detected artwork includes both Top and Bot side metadata. Generate separate top-side and bottom-side GOO files for a manual-flip workflow. This is especially important when `MergeFiles=true` is required to compose Excellon drill subtraction, since MergeFiles creates one combined exposure raster.
+
+
+### Peristaltic pump assembly gate
+
+The current stator, rotor and cover are independent exports with no documented assembly transform. Derived from the current nominal CAD, the radial tube gap is 1.75 mm for 4 mm OD / 2 mm ID tubing; rotor-bearing centre Z is 6.0 mm while stator channel centre Z is 6.5 mm; and the rotor plate at Z=0–2.5 mm overlaps the nominal 3 mm stator base web in a naive same-origin stack outside the centre bore. Treat this as an unresolved assembly interface—not a validated interference or a reason to add an arbitrary offset. Before geometry changes, produce a separate assembly model that defines motor/shaft entry, rotor axial position, bearing retention, stator orientation, cover and tube routing. Verify the tubing product's dimensions/material and characterize occlusion/flow/torque on an isolated fixture before any dispensing claim.

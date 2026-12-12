@@ -11,6 +11,7 @@ The supplied refined archive is the implementation baseline. It is not a validat
 - The original lid-tube grommet generated empty geometry; its profile has been repaired and both export modes now render non-empty STL locally.
 - Lockout spacer positions are corrected to the nominal four-post coordinates. Their CAD export is now blocked by default and requires an explicit `-D spring_lockout=true` review override; that override does not authorize installation. All physical dimensions remain assumptions.
 - The flipper is an incomplete mechanical concept; keep it disabled.
+- The three-part peristaltic pump CAD is not a verified assembly. Its assumed tube squeeze, rotor/stator Z registration and bearing retention/shaft interfaces need an explicit assembly model and tubing datasheet review before printing or motor tests.
 - The vat-mounted registration frame and carriage platen are not a unified assembly; board-transfer datums remain unimplemented. Characterize the Mars 5 Ultra's factory tilt-release before considering any additional vat mechanism.
 - Canonical firmware is a non-actuating, network-free compile baseline. The original firmware is archived and unsafe; do not build or flash it.
 - The SDCP utility is local-only metadata preflight. It does not contact, upload to, start, or monitor a printer.

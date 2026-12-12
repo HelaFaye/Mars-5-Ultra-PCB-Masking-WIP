@@ -229,3 +229,15 @@ Bounds are model-space millimetres. Component counts, watertightness and bounds 
 | Mixed Top/Bottom `.gbrjob` selection | REGRESSION TEST ADDED | Rejects simultaneous `Copper,L1,Top` and `Copper,L2,Bot` in one output |
 | Mixed direct Gerber X2 sides | REGRESSION TEST ADDED | Detects Top/Bot side values in direct Gerber `TF.FileFunction` headers and rejects superposition |
 | Separate-side output | PROCESS PLAN | Two invocations, distinct GOO outputs, manual board flip; no powered flipper or automated printer sequence |
+
+
+## Peristaltic pump static geometry review — 2026-12-11
+
+| Derived interface | Result | Evidence state / required next check |
+|---|---:|---|
+| Roller-to-stator radial gap | 1.75 mm | Derived from assumed geometry; compare with actual tube OD/ID and manufacturer compression guidance |
+| Gap relative to tubing | 2.25 mm below assumed OD; 0.25 mm below assumed ID | Geometric occlusion target only; measure delivered flow, force/torque and tube fatigue on isolated fixture |
+| Bearing pin / bore | 7.85 / 8.0 mm; 0.15 mm nominal diametral clearance | Nominal tolerance only; confirm bearing maker's bore and printed pin dimensions |
+| Rotor / stator channel centre Z | 6.0 / 6.5 mm; 0.5 mm local-frame offset | No assembly transform; model before changing parts |
+| Rotor plate / stator floor | 2.5 mm plate at Z=0–2.5; 3 mm floor web outside Ø23.2 mm bore | Naive same-origin interference; actual relative orientation/position unresolved |
+| Pump operation / fluid delivery | NOT TESTED | Requires actual tube/bearing/motor specs, isolated assembly, measured flow/torque, safety review |

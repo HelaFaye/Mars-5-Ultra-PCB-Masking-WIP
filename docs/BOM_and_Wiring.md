@@ -68,6 +68,27 @@ The factory carriage springs and levelling structure are part of the printer's o
 
 The flipper is exploratory. Do not enable servo or remote flip controls until a complete pivot/drive/grip assembly, hard stops, position sensing, emergency stop, retention test and collision analysis exist.
 
+## 4.1 Peristaltic pump geometry audit — derived from current CAD only
+
+The current `cad/nema17_peristaltic_pump.scad` is three separate exports, not an assembly model. The following values are arithmetic from its nominal parameters, not measured fits or verified pump performance:
+
+| Relationship | Derived nominal result | Interpretation / evidence state |
+|---|---:|---|
+| Tube nominal ID / OD | 2.0 / 4.0 mm | Component specification to confirm |
+| Rotor bearing orbit / OD | 15.5 / 22.0 mm | CAD/component assumptions |
+| Stator inner radius | 28.25 mm | `15.5 + 22/2 + 1.75` |
+| Bearing outer radial limit | 26.5 mm | `15.5 + 22/2` |
+| Roller-to-stator radial gap | 1.75 mm | Nominal geometry; 2.25 mm below 4 mm tube OD and 0.25 mm below the nominal 2 mm lumen |
+| Rotor bearing-pin diameter | 7.85 mm | `8.0 - 0.15` mm; nominal diametral clearance 0.15 mm against the stated bearing bore |
+| Rotor bearing centre height | 6.0 mm | `2.5 + 7/2` mm in rotor local frame |
+| Stator tube-channel centre height | 6.5 mm | `3.0 + 7/2` mm in stator local frame |
+
+The 1.75 mm radial pinch gap implies an intended full tube occlusion, but the squeeze force, tube flattening shape, required motor torque, tube fatigue life, delivered flow and chemical compatibility are unknown. Verify the actual tubing manufacturer's tolerances/material and characterize a sacrificial tube with an isolated hand/bench fixture before designing a motor calibration or dispensing process.
+
+The two part coordinate systems are not assembled in CAD or documented by a transform. In a naive same-origin placement, the rotor plate spans Z=0–2.5 mm while the stator housing retains a nominal 3 mm bottom web outside the Ø23.2 mm central bore; the rotor's three arms extend beyond that central bore. The rotor bearing centre is also 0.5 mm below the stator tube-channel centre in their current local frames. Do not assume these parts can be stacked at the same origin. Define and render the intended stator orientation, shaft entry, rotor axial position, bearing retention, cover position, service access and tube route in a separate assembly model before changing geometry or purchasing/printing parts.
+
+These calculations do not prove an interference-free alternative orientation, a suitable occlusion force, or a qualified pump. No pump, motor or fluid testing has been performed.
+
 ## 5. Safety
 
 Keep printer control isolated during electronics commissioning. Use a current-limited bench supply, insulated connections and a physical emergency stop. Never run a pump, motor, servo or vacuum actuator unattended.
