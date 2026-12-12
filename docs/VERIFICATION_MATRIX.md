@@ -180,3 +180,6 @@ No code from these prior-art repositories has been copied into the project in th
 | Drill-only mask rejection | STATIC CONTRACT | At least one Gerber artwork layer required; Excellon not considered sufficient artwork |
 | Negative X2 FilePolarity rejection | REGRESSION TEST ADDED | Handles both .gbrjob selected layer metadata and direct Gerber file header; prevents silently passing negative solder-mask art through unsupported per-file polarity |
 | Positive Gerber / resist cure polarity | NOT QUALIFIED | Requires image inspection with actual seed and sacrificial coupon |
+
+
+| .gbrjob symlink escape | REGRESSION TEST ADDED | Resolves project-relative symlinks and rejects a target outside the manifest directory |

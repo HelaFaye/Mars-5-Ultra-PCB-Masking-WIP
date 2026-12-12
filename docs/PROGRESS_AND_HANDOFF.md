@@ -455,3 +455,8 @@ Source review of pinned UVtools v7.2.1 `OperationPCBExposure`, `GerberFormat`, a
 - With `MergeFiles=false`, each Excellon input gets its own black-only image; the operation skips layers with no nonzero pixels. Drill subtraction therefore does not happen.
 - The wrapper now refuses Excellon inputs unless `--merge-files` is supplied, requires at least one non-outline Gerber artwork file, and logs the expected subtractive geometry behavior.
 - The pinned Gerber parser does not map X2 `TF.FilePolarity` to PCBExposure per-file inversion. The wrapper now rejects negative-polarity X2 Gerber artwork both when explicitly selecting a .gbrjob FileFunction and when passing a Gerber path directly. This does not prove the positive Gerber/resist cure polarity; actual mask inspection and coupon verification remain mandatory.
+
+
+### Path containment regression — symlink escape
+
+Added a .gbrjob security test where a project-relative layer path is a symlink to a file outside the job directory. The wrapper resolves symlinks and rejects the escaped target before checking the file extension or passing it to UVtools.

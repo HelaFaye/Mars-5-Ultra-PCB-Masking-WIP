@@ -264,6 +264,25 @@ def test_gbrjob_rejects_parent_path_traversal(tmp_path):
         )
 
 
+def test_gbrjob_rejects_symlink_escape_from_project_directory(tmp_path):
+    project = tmp_path / "project"
+    project.mkdir()
+    outside = make_file(tmp_path / "outside.gbr")
+    link = project / "linked-copper.gbr"
+    link.symlink_to(outside)
+    job = project / "symlink.gbrjob"
+    job.write_text(
+        '{"FilesAttributes":[{"Path":"linked-copper.gbr","FileFunction":"Copper,L1,Top"}]}',
+        encoding="utf-8",
+    )
+    seed = make_file(tmp_path / "seed.goo")
+    with pytest.raises(ValueError, match="escapes its project directory"):
+        module.validate_inputs(
+            seed, [job], tmp_path / "out.goo", "MiddleCenter",
+            job_file_functions=["Copper,L1,Top"],
+        )
+
+
 def test_gbrjob_rejects_absolute_paths_and_empty_file_lists(tmp_path):
     project = tmp_path / "project"
     project.mkdir()
