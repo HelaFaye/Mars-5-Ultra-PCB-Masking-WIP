@@ -179,3 +179,11 @@ Do not describe this as Gerber parser compatibility until UVtools is run against
 ### STL topology and export contract
 
 The CAD validator now checks STL bounds, watertight edge incidence, degenerate triangles and connected components in addition to non-empty export. A normal part must be one closed component. The exploratory flipper combined export is intentionally two separate components; the optional spring-lockout export is four independent spacers and remains fail-closed by default. These are static mesh checks only, not physical fit, printability or strength evidence.
+
+
+### CAD multi-body issues confirmed by topology CI
+
+Static OpenSCAD output shows:
+- Side-station main-box export: 4 disconnected watertight components. Preserve as a multi-part assembly concept; define mechanical fasteners/retention rather than exporting it as though it were a single enclosure.
+- Flipper yoke export: 2 disconnected mesh components. Combined yoke/fork export: 2 components, so the intended assembly/part boundaries are not demonstrated. Keep flipper disabled; redesign the yoke and its relationship to the fork before any physical use.
+- These counts are now explicit CI expectations to prevent accidental topology changes, not acceptance criteria for assembly quality.

@@ -409,3 +409,12 @@ Expanded `scripts/validate_cad.py` beyond STL byte/facet checks:
 - Ordinary exports are expected to be one watertight connected component. The flipper combined export is expected to remain two unassembled bodies; the opt-in spring-lockout export is expected to remain four independent spacers.
 - Adds synthetic regression fixtures for closed and disjoint solids, an open surface, a degenerate facet, and ASCII STL.
 - These are mesh-topology checks only—not fit, printability, dimensional tolerance, load capacity or strength qualification. Hosted CI is pending for this change.
+
+
+## OpenSCAD mesh-topology findings — 2026-12-11
+
+The first hosted run with the mesh analyser exposed two already-present component-count discrepancies:
+- `mars5_side_station_enclosure.scad` `export_part=1` has **4 watertight disconnected components**. Its source comment already says it emits multiple separate bodies; CI now records 4 rather than assuming a single connected enclosure. Do not treat the STL as a finished one-piece enclosure; the mounting-ring and internal supports still need an explicitly fastened assembly/interface.
+- `mars5_carriage_flipper.scad` `export_part=1` (yoke bracket) has **2 watertight disconnected components**, not one. Its combined `export_part=3` has **2 components** as well, so it is not a verified three-independent-body export of bracket and fork. The flipper remains exploratory, incomplete and disabled; do not print/install it as a mechanism until the yoke, fork, pivot, grip, stops and clearances are redesigned and reviewed.
+- All other documented valid CAD exports in the run were one watertight component. The explicit lockout option produced four watertight spacers, but remains denied by default.
+- All six invalid selectors were rejected. The OpenSCAD run did not establish physical fit, printability, mechanical strength or actual assembly.

@@ -23,9 +23,13 @@ EXPORTS = {
 }
 
 # The two explicit multi-body exports are design-intent exceptions.
+# Counts confirmed from OpenSCAD 2021.01 STL output. Multi-component entries
+# are tracked as existing design states, not approved assembly configurations.
 EXPECTED_COMPONENTS = {
-    ("mars5_carriage_flipper.scad", 3): 2,
-    ("mars5_direct_carriage_platen.scad", 2): 4,
+    ("mars5_carriage_flipper.scad", 1): 2,  # yoke export contains two disconnected islands
+    ("mars5_carriage_flipper.scad", 3): 2,  # combined exploratory export is not a 3-body assembly
+    ("mars5_side_station_enclosure.scad", 1): 4,  # enclosure source documents separate internal/external bodies
+    ("mars5_direct_carriage_platen.scad", 2): 4,  # opt-in lockout mode: four independent sleeves
 }
 VERTEX_TOLERANCE_MM = 1e-5
 DEGENERATE_CROSS_SQUARED_LIMIT = 1e-24

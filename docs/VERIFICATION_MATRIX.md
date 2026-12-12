@@ -140,3 +140,14 @@ No code from these prior-art repositories has been copied into the project in th
 | Degenerate facets | REGRESSION TEST ADDED | Cross-product degeneracy detection |
 | CAD bounds | REGRESSION TEST ADDED | Reports mm bounds; no printer fit envelope is claimed |
 | Physical fit/strength/printability | NOT VERIFIED | Requires physical measurement and controlled testing |
+
+
+## OpenSCAD topology findings — 2026-12-11
+
+| Export | Observed components | Mesh topology | Disposition |
+|---|---:|---|---|
+| Side station enclosure main box, mode 1 | 4 | Watertight components | Multi-part assembly remains unresolved; define fasteners/interfaces |
+| Flipper yoke, mode 1 | 2 | Watertight components | Exploratory geometry defect/incomplete yoke; no physical use |
+| Flipper combined, mode 3 | 2 | Watertight components | Not a qualified assembled mechanism; actual part boundaries differ from a simple yoke + fork assumption |
+| Other ordinary exports | 1 each | Watertight components | Static mesh only |
+| Explicit platen lockout mode 2 | 4 | Four watertight spacers | Still denied by default; not permission to replace carriage springs |
