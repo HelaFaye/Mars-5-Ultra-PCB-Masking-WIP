@@ -1,10 +1,24 @@
 # Progress and Handoff
 
+## Merge completion — 2026-12-12
+
+**PR #1:** [merged into `main`](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/pull/1).  
+**GitHub PR merge commit:** `d193e7c6a5c02038cf1b4b620a854fe5896b9999`.  
+**Conflict-resolution commit on the PR branch:** `eaf56778884a30981983a9d653b2d779804a037e`, with parents `c9adfd49f821b5f0cf360de73c368d9bf8022008` and `271e4ed0e709669d59d813325484dea3623bf23d`.
+
+The base branch had advanced by one commit from merge base `68e051f048090ca2ac9d4e3c62af4d443e83d035`; its only changed path was `AGENTS.md`. The PR version of `AGENTS.md` retained every line present in the new `main` version and added the Mars 5 Ultra-specific engineering and safety rules. That superset was retained as the conflict resolution. The merge commit added the updated base as a second parent without changing the already-validated source tree.
+
+The exact PR merge head passed all three CI jobs in [run 49011592562](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49011592562): Python tests, OpenSCAD export validation, and the generic ESP32-S3 PlatformIO compile. This compile is not exact SuperMini hardware qualification. The merge is integration of the experimental pre-alpha baseline; it does not establish physical fit, printer compatibility, resin/process performance, strength, safety, or fabrication readiness.
+
+**Documentation follow-up identified but not changed in this merge:** the contents of `docs/REVIEW_AND_REFINEMENT_PLAN.md` and `docs/VERIFICATION_MATRIX.md` do not match their filenames/headings. The former currently begins with “Progress and Handoff”; the latter begins with “Engineering Review and Refinement Plan”. The current handoff and project instructions should be reconciled with those paths in a separate documentation cleanup.
+
+**Worktree:** conflict resolution, merge, and this record update were performed through the GitHub API. No local clone or working tree was modified. Historical entries below may retain the PR's earlier draft/open state; this section supersedes those earlier snapshots.
+
 ## Current continuation — pusher guide-section refinement and supplied accessory STEP audit — 2026-12-12
 
 **Repository:** `HelaFaye/Mars-5-Ultra-PCB-Masking-WIP`  
 **Branch:** `review/engineering-baseline`  
-**PR:** [#1 — open, draft, targets main](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/pull/1)  
+**PR:** [#1 — merged into `main` at `d193e7c6a5c02038cf1b4b620a854fe5896b9999`](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/pull/1)  
 **Starting head:** `e20aca002c052c5c64ebe994bccb89ff13f41d88`  
 **Geometry refinement:** `f2c58e0a20b722189461d32d583627001789ff95`  
 **Manifest/test correction:** `ad8f7dbfa1b6b0e1ae8e0e46530d4e3bbceab25a`  
