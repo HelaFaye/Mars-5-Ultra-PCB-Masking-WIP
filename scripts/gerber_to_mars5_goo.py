@@ -134,7 +134,27 @@ def expand_gbrjob_inputs(
 
     return expanded
 
-def validate_inputs(seed: Path, gerber_files: list[Path], output: Path, anchor: str, *, job_file_functions: list[str] | None = None) -> tuple[Path, list[Path], Path]:
+def gerber_file_polarity(path: Path) -> str | None:
+    """Read the Gerber X2 FilePolarity attribute from the header, if present.
+
+    UVtools v7.2.1's Gerber parser handles in-file LP dark/clear commands but
+    does not map TF.FilePolarity to PCBExposureFile.InvertPolarity.
+    """
+    try:
+        with path.open("r", encoding="ascii", errors="replace") as stream:
+            for line in stream:
+                line = line.strip()
+                prefix = "%TF.FilePolarity,"
+                if line.startswith(prefix) and line.endswith("*%"):
+                    return line[len(prefix):-2].strip()
+                if line.startswith("%ADD"):
+                    break
+    except OSError as exc:
+        raise ValueError(f"Unable to inspect Gerber header: {path}: {exc}") from exc
+    return None
+
+
+def validate_inputs(seed: Path, gerber_files: list[Path], output: Path, anchor: str, *, job_file_functions: list[str] | None = None, merge_files: bool = False) -> tuple[Path, list[Path], Path]:
     seed = seed.expanduser().resolve()
     raw_files = [item.expanduser().resolve() for item in gerber_files]
     output = output.expanduser().resolve()
@@ -157,8 +177,26 @@ def validate_inputs(seed: Path, gerber_files: list[Path], output: Path, anchor: 
             raise ValueError(f"Gerber/Excellon input does not exist: {item}")
         if item.suffix.lower() not in VALID_EXTENSIONS:
             raise ValueError(f"Unsupported PCBExposure input extension: {item}")
-    if not any(not is_board_outline(item) for item in files):
-        raise ValueError("At least one artwork file is required in addition to an outline")
+    gerber_artwork = [
+        item for item in files
+        if item.suffix.lower() not in DRILL_EXTENSIONS and not is_board_outline(item)
+    ]
+    if not gerber_artwork:
+        raise ValueError("At least one Gerber artwork file is required in addition to an outline")
+    for item in gerber_artwork:
+        polarity = gerber_file_polarity(item)
+        if polarity is not None and polarity.casefold() != "positive":
+            raise ValueError(
+                f"Gerber {item} declares TF.FilePolarity={polarity!r}; "
+                "UVtools v7.2.1 does not map this X2 attribute to per-file InvertPolarity. "
+                "Select positive-polarity artwork or prepare a verified derived Gerber."
+            )
+    has_drill = any(item.suffix.lower() in DRILL_EXTENSIONS for item in files)
+    if has_drill and not merge_files:
+        raise ValueError(
+            "Excellon drill inputs require --merge-files: UVtools draws them as subtractive "
+            "black geometry in the shared Gerber raster; as separate layers they are empty/skipped."
+        )
     if anchor not in ANCHORS:
         raise ValueError(f"Unsupported anchor {anchor!r}; choose one of {', '.join(ANCHORS)}")
     if anchor not in ("None", "MiddleCenter") and not any(is_board_outline(item) for item in files):
@@ -236,7 +274,7 @@ def main() -> None:
     parser.add_argument("--offset-y-mm", type=float, default=0.0)
     parser.add_argument("--invert-color", action="store_true", help="Set UVtools InvertColor; physical polarity remains unqualified")
     parser.add_argument("--mirror", action="store_true", help="Set UVtools Mirror; verify orientation independently")
-    parser.add_argument("--merge-files", action="store_true")
+    parser.add_argument("--merge-files", action="store_true", help="Required when supplying Excellon drill files; combines drills as subtractive geometry into the Gerber raster")
     parser.add_argument("--enable-antialiasing", action="store_true")
     parser.add_argument("--dry-run", action="store_true", help="Print command without invoking UVtools")
     args = parser.parse_args()
@@ -251,13 +289,17 @@ def main() -> None:
         seed, files, output = validate_inputs(
             args.seed, args.gerber_files, args.output, args.anchor,
             job_file_functions=args.job_file_function,
+            merge_files=args.merge_files,
         )
         executable = find_uvtools(args.uvtools_cmd, dry_run=args.dry_run)
     except (ValueError, FileExistsError, RuntimeError) as exc:
         parser.error(str(exc))
 
     if any(item.suffix.lower() in DRILL_EXTENSIONS for item in files):
-        print("[WARNING] FileArray creates Excellon entries with InvertPolarity=false; verify drill subtraction.")
+        print(
+            "[INFO] Excellon drill is composed as black subtractive geometry in the merged Gerber raster. "
+            "Verify hole placement and polarity in the generated image."
+        )
 
     command = build_command(
         executable, seed, files, output, anchor=args.anchor,

@@ -445,3 +445,13 @@ Updated design:
 - Selected entries declaring a negative/non-positive `FilePolarity` are rejected because the wrapper cannot map that metadata to UVtools' per-file polarity property.
 - Unselected solder-mask, paste and legend artwork is excluded by default. Excellon remains a separately supplied positional input and retains the explicit warning about drill polarity.
 - Added tests for explicit copper selection, automatic profile inclusion, negative layer exclusion, unknown selection, and negative-polarity rejection.
+
+
+## UVtools Excellon merge contract — 2026-12-11
+
+Source review of pinned UVtools v7.2.1 `OperationPCBExposure`, `GerberFormat`, and `ExcellonDrillFormat` established:
+- Gerber dark image polarity is drawn white when `InvertPolarity=false`; Excellon drill circles are drawn black when `InvertPolarity=false`.
+- With `MergeFiles=true`, artwork is drawn first and drill geometry later into the same matrix, so Excellon can subtract drill holes from the Gerber mask.
+- With `MergeFiles=false`, each Excellon input gets its own black-only image; the operation skips layers with no nonzero pixels. Drill subtraction therefore does not happen.
+- The wrapper now refuses Excellon inputs unless `--merge-files` is supplied, requires at least one non-outline Gerber artwork file, and logs the expected subtractive geometry behavior.
+- The pinned Gerber parser does not map X2 `TF.FilePolarity` to PCBExposure per-file inversion. The wrapper now rejects negative-polarity X2 Gerber artwork both when explicitly selecting a .gbrjob FileFunction and when passing a Gerber path directly. This does not prove the positive Gerber/resist cure polarity; actual mask inspection and coupon verification remain mandatory.

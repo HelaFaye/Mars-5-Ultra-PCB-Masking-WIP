@@ -170,3 +170,13 @@ No code from these prior-art repositories has been copied into the project in th
 | Unselected layer exclusion | REGRESSION TEST ADDED | Negative solder mask, bottom copper, paste and legend do not silently become exposure slices |
 | Selected negative job polarity | REGRESSION TEST ADDED | Rejected because UVtools v7.2.1 FileArray doesn't map `.gbrjob` FilePolarity to InvertPolarity |
 | UVtools Gerber render and GOO round-trip | BLOCKED | Requires actual Mars 5 Ultra GOO seed; Excellon polarity unresolved |
+
+
+## Excellon merge and Gerber polarity contract — 2026-12-11
+
+| Check | Status | Boundary |
+|---|---|---|
+| Drill subtraction merge | REGRESSION TEST ADDED | Excellon input rejected without `--merge-files`; merged mode draws black drill geometry into shared Gerber matrix |
+| Drill-only mask rejection | STATIC CONTRACT | At least one Gerber artwork layer required; Excellon not considered sufficient artwork |
+| Negative X2 FilePolarity rejection | REGRESSION TEST ADDED | Handles both .gbrjob selected layer metadata and direct Gerber file header; prevents silently passing negative solder-mask art through unsupported per-file polarity |
+| Positive Gerber / resist cure polarity | NOT QUALIFIED | Requires image inspection with actual seed and sacrificial coupon |

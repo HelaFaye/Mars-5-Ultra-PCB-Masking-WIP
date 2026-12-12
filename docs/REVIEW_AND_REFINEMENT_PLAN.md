@@ -197,3 +197,10 @@ The native UVtools wrapper accepts one `.gbrjob` manifest and expands its `Files
 ### Gerber Job File layer selection
 
 Never translate all `.gbrjob` entries directly into an exposure. Require explicit FileFunction selection (e.g. `Copper,L1,Top`), add the board profile as a non-exposure bounds input, exclude all unselected layers, and reject selected negative `FilePolarity` because UVtools CLI FileArray doesn't provide per-file polarity mapping. Do not treat FileFunction or FilePolarity metadata as proof that the resulting resist polarity is correct.
+
+
+### Excellon drill merge and Gerber X2 polarity
+
+- Require `--merge-files` whenever a drill file is supplied. UVtools v7.2.1 draws the default Excellon polarity black, after the white Gerber artwork, as subtractive geometry only in a shared merged matrix. A separate drill layer is blank/omitted.
+- Reject negative `TF.FilePolarity` Gerbers because the current UVtools FileArray API leaves `PCBExposureFile.InvertPolarity=false` and the Gerber parser does not import this job-level metadata. Keep positive copper layers selectable; do not silently reinterpret negative solder-mask layers.
+- Require at least one Gerber artwork file. Excellon alone is not a valid exposure mask.

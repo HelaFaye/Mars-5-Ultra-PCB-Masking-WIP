@@ -94,12 +94,6 @@ def test_archived_qwicktrace_gerber_and_excellon_fixture_is_accepted(tmp_path):
     names = [
         "Exposure-control-F_Cu.gbr",
         "Exposure-control-B_Cu.gbr",
-        "Exposure-control-F_Mask.gbr",
-        "Exposure-control-B_Mask.gbr",
-        "Exposure-control-F_SilkS.gbr",
-        "Exposure-control-B_SilkS.gbr",
-        "Exposure-control-F_Paste.gbr",
-        "Exposure-control-B_Paste.gbr",
         "Exposure-control-Edge_Cuts.gbr",
         "Exposure-control.drl",
     ]
@@ -111,12 +105,12 @@ def test_archived_qwicktrace_gerber_and_excellon_fixture_is_accepted(tmp_path):
     output = tmp_path / "qwicktrace-fixture-output.goo"
 
     checked_seed, checked_inputs, checked_output = module.validate_inputs(
-        seed, inputs, output, "TopLeft"
+        seed, inputs, output, "TopLeft", merge_files=True
     )
     assert checked_seed == seed.resolve()
     assert checked_inputs == [path.resolve() for path in inputs]
     assert checked_output == output.resolve()
-    assert module.is_board_outline(inputs[8])
+    assert module.is_board_outline(inputs[2])
     assert inputs[-1].suffix.lower() in module.DRILL_EXTENSIONS
 
     command = module.build_command(
@@ -159,7 +153,7 @@ def test_archived_qwicktrace_gbrjob_selects_only_requested_copper_and_profile(tm
 
     checked_seed, files, checked_output = module.validate_inputs(
         seed, [job, drill], output, "TopLeft",
-        job_file_functions=["Copper,L1,Top"],
+        job_file_functions=["Copper,L1,Top"], merge_files=True,
     )
     expected = [
         ARCHIVED_FIXTURE / "Exposure-control-F_Cu.gbr",
@@ -174,16 +168,46 @@ def test_archived_qwicktrace_gbrjob_selects_only_requested_copper_and_profile(tm
     assert ARCHIVED_FIXTURE / "Exposure-control-F_Mask.gbr" not in files
     assert ARCHIVED_FIXTURE / "Exposure-control-F_SilkS.gbr" not in files
 
-    command = module.build_command("UVtoolsCmd", checked_seed, files, checked_output)
+    command = module.build_command("UVtoolsCmd", checked_seed, files, checked_output, merge_files=True)
     file_array_values = [
         arg.removeprefix("FileArray=")
         for arg in command
         if arg.startswith("FileArray=")
     ]
     assert file_array_values == [str(path.resolve()) for path in expected]
+    assert "MergeFiles=true" in command
     assert all(value != str(job.resolve()) for value in file_array_values)
     assert seed.read_bytes() == b"placeholder seed; validation only"
     assert not output.exists()
+
+
+def test_excellon_requires_merge_files_for_subtractive_drill_geometry(tmp_path):
+    seed = make_file(tmp_path / "seed.goo")
+    outline = make_file(tmp_path / "board-Edge_Cuts.gbr", b"%TF.FilePolarity,Positive*%")
+    copper = make_file(tmp_path / "board-F_Cu.gbr", b"%TF.FilePolarity,Positive*%")
+    drill = make_file(tmp_path / "board.drl")
+    output = tmp_path / "out.goo"
+
+    with pytest.raises(ValueError, match="require --merge-files"):
+        module.validate_inputs(seed, [outline, copper, drill], output, "TopLeft")
+
+    _, files, _ = module.validate_inputs(
+        seed, [outline, copper, drill], output, "TopLeft", merge_files=True
+    )
+    assert files == [outline.resolve(), copper.resolve(), drill.resolve()]
+
+
+def test_negative_gerber_x2_file_polarity_is_rejected_for_manual_inputs(tmp_path):
+    seed = make_file(tmp_path / "seed.goo")
+    outline = make_file(tmp_path / "board-Edge_Cuts.gbr", b"%TF.FilePolarity,Positive*%")
+    negative_mask = make_file(
+        tmp_path / "mask-F_Mask.gbr",
+        b"%TF.FileFunction,Soldermask,Top*%\\n%TF.FilePolarity,Negative*%\\n%FSLAX46Y46*%",
+    )
+    with pytest.raises(ValueError, match="TF.FilePolarity"):
+        module.validate_inputs(
+            seed, [outline, negative_mask], tmp_path / "out.goo", "TopLeft"
+        )
 
 
 def test_gbrjob_requires_explicit_file_function_selection(tmp_path):
