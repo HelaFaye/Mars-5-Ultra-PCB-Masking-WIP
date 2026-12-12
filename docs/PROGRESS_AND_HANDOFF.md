@@ -302,7 +302,7 @@ PR: [#1 — remains open and draft](https://github.com/HelaFaye/Mars-5-Ultra-PCB
 
 ### Verification boundary and remaining blocker
 
-The OpenSCAD 2021.01 assert behavior was checked in a temporary copy: the default lockout export failed with the expected assertion, while explicit `spring_lockout=true` produced a non-empty STL (392 triangles). The committed validator is intended to repeat this check in CI. Hosted CI for the resulting branch commit must be inspected before considering this patch verified.
+The OpenSCAD 2021.01 assert behavior was checked in a temporary copy: the default lockout export failed with the expected assertion, while explicit `spring_lockout=true` produced a non-empty STL (392 triangles). The committed validator is intended to repeat this check in CI. The first Python CI run (run 35, commit `81d8c294`) caught a regression: while removing the unsupported CLI conversion tail, the calibration canvas helper was accidentally removed too. The existing 8 calibration geometry failures all stemmed from that missing function. It has been restored unchanged in the follow-up fix; the next CI run must confirm the correction. Hosted CI for the latest branch head must be inspected before considering this patch verified.
 
 The native Gerber wrapper is structurally tested only. It has **not** been run with UVtools, and no valid Mars 5 Ultra GOO output or parser round-trip is claimed. The original manufacturer-supplied `printing test` / Rook GOO seed from the supplied USB remains the key input needed to continue. Preserve the original and use only a disposable copy.
 

@@ -47,6 +47,32 @@ def draw_coupon(draw, origin_x, origin_y, zone_num):
         draw.rectangle([blk_x0 + mm_to_px(0.5), gap_y, blk_x1 - mm_to_px(0.5), gap_y + g_px - 1], fill=0)
         gap_y += g_px + mm_to_px(0.55)
 
+def build_calibration_canvas(zones: int = 6, y_offset_mm: float = 6.0):
+    """Build the full LCD-sized calibration image without invoking UVtools."""
+    if zones not in (4, 6, 8):
+        raise ValueError("zones must be one of 4, 6, or 8")
+    if (
+        not math.isfinite(y_offset_mm)
+        or y_offset_mm < 0
+        or y_offset_mm > (LCD_HEIGHT_PX * PIXEL_MM - 18.0)
+    ):
+        raise ValueError("y_offset_mm places the 18 mm coupon outside the active LCD area")
+
+    canvas = Image.new("L", (LCD_WIDTH_PX, LCD_HEIGHT_PX), 0)
+    draw = ImageDraw.Draw(canvas)
+    zone_width_px = LCD_WIDTH_PX // zones
+    coupon_width_px = mm_to_px(18.0)
+    origin_y = LCD_HEIGHT_PX - mm_to_px(y_offset_mm + 18.0)
+
+    for zone in range(zones):
+        origin_x = (zone * zone_width_px + zone_width_px // 2) - (coupon_width_px // 2)
+        if origin_x < 0 or origin_x + coupon_width_px > LCD_WIDTH_PX:
+            raise ValueError(f"Zone {zone + 1} coupon exceeds LCD bounds")
+        draw_coupon(draw, origin_x, origin_y, zone + 1)
+
+    return canvas
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Generate a multi-zone LCD calibration-coupon PNG reference; does not produce .goo"
