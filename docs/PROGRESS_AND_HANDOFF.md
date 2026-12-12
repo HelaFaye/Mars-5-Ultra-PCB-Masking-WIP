@@ -628,3 +628,19 @@ Added an explicit tolerance-based assertion that `minimum_cover_stop_standoff_mm
 - The pump offset is only a bounded assembly hypothesis. It omits a positive axial locator, verified cover retention, actual motor shaft projection, actual bearing/tube product dimensions and tolerances, full 3D interference, torque, flow, fatigue and fluid compatibility. Do not print or drive the candidate.
 - No printer, vat, carriage, UV, pump, vacuum, motor or servo operation was performed.
 - AGENTS.md remains byte-for-byte identical to main. Keep PR #1 draft; do not merge/rebase.
+
+
+
+## CAD readiness reporting correction — hosted verification — 2026-12-11
+
+**Implementation commit:** `7ec67002ec74c603fb2ec397791f50cea1652d16`  
+**Push CI:** https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48920407015 — all three jobs passed.  
+**PR CI:** https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48920410897 — all three jobs passed.
+
+- Python: **66 passed** on both triggers (push 0.46 s; PR 0.82 s).
+- OpenSCAD 2021.01: export/topology job passed on both triggers. Normal single-body meshes report `PASS`; the flipper and side-enclosure defects remain `KNOWN-ISSUE`; explicit four-spacer lockout export reports `NOT-QUALIFIED` with per-component bounds and an installation warning; invalid selectors remain rejected.
+- PlatformIO: environment `esp32s3_supermini` compiled successfully on both triggers using the provisional `esp32-s3-devkitc-1` board definition. RAM: 22,864 / 327,680 bytes (7.0%); flash: 305,169 / 3,342,336 bytes (9.1%). This is compile-only evidence, not qualification of the exact SuperMini PCB revision or physical hardware.
+- The correction changed validator/reporting, tests and documentation only. No CAD geometry, firmware behavior, printer path or actuator behavior changed.
+- `AGENTS.md` remains byte-identical to `main`.
+
+PR #1 remains open, draft and mergeable. The GOO seed/runtime validation, physical assembly/metrology, pump retention and full 3D interference, flipper, enclosure fastening, and all physical process qualification gates remain open.

@@ -294,3 +294,18 @@ The standalone pump report emitted by CI: rotor axial candidate approximately 0.
 | `NOT-QUALIFIED` | Accepted multi-body export has no assembly or installation qualification; review notice is mandatory | Four independent spring-lockout sleeves, even with explicit CAD opt-in |
 
 The validator rejects unexpected component counts, boundary edges, non-manifold edges, inconsistent shared-edge orientation, and degenerate triangles. A future multi-body export cannot silently receive `PASS`: absent a specific known-issue notice it is reported as `NOT-QUALIFIED`. These STL checks do not detect all possible defects (including self-intersection, dimensional tolerance stack-up, mechanical loading, or print process behavior).
+
+
+
+## Hosted verification — CAD readiness reporting correction — 2026-12-11
+
+Implementation commit `7ec67002ec74c603fb2ec397791f50cea1652d16`:
+
+| Trigger | Python tests | OpenSCAD export/topology | PlatformIO |
+|---|---:|---|---|
+| Push [48920407015](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48920407015) | PASS — 66 | PASS — expected single-body and classified multi-body outputs | PASS — 95.24 s |
+| PR [48920410897](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48920410897) | PASS — 66 | PASS — expected single-body and classified multi-body outputs | PASS — 98.87 s |
+
+PlatformIO environment: `esp32s3_supermini`; board definition: `esp32-s3-devkitc-1`; RAM 22,864 / 327,680 bytes (7.0%); flash 305,169 / 3,342,336 bytes (9.1%). Compile only; exact SuperMini hardware remains unqualified.
+
+OpenSCAD's explicit opt-in spring-lockout output is now `NOT-QUALIFIED` (four separate sleeves, not an installed assembly). The flipper yoke/combined export and main side-station enclosure remain `KNOWN-ISSUE`. This CI result validates static export/reporting gates only; it does not qualify physical fit, printability, strength, fastening or assembly.
