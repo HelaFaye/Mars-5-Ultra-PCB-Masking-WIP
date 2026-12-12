@@ -7,8 +7,9 @@
 **PR:** [#1 — open, draft, targets main](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/pull/1)  
 **Starting head:** `51220530dcca944c72d44cab83ff1a0cdd758787`  
 **Implementation commit:** `743b1f4a134beb3476589b72148f2a9541e0f8ba`  
-**Hosted CI:** [run 49003678018](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49003678018) passed on that exact commit: Python tests, OpenSCAD export validation and the generic ESP32-S3 PlatformIO compile.  
-**Worktree:** changes are being made through the GitHub Git Data API; no local clone or working tree was modified.
+**Roof-ligament guard/documentation commit:** `b70d2d035945498a85eb632bb1720f11ea8cb042`  
+**Hosted CI:** [run 49003966237](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49003966237) passed on that exact guard commit: Python (**86 passed**), OpenSCAD export validation and generic ESP32-S3 PlatformIO compile.  
+**Worktree:** changes were made through the GitHub Git Data API; no local clone or working tree was modified.
 
 ### Uploaded wash-adapter STEP audit
 
@@ -29,7 +30,7 @@ The supplied `698b29c699a90c39ea555637.step` imports as a valid 101-solid compou
 - No controlled PCB drawing, actual edge-contact zone, copper/edge plating map, board flatness or thickness has been supplied.
 - No screw/insert/captured-thread cartridge, positive shoe retainer or adjustment stop has been selected. No contact material, resin/solvent/etchant compatibility, force or board-deflection limit is established.
 - No printer, vat, carriage, quick-release, UV, pump, vacuum, motion or actuator operation was performed. Do not fabricate or install the cassette.
-- CI run 49003678018 passed all three jobs on implementation commit 743b1f4. A follow-up guard records the positive guide-roof ligament and the next commit's CI must also pass before the handoff is considered current.
+- CI run 49003966237 passed all three jobs on guard commit `b70d2d035945498a85eb632bb1720f11ea8cb042`: Python 86 passed, OpenSCAD export/topology validation passed, and the generic ESP32-S3 PlatformIO compile passed. The 18 physical fit inputs remain incomplete; this CI result is not a physical fit or hardware qualification.
 
 ## Latest continuation — passive external bench cradle / catch tray concept — 2026-12-11
 

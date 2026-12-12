@@ -503,3 +503,17 @@ Run: [49003678018](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/acti
 | ESP32-S3 PlatformIO compile | PASS | Generic `esp32-s3-devkitc-1` compile only; no exact board or hardware qualification |
 
 The 18 physical-fit inputs remain incomplete. No factory build-plate adapter, printer transform, PCB-specific contact region or mechanical pusher hardware is qualified.
+
+
+## Hosted CI — guided pusher interface and roof-ligament guard — 2026-12-12
+
+Head: `b70d2d035945498a85eb632bb1720f11ea8cb042`  
+Run: [49003966237](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49003966237) — all three jobs passed.
+
+| Job | Result | Evidence boundary |
+|---|---|---|
+| Python | PASS — **86 tests** | Includes source compilation, new pusher-guide assertions/manifest checks, pump audit and printer constraint input completeness |
+| OpenSCAD | PASS | Cassette frame: 1,806 triangles / 1 watertight component; clips: 624 triangles / 3 components; shoes: 756 triangles / 3 components; assembly preview: 2,754 triangles / 4 mesh components, PREVIEW-ONLY |
+| PlatformIO | PASS | Generic `esp32-s3-devkitc-1` compile only; not exact SuperMini board or hardware qualification |
+
+The source-derived roof ligament above the pusher guide is 0.25 mm in the illustrative default and is protected by a positive-thickness assertion. This is not a strength or printability result. The manifest still reports **18 fit-input gaps** and **PHYSICAL FIT STATUS: NOT TESTABLE**. Adapter A, PCB contact keepouts, pusher retention and thread hardware remain unqualified.
