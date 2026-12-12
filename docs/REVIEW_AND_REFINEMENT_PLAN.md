@@ -166,7 +166,7 @@ UVtoolsCmd run mars5-ultra-seed.goo PCBExposure \\
   -o fixture-output.goo
 ```
 
-This is a **source-verified command shape, not a runtime-verified invocation**. Confirm it against `UVtoolsCmd run --help`, the actual installed v7.2.1 build, and a disposable seed before adoption. Keep the output path separate from the seed. The `FileArray` setter constructs `PCBExposureFile(path)` with its default `InvertPolarity=false`; it does not expose per-file polarity in this simple property path. Therefore Excellon polarity must be explicitly tested. If a drill file requires per-file polarity inversion, use a reviewed `.csx`/GUI route that sets each `PCBExposureFile`'s `InvertPolarity`, or another source-supported method. Do not assume the default is correct.
+This is a **source-verified command shape, not a runtime-verified invocation**. Confirm it against `UVtoolsCmd run --help`, the actual installed v7.2.1 build, and a disposable seed before adoption. Keep the output path separate from the seed. The `FileArray` setter constructs `PCBExposureFile(path)` with its default `InvertPolarity=false`; it does not expose per-file polarity in this simple property path. Subsequent v7.2.1 source review established that this default draws Excellon holes black. The current wrapper requires `MergeFiles=true`, which composes the drill after Gerber artwork as subtractive geometry in a shared raster. Only an unusual drill-polarity override would require a reviewed `.csx`/GUI path. The merged output image and effective resist-cure polarity still require verification.
 
 The earlier `run` source also confirms `.cs`/`.csx` scripts are supported and `-o/--output` saves the modified slicer file. Script execution remains a fallback for per-file configuration, but is not required merely to populate the Gerber file list.
 
@@ -177,7 +177,7 @@ The previous handoff understated the supported CLI surface. UVtools issue [#1127
 - `UVtools.Cmd/Symbols/RunCommand.cs`: accepts an operation name/class and repeated `-p property=value`; `-o` selects output.
 - `UVtools.Core/Objects/ReflectionPropertyValue.cs`: repeated properties whose type is `string[]` are collected into an array.
 - `UVtools.Core/Operations/OperationPCBExposure.cs`: `FileArray` maps each path to `PCBExposureFile`; `ValidExtensions` includes Gerber and Excellon.
-- Important limitation: `FileArray` creates each `PCBExposureFile` with its default `InvertPolarity=false`. Per-file Excellon polarity is not configurable through the simple string-array property. Test the actual generated raster; use a script/GUI route if per-file polarity must be changed.
+- Important limitation: `FileArray` creates each `PCBExposureFile` with `InvertPolarity=false`; v7.2.1 draws drill holes black in that default state. The wrapper therefore enforces `MergeFiles=true` for Excellon so the holes subtract from the shared Gerber raster. A non-default per-file polarity override would still require a reviewed script/GUI route.
 
 A candidate, **not yet executed**, invocation is:
 
@@ -241,7 +241,7 @@ Check all of the following using UVtools reopen/parse and exported layer images:
 Compare the Gerber-generated mask to an independently generated reference raster. The existing SVG renderer is a comparison path, not a truth oracle; resolve differences from source coordinates and aperture definitions.
 
 ### Task 5 — automate only after the manual/API path is proven
-1. Replace the unsupported directory-to-`convert` invocations in both Python generators with the runtime-tested `UVtoolsCmd run ... PCBExposure -p FileArray=...` workflow; use a script only where per-file configuration is needed.
+1. The unsupported directory-to-`convert` invocations in both Python generators have been removed; those scripts emit PNG reference rasters only. The source-reviewed native UVtools wrapper and structural tests are in place, but actual operation, seed round-trip and rendered image validation remain blocked by the missing Mars 5 Ultra `.goo` seed.
 2. Add deterministic regression tests for the exact CLI/API invocation, error handling, output existence, parser reopen and raster comparisons. Mock external calls in fast CI only where genuine runtime installation is not practical.
 3. Add a pinned UVtools CI job only after its Linux runtime, assets, licensing and run time are assessed. CI must use a local fixture and must never contact or control a printer.
 4. Keep `--light-off` non-zero settings disabled until verified through supported native properties or a round-trip test. Never edit undocumented binary offsets.
@@ -443,7 +443,7 @@ Updated design:
 - A job manifest now requires one or more explicit `--job-file-function 'Copper,L1,Top'` arguments; repeat the option to request additional exact FileFunction values.
 - Only requested function entries are added as artwork. `Profile` entries are automatically included as board outline, and UVtools must recognize their filename/extension as an outline.
 - Selected entries declaring a negative/non-positive `FilePolarity` are rejected because the wrapper cannot map that metadata to UVtools' per-file polarity property.
-- Unselected solder-mask, paste and legend artwork is excluded by default. Excellon remains a separately supplied positional input and retains the explicit warning about drill polarity.
+- Unselected solder-mask, paste and legend artwork is excluded by default. Excellon remains a separately supplied positional input, and the wrapper requires merged raster composition for its black subtractive geometry.
 - Added tests for explicit copper selection, automatic profile inclusion, negative layer exclusion, unknown selection, and negative-polarity rejection.
 
 

@@ -166,7 +166,7 @@ UVtoolsCmd run mars5-ultra-seed.goo PCBExposure \\
   -o fixture-output.goo
 ```
 
-This is a **source-verified command shape, not a runtime-verified invocation**. Confirm it against `UVtoolsCmd run --help`, the actual installed v7.2.1 build, and a disposable seed before adoption. Keep the output path separate from the seed. The `FileArray` setter constructs `PCBExposureFile(path)` with its default `InvertPolarity=false`; it does not expose per-file polarity in this simple property path. Therefore Excellon polarity must be explicitly tested. If a drill file requires per-file polarity inversion, use a reviewed `.csx`/GUI route that sets each `PCBExposureFile`'s `InvertPolarity`, or another source-supported method. Do not assume the default is correct.
+This is a **source-verified command shape, not a runtime-verified invocation**. Confirm it against `UVtoolsCmd run --help`, the actual installed v7.2.1 build, and a disposable seed before adoption. Keep the output path separate from the seed. The `FileArray` setter constructs `PCBExposureFile(path)` with its default `InvertPolarity=false`; it does not expose per-file polarity in this simple property path. Subsequent v7.2.1 source review established that this default draws Excellon holes black. The current wrapper requires `MergeFiles=true`, which composes the drill after Gerber artwork as subtractive geometry in a shared raster. Only an unusual drill-polarity override would require a reviewed `.csx`/GUI path. The merged output image and effective resist-cure polarity still require verification.
 
 The earlier `run` source also confirms `.cs`/`.csx` scripts are supported and `-o/--output` saves the modified slicer file. Script execution remains a fallback for per-file configuration, but is not required merely to populate the Gerber file list.
 
@@ -177,7 +177,7 @@ The previous handoff understated the supported CLI surface. UVtools issue [#1127
 - `UVtools.Cmd/Symbols/RunCommand.cs`: accepts an operation name/class and repeated `-p property=value`; `-o` selects output.
 - `UVtools.Core/Objects/ReflectionPropertyValue.cs`: repeated properties whose type is `string[]` are collected into an array.
 - `UVtools.Core/Operations/OperationPCBExposure.cs`: `FileArray` maps each path to `PCBExposureFile`; `ValidExtensions` includes Gerber and Excellon.
-- Important limitation: `FileArray` creates each `PCBExposureFile` with its default `InvertPolarity=false`. Per-file Excellon polarity is not configurable through the simple string-array property. Test the actual generated raster; use a script/GUI route if per-file polarity must be changed.
+- Important limitation: `FileArray` creates each `PCBExposureFile` with `InvertPolarity=false`; v7.2.1 draws drill holes black in that default state. The wrapper therefore enforces `MergeFiles=true` for Excellon so the holes subtract from the shared Gerber raster. A non-default per-file polarity override would still require a reviewed script/GUI route.
 
 A candidate, **not yet executed**, invocation is:
 
@@ -297,7 +297,7 @@ PR: [#1 — remains open and draft](https://github.com/HelaFaye/Mars-5-Ultra-PCB
 - The `spring_lockout` variable in `cad/mars5_direct_carriage_platen.scad` was declared disabled but never used. The previous `else lockout_spacers()` branch generated the rigid spring-replacement spacers for every export selector other than `1`, including unknown values. The selector now asserts unless `spring_lockout=true` is explicitly supplied and rejects unsupported selectors.
 - `scripts/validate_cad.py` now treats the platen as a normal export only for mode 1, verifies that lockout mode 2 is rejected by default, verifies that an explicit `spring_lockout=true` render is structurally non-empty, and verifies invalid selector rejection. This validates CAD export gating only; it does not authorize installation or prove fit/load capacity.
 - The former SVG and native-coupon scripts called an unsupported PNG-directory-to-`.goo` conversion path. They now generate PNG reference rasters only and explicitly identify them as non-printer files.
-- Added `scripts/gerber_to_mars5_goo.py`, which constructs the source-reviewed UVtools v7.2.1 `run ... PCBExposure` command with repeated `FileArray` properties. It preserves the seed by requiring a separate, non-existing output path, validates supported input extensions and outline requirements, and offers dry-run command inspection. It warns when Excellon files are present because `FileArray` creates entries with `InvertPolarity=false`.
+- Added `scripts/gerber_to_mars5_goo.py`, which constructs the source-reviewed UVtools v7.2.1 `run ... PCBExposure` command with repeated `FileArray` properties. It preserves the seed by requiring a separate, non-existing output path, validates supported input extensions and outline requirements, and offers dry-run command inspection. It requires `MergeFiles=true` for Excellon and reports the expected black subtractive composition; the underlying `FileArray` entry default remains `InvertPolarity=false`.
 - Added tests for outline detection, required artwork/outline, supported extensions, duplicate inputs, immutable seed/output separation, overwrite refusal and exact repeated-property command construction.
 
 ### Verification boundary and remaining blocker
