@@ -47,6 +47,7 @@ def test_pump_candidate_reports_concentric_clearances_and_axial_retention_window
     assert_close(audit.cover_aperture_radius_mm, 9.0)
     assert_close(audit.potential_plate_to_cover_capture_overlap_mm, 12.5)
     assert_close(audit.axial_position_window_width_mm, 0.95)
+    assert_close(audit.minimum_cover_stop_standoff_mm, 0.15)
     assert any(
         "no positive axial locating/retaining feature is modeled" in assumption
         for assumption in audit.assumptions

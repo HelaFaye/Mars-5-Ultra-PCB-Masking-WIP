@@ -265,3 +265,6 @@ The current stator, rotor and cover are independent exports with no documented a
 
 
 | Candidate axial-stop constraint | STATIC AUDIT / CI REPORT | A cover stop at the open-face z=0 datum needs at least 0.15 mm standoff to keep rotor position inside the axial bearing/channel fit interval; actual locator/retention is NOT DESIGNED |
+
+
+| Minimum cover-stop standoff | REGRESSION TEST ADDED | Confirms the source-derived 0.15 mm lower-bound requirement; still not a designed/qualified locator |

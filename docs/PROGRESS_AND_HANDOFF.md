@@ -597,3 +597,8 @@ A GitHub-hosted runner began returning HTTP 403 for the configured Microsoft Ubu
 ### Pump axial stop / retention implication
 
 The calculated 0.15–1.10 mm rotor-position window has a practical assembly implication: a cover stop located at the original z=0 open-face datum would allow the rotor plate to descend below the 0.15 mm lower bound, losing full axial bearing coverage of the 4.3 mm tube channel. A cover-based stop would need at least 0.15 mm of standoff in this coordinate hypothesis, or the assembly needs a different positive axial locator. The candidate midpoint alone does not hold the rotor in place. The audit reports this minimum standoff, and CI runs the audit as a standalone report after pytest.
+
+
+### Pump axial-stop bound is directly tested
+
+Added an explicit tolerance-based assertion that `minimum_cover_stop_standoff_mm` is 0.15 mm for the current source parameter set. CI's standalone audit step also prints this value and the `NOT QUALIFIED` banner, so the candidate doesn't silently become a recommended assembly.
