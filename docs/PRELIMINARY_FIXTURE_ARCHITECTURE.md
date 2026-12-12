@@ -222,6 +222,7 @@ The first geometry study is in `cad/mars5_pcb_carrier_cassette.scad`. It models 
 - three underside support shelves intended to form Datum A;
 - two fixed left-edge locator shoulders for Datum B and one near-edge shoulder for Datum C;
 - three separate top-edge retention clips that overlap only the declared edge keepout;
+- two B-edge and one C-edge side-preload bore locations, with visual-only pusher placeholders in the assembly preview;
 - a transparent/example board body for visual review.
 
 ### Explicit example inputs
@@ -236,8 +237,10 @@ The first geometry study is in `cad/mars5_pcb_carrier_cassette.scad`. It models 
 | Support shelf overlap | 6.0 mm | ASSUMPTION |
 | Clip overlap | 1.5 mm | ASSUMPTION; must remain inside a board-defined inactive edge region |
 | Clip hole | 3.2 mm | Placeholder only; no screw, thread, nut, insert or retention load has been selected |
+| Side-pusher bores | 3 × 3.2 mm | Bore placeholders only; no thread/insert/screw has been selected |
+| Pusher contact pads | 4.0 mm visual diameter | Visualization only; no material, compliance or contact force is defined |
 
-These defaults are chosen to make an adjustable concept drawable and testable in CAD. They are not a candidate production board specification and must be replaced from the exact PCB drawing. The three support shelves provide the intended primary plane in the model, but physical board flatness and load distribution remain untested. The fixed B/C shoulders locate in-plane, but no compliant lateral preload/pusher mechanism is yet designed; this is an explicit open item, not an assumed zero-gap fit.
+These defaults are chosen to make an adjustable concept drawable and testable in CAD. They are not a candidate production board specification and must be replaced from the exact PCB drawing. The three support shelves provide the intended primary plane in the model, but physical board flatness and load distribution remain untested. The fixed B/C shoulders locate in-plane. The concept CAD now has two opposing B-edge pusher bores and one C-edge pusher bore. Their 3.2 mm nominal bores and 4.0 mm visual contact pads are placeholders only: no thread, insert, screw, compliant shoe, installation method, contact material or force has been selected. They are not evidence of a working preload mechanism.
 
 The printer adapter A is intentionally absent. K's outer perimeter is reserved as a future dock datum region, but there is no defined clamp, fastener pattern, build-plate contact surface, allowable load, or Z offset.
 

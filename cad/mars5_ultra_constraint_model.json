@@ -540,13 +540,24 @@
       "clip_fastener_hole_diameter": {
         "value": 3.2,
         "evidence": "PLACEHOLDER_ONLY"
+      },
+      "pusher_bore_diameter": {
+        "value": 3.2,
+        "evidence": "PLACEHOLDER_ONLY",
+        "note": "Clearance-bore representation only; no thread, insert or screw selected."
+      },
+      "pusher_contact_pad_diameter": {
+        "value": 4,
+        "evidence": "PLACEHOLDER_ONLY",
+        "note": "Visual contact-pad placeholder; contact material and load are not defined."
       }
     },
     "limits": [
       "No real PCB outline, copper keepout, edge plating, component envelope or thickness is established.",
       "No retention force, clip fastener/thread/nut, clamp force, material, print orientation or strength is qualified.",
       "No build-plate adapter, printer datum, Z offset, vat/LCD clearance or motion envelope is modelled.",
-      "CAD exports are classified PRELIMINARY-CONCEPT and are not fabrication or installation files."
+      "CAD exports are classified PRELIMINARY-CONCEPT and are not fabrication or installation files.",
+      "Three side-preload bores are concept placeholders only; no screw, insert, compliant contact pad, torque or allowable board-edge force is selected."
     ]
   }
 }

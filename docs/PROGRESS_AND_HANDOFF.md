@@ -764,7 +764,7 @@ No new fabrication geometry, printer measurements, hardware tests or process qua
 
 ## Parametric cassette concept CAD — 2026-12-11
 
-Added `cad/mars5_pcb_carrier_cassette.scad` as an adjustable geometry study for cassette K. It contains a perimeter ring, three separated support shelves intended as Datum A, two fixed left-edge B locator shoulders, one near-edge C locator shoulder, and three separate removable top-edge retention clips. The model includes a transparent/example PCB only in the `export_part=0` assembly preview. The existing CAD CI compiles and checks the cassette frame and clip-set exports.
+Added `cad/mars5_pcb_carrier_cassette.scad` as an adjustable geometry study for cassette K. It contains a perimeter ring, three separated support shelves intended as Datum A, two fixed left-edge B locator shoulders, one near-edge C locator shoulder, three separate removable top-edge retention clips, and three horizontal side-pusher bore locations (two for B preload, one for C preload). The model includes a transparent/example PCB only in the `export_part=0` assembly preview. The existing CAD CI compiles and checks the cassette frame and clip-set exports.
 
 Example defaults:
 - 70 × 50 mm board outline inherited from an earlier exploratory concept input; not the actual target PCB.
@@ -772,10 +772,10 @@ Example defaults:
 - 0.35 mm wall clearance, 5 mm edge keepout, 10 mm frame border, 6 mm shelf overlap, 1.5 mm clip overlap, and 3.2 mm placeholder clip holes.
 All are concept parameters or assumptions, not verified dimensions or manufacturing specifications. The document records each value and its evidence state.
 
-The CAD validator now classifies every cassette export as `PRELIMINARY-CONCEPT`, even when the mesh is watertight. It expects one component for the frame and three independent clip bodies. No manufacturing release is implied. The new file does not model a PCB pusher/preload mechanism or printer-side adapter. The constraint manifest records its path as `concept_model_path` but retains the geometry input status as missing; this does not reduce the 18 fit-input gaps.
+The CAD validator now classifies every cassette export as `PRELIMINARY-CONCEPT`, even when the mesh is watertight. It expects one component for the frame and three independent clip bodies. No manufacturing release is implied. The new file models only the pusher bore locations and visual pusher placeholders; no actual screw, insert, contact shoe, preload force or printer-side adapter is selected. The constraint manifest records its path as `concept_model_path` but retains the geometry input status as missing; this does not reduce the 18 fit-input gaps.
 
 Open design issues before any bench prototype:
-1. Define a low-force lateral preload mechanism against B/C without over-constraining or bowing the board.
+1. Select a screw/insert and compliant contact-shoe design for the three pusher bores; characterize edge force so the PCB is seated without over-constraint or bowing.
 2. Reconcile actual copper, edge plating, components and safe clamp keepout with the clip contact locations.
 3. Select a clip fastener/retention method and material from load, cleaning and process requirements.
 4. Design the independent bench cradle and catch/containment tray.

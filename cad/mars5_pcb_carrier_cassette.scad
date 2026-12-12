@@ -32,6 +32,8 @@ datum_contact_width_mm = 5.0; // CONCEPT PARAMETER; B/B/C fixed stop blocks
 clip_lip_mm = 1.5;             // ASSUMPTION; clip overlap into edge keepout
 clip_width_mm = 10.0;
 clip_fastener_hole_d_mm = 3.2; // PLACEHOLDER ONLY; no fastener/thread selected
+pusher_bore_d_mm = 3.2; // PLACEHOLDER ONLY; bore is not a selected thread/insert
+pusher_tip_d_mm = 4.0; // PLACEHOLDER ONLY; replace with a non-damaging contact shoe
 clip_vertical_gap_mm = 0.25;   // ASSUMPTION; retention play, not clamp preload
 clip_thickness_mm = 2.0;
 
@@ -61,6 +63,8 @@ assert(support_overlap_mm > 0 && support_pad_width_mm > 0,
        "support shelf dimensions must be positive");
 assert(clip_lip_mm > 0 && clip_lip_mm <= edge_keepout_mm,
        "clip_lip_mm must remain within the declared edge keepout");
+assert(pusher_bore_d_mm > 0, "pusher_bore_d_mm must be positive");
+assert(pusher_tip_d_mm > pusher_bore_d_mm, "pusher tip placeholder must exceed bore diameter");
 assert(clip_vertical_gap_mm >= 0, "clip_vertical_gap_mm cannot be negative");
 assert(clip_thickness_mm > 0, "clip_thickness_mm must be positive");
 
@@ -90,6 +94,22 @@ module frame_ring() {
                board_height_mm / 2 + board_xy_clearance_mm
                + frame_border_mm * 0.65, -0.1])
       cylinder(d = clip_fastener_hole_d_mm, h = rail_height + 0.2);
+
+    // Two B-preload bores face the left datum edge from the right rail.
+    for (y_pos = [-board_height_mm / 4, board_height_mm / 4])
+      translate([board_width_mm / 2 + board_xy_clearance_mm
+                 + frame_border_mm / 2,
+                 y_pos, board_support_z + board_thickness_mm / 2])
+        rotate([0, 90, 0])
+          cylinder(d = pusher_bore_d_mm, h = frame_border_mm + 1.0, center = true);
+
+    // One C-preload bore faces the near datum from the far rail.
+    translate([0,
+               board_height_mm / 2 + board_xy_clearance_mm
+               + frame_border_mm / 2,
+               board_support_z + board_thickness_mm / 2])
+      rotate([90, 0, 0])
+        cylinder(d = pusher_bore_d_mm, h = frame_border_mm + 1.0, center = true);
   }
 }
 
@@ -196,10 +216,33 @@ module board_placeholder() {
       cube([board_width_mm, board_height_mm, board_thickness_mm]);
 }
 
+module pusher_placeholders() {
+  // Visualization only. The bore diameter is not a chosen screw/thread.
+  // The tip pads represent contact locations, not material or force models.
+  z_mid = board_support_z + board_thickness_mm / 2;
+  color([0.65, 0.67, 0.70]) {
+    for (y_pos = [-board_height_mm / 4, board_height_mm / 4]) {
+      translate([board_width_mm / 2, y_pos, z_mid])
+        rotate([0, 90, 0])
+          cylinder(d = pusher_tip_d_mm, h = 1.0);
+      translate([board_width_mm / 2 + 1.0, y_pos, z_mid])
+        rotate([0, 90, 0])
+          cylinder(d = pusher_bore_d_mm * 0.75, h = frame_border_mm + 1.0);
+    }
+    translate([0, board_height_mm / 2, z_mid])
+      rotate([90, 0, 0])
+        cylinder(d = pusher_tip_d_mm, h = 1.0);
+    translate([0, board_height_mm / 2 + 1.0, z_mid])
+      rotate([90, 0, 0])
+        cylinder(d = pusher_bore_d_mm * 0.75, h = frame_border_mm + 1.0);
+  }
+}
+
 module assembly_preview() {
   color([0.75, 0.78, 0.82]) cassette_frame();
   board_placeholder();
   color([0.90, 0.62, 0.18]) retention_clip_set();
+  pusher_placeholders();
 }
 
 if (export_part == 0) {
