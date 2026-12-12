@@ -115,7 +115,7 @@ The first physical sequence is:
 2. Seat the dry PCB against A/B/C in K and verify all contacts without applying resist.
 3. Fit the passive edge-retention clips and confirm that the board cannot fall out when K is safely inverted by hand on the bench.
 4. Apply and characterize the resist only in the isolated bench setup; the film thickness, dispense volume, cure state and cleaner remain process-development variables, not design constants.
-5. Invert K in CR; inspect for board slip, film disturbance and contamination.
+5. Lift K completely out of CR, manually invert the cassette on the bench, then reseat it on the same three pads; inspect for board slip, film disturbance and contamination. CR is not a turnover mechanism.
 6. Dock K to A on the removed factory build plate for bench fit checks. Only after that passes may a separate, owner-authorized static printer-envelope review be planned.
 7. Keep top and bottom artwork as separate single-side jobs. A second side requires manual unload, board reversal and a fresh datum check; the powered flipper remains disabled.
 
