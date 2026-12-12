@@ -230,10 +230,10 @@ module pusher_placeholders() {
           cylinder(d = pusher_bore_d_mm * 0.75, h = frame_border_mm + 1.0);
     }
     translate([0, board_height_mm / 2, z_mid])
-      rotate([90, 0, 0])
+      rotate([-90, 0, 0])
         cylinder(d = pusher_tip_d_mm, h = 1.0);
     translate([0, board_height_mm / 2 + 1.0, z_mid])
-      rotate([90, 0, 0])
+      rotate([-90, 0, 0])
         cylinder(d = pusher_bore_d_mm * 0.75, h = frame_border_mm + 1.0);
   }
 }
