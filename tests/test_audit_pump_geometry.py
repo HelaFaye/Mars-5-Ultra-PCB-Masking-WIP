@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import math
 import sys
 from pathlib import Path
 
@@ -12,26 +13,30 @@ sys.modules[spec.name] = module
 spec.loader.exec_module(module)
 
 
+def assert_close(actual, expected):
+    assert math.isclose(actual, expected, rel_tol=0.0, abs_tol=1e-9)
+
+
 def test_pump_parameters_are_read_from_source_and_axial_interval_is_feasible():
     audit = module.audit_pump()
-    assert audit.rotor_z_offset_min_mm == 0.15
-    assert audit.rotor_z_offset_max_mm == 1.1
-    assert audit.candidate_rotor_z_offset_mm == 0.625
+    assert_close(audit.rotor_z_offset_min_mm, 0.15)
+    assert_close(audit.rotor_z_offset_max_mm, 1.1)
+    assert_close(audit.candidate_rotor_z_offset_mm, 0.625)
 
 
 def test_candidate_balances_bearing_and_cover_clearances_without_web_overlap():
     audit = module.audit_pump()
-    assert audit.rotor_plate_to_cover_clearance_mm == 0.625
-    assert audit.bearing_pin_to_stator_web_clearance_mm == 0.475
-    assert audit.bearing_channel_fit_margin_mm == 0.475
-    assert audit.bearing_channel_center_misalignment_mm == 0.875
+    assert_close(audit.rotor_plate_to_cover_clearance_mm, 0.625)
+    assert_close(audit.bearing_pin_to_stator_web_clearance_mm, 0.475)
+    assert_close(audit.bearing_channel_fit_margin_mm, 0.475)
+    assert_close(audit.bearing_channel_center_misalignment_mm, 0.875)
 
 
 def test_pump_radial_occlusion_and_bearing_clearance_are_explicitly_derived():
     audit = module.audit_pump()
-    assert audit.roller_to_stator_radial_gap_mm == 1.75
-    assert audit.tube_od_minus_radial_gap_mm == 2.25
-    assert audit.bearing_pin_diametral_clearance_mm == 0.15
+    assert_close(audit.roller_to_stator_radial_gap_mm, 1.75)
+    assert_close(audit.tube_od_minus_radial_gap_mm, 2.25)
+    assert_close(audit.bearing_pin_diametral_clearance_mm, 0.15)
 
 
 def test_expression_reader_rejects_arbitrary_code(tmp_path):
