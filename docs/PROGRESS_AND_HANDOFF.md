@@ -428,3 +428,8 @@ Added safe expansion of one standard KiCad/Gerber `.gbrjob` manifest in `scripts
 - Excellon files remain explicit separate positional inputs because the archived Qwicktrace job manifest does not list its `.drl` file.
 - Absolute paths, drive-qualified paths, parent traversal, project-root escapes, multiple job manifests, malformed JSON and empty/malformed file lists are rejected.
 - Tests use the archived Qwicktrace Exposure-control job plus its metric Excellon file, and negative path-traversal fixtures. UVtools execution and GOO generation remain blocked by the missing Mars 5 Ultra seed.
+
+
+### CI correction note — Gerber Job File input order
+
+The first hosted run after adding `.gbrjob` expansion caught that `validate_inputs()` was still applying its pre-existing extension check to the raw argument list before calling the new expander. Result: the real archived .gbrjob fixture and two path-security tests failed early with “Unsupported PCBExposure input extension”; the helper itself was not reached. The validator now expands manifests before checking the resolved individual Gerber/Excellon extensions. The failed test run is preserved as evidence; verification is pending on the corrected commit.

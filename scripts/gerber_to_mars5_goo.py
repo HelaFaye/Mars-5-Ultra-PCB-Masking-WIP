@@ -81,12 +81,20 @@ def expand_gbrjob_inputs(inputs: list[Path]) -> list[Path]:
 
 def validate_inputs(seed: Path, gerber_files: list[Path], output: Path, anchor: str) -> tuple[Path, list[Path], Path]:
     seed = seed.expanduser().resolve()
-    files = [item.expanduser().resolve() for item in gerber_files]
+    raw_files = [item.expanduser().resolve() for item in gerber_files]
     output = output.expanduser().resolve()
     if seed.suffix.lower() != ".goo" or not seed.is_file():
         raise ValueError(f"Seed must be an existing Mars 5 Ultra .goo file: {seed}")
+    if not raw_files:
+        raise ValueError("Provide at least one Gerber/Excellon artwork file or a non-empty .gbrjob manifest")
+
+    # Expand the manifest before enforcing PCBExposure's image/drill extensions.
+    # This keeps .gbrjob metadata out of the FileArray and validates every
+    # resolved referenced path below.
+    files = expand_gbrjob_inputs(raw_files)
     if not files:
-        raise ValueError("Provide at least one Gerber/Excellon artwork file")
+        raise ValueError("Gerber Job File did not resolve to any Gerber/Excellon inputs")
+    files = [item.resolve() for item in files]
     if len(set(files)) != len(files):
         raise ValueError("Duplicate Gerber/Excellon inputs are not allowed")
     for item in files:
@@ -107,7 +115,6 @@ def validate_inputs(seed: Path, gerber_files: list[Path], output: Path, anchor: 
     if output.exists():
         raise FileExistsError(f"Output already exists; choose a new path: {output}")
     return seed, files, output
-
 
 def build_command(executable: str, seed: Path, gerber_files: list[Path], output: Path, *,
                   anchor: str = "TopLeft", layer_height_mm: float | None = None,
