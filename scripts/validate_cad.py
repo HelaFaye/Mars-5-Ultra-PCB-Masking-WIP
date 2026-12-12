@@ -22,14 +22,22 @@ EXPORTS = {
     "nema17_peristaltic_pump.scad": (1, 2, 3),
 }
 
-# The two explicit multi-body exports are design-intent exceptions.
-# Counts confirmed from OpenSCAD 2021.01 STL output. Multi-component entries
-# are tracked as existing design states, not approved assembly configurations.
+# Multi-component counts are observed from OpenSCAD 2021.01 output. They are
+# explicit expected states, not approvals that the parts are assembled or usable.
 EXPECTED_COMPONENTS = {
     ("mars5_carriage_flipper.scad", 1): 2,  # yoke export contains two disconnected islands
     ("mars5_carriage_flipper.scad", 3): 2,  # combined exploratory export is not a 3-body assembly
     ("mars5_side_station_enclosure.scad", 1): 4,  # enclosure source documents separate internal/external bodies
     ("mars5_direct_carriage_platen.scad", 2): 4,  # opt-in lockout mode: four independent sleeves
+}
+
+KNOWN_COMPONENT_NOTICES = {
+    ("mars5_carriage_flipper.scad", 1):
+        "KNOWN DEFECT / NOT FOR FABRICATION: pivot block and carriage plate are disconnected by a 39 mm X gap",
+    ("mars5_carriage_flipper.scad", 3):
+        "KNOWN DEFECT / NOT FOR FABRICATION: fork joins pivot block but carriage plate remains disconnected",
+    ("mars5_side_station_enclosure.scad", 1):
+        "UNQUALIFIED ASSEMBLY: pump pod and two internal supports are separate bodies with no verified fastening",
 }
 VERTEX_TOLERANCE_MM = 1e-5
 DEGENERATE_CROSS_SQUARED_LIMIT = 1e-24
@@ -301,13 +309,17 @@ def main() -> int:
                         }
                         for component in stats.components
                     ])
+                notice = KNOWN_COMPONENT_NOTICES.get((filename, mode))
+                status = "KNOWN-ISSUE" if notice else "PASS"
                 print(
-                    f"PASS {filename} export_part={mode}: {stats.triangles} triangles; "
+                    f"{status} {filename} export_part={mode}: {stats.triangles} triangles; "
                     f"{stats.connected_components} component(s); watertight; "
                     f"orientation conflicts={stats.orientation_conflicts}; "
                     f"bounds min={stats.bounds_min}, max={stats.bounds_max}"
                     f"{component_detail}"
                 )
+                if notice:
+                    print(f"  REVIEW REQUIRED: {notice}")
 
         # Rigid spring-replacement spacers must fail closed by default.
         guarded_source = ROOT / "cad" / "mars5_direct_carriage_platen.scad"

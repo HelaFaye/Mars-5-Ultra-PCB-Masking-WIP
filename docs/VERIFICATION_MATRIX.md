@@ -241,3 +241,13 @@ Bounds are model-space millimetres. Component counts, watertightness and bounds 
 | Rotor / stator channel centre Z | 6.0 / 6.5 mm; 0.5 mm local-frame offset | No assembly transform; model before changing parts |
 | Rotor plate / stator floor | 2.5 mm plate at Z=0–2.5; 3 mm floor web outside Ø23.2 mm bore | Naive same-origin interference; actual relative orientation/position unresolved |
 | Pump operation / fluid delivery | NOT TESTED | Requires actual tube/bearing/motor specs, isolated assembly, measured flow/torque, safety review |
+
+
+## CAD report classification — 2026-12-11
+
+| Export state | CI label | Meaning |
+|---|---|---|
+| Expected single watertight body | PASS | Static mesh checks passed; still not a fit/strength qualification |
+| Flipper yoke / combined | KNOWN-ISSUE | Watertight islands but disconnected mounting plate; explicitly NOT FOR FABRICATION |
+| Side-station enclosure main body | KNOWN-ISSUE | Multiple body assembly has no verified fastening; assembly not qualified |
+| Explicit platen lockout spacers | PASS (EXPLICIT OPT-IN ONLY) | Four watertight sleeves, still denied by default |

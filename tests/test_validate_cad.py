@@ -114,3 +114,7 @@ def test_expected_multi_component_exports_are_explicitly_documented():
     assert module.EXPECTED_COMPONENTS[("mars5_carriage_flipper.scad", 3)] == 2
     assert module.EXPECTED_COMPONENTS[("mars5_side_station_enclosure.scad", 1)] == 4
     assert module.EXPECTED_COMPONENTS[("mars5_direct_carriage_platen.scad", 2)] == 4
+
+    assert "KNOWN DEFECT / NOT FOR FABRICATION" in module.KNOWN_COMPONENT_NOTICES[("mars5_carriage_flipper.scad", 1)]
+    assert "KNOWN DEFECT / NOT FOR FABRICATION" in module.KNOWN_COMPONENT_NOTICES[("mars5_carriage_flipper.scad", 3)]
+    assert "UNQUALIFIED ASSEMBLY" in module.KNOWN_COMPONENT_NOTICES[("mars5_side_station_enclosure.scad", 1)]

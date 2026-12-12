@@ -540,3 +540,14 @@ Static arithmetic review of `cad/nema17_peristaltic_pump.scad` (no geometry modi
 - Rotor bearing centre height in its local frame is 6.0 mm; stator tube-channel centre height is 6.5 mm, a 0.5 mm offset.
 - The stator has a 3 mm bottom web outside a Ø23.2 mm centre bore. The rotor plate is 2.5 mm thick at Z=0 and its arms extend beyond that centre bore. Thus a naive same-origin placement intersects the stator bottom web. There is no documented assembly transform/orientation to resolve this.
 - Recorded in `docs/BOM_and_Wiring.md`, `docs/REVIEW_AND_REFINEMENT_PLAN.md`, and `docs/VERIFICATION_MATRIX.md`. Do not bridge/offset parts by guesswork; first make an explicit assembly model with shaft access, bearing retention, cover and tube path. No pump or tubing test has been performed.
+
+
+## CAD status labels — avoid false release signal
+
+The STL validator now distinguishes mesh integrity from assembly readiness in its log:
+- Normal single-body, watertight exports report `PASS`.
+- The flipper yoke and combined export report `KNOWN-ISSUE` with an explicit “NOT FOR FABRICATION” notice. Their exported triangles are watertight, but the mounting plate is not connected to the pivot/arm block.
+- The side-station main enclosure reports `KNOWN-ISSUE` / unqualified assembly because the pod and two supports are separate bodies with no verified fastening.
+- The optional four-spacer platen mode remains a separate explicit opt-in and is not promoted to the default export set.
+
+This is a reporting distinction only; it does not alter CAD geometry or make CI fail on documented unresolved states.
