@@ -93,7 +93,6 @@ def test_archived_qwicktrace_gerber_and_excellon_fixture_is_accepted(tmp_path):
     """Exercise the wrapper's real-file path contract without needing a GOO seed."""
     names = [
         "Exposure-control-F_Cu.gbr",
-        "Exposure-control-B_Cu.gbr",
         "Exposure-control-Edge_Cuts.gbr",
         "Exposure-control.drl",
     ]
@@ -110,11 +109,12 @@ def test_archived_qwicktrace_gerber_and_excellon_fixture_is_accepted(tmp_path):
     assert checked_seed == seed.resolve()
     assert checked_inputs == [path.resolve() for path in inputs]
     assert checked_output == output.resolve()
-    assert module.is_board_outline(inputs[2])
+    assert module.is_board_outline(inputs[1])
     assert inputs[-1].suffix.lower() in module.DRILL_EXTENSIONS
 
     command = module.build_command(
-        "UVtoolsCmd", checked_seed, checked_inputs, checked_output, anchor="TopLeft"
+        "UVtoolsCmd", checked_seed, checked_inputs, checked_output,
+        anchor="TopLeft", merge_files=True,
     )
     file_array_values = [
         arg.removeprefix("FileArray=")
@@ -122,6 +122,7 @@ def test_archived_qwicktrace_gerber_and_excellon_fixture_is_accepted(tmp_path):
         if arg.startswith("FileArray=")
     ]
     assert file_array_values == [str(path.resolve()) for path in inputs]
+    assert "MergeFiles=true" in command
     assert seed.read_bytes() == seed_before
     assert not output.exists()
 

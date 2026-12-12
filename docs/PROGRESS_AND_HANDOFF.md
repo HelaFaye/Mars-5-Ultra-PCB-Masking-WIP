@@ -524,3 +524,8 @@ Pinned UVtools v7.2.1 source review establishes:
 ## Single-side-per-GOO guard — 2026-12-11
 
 The wrapper now rejects mixed top and bottom artwork in one conversion, whether side identity comes from explicit `.gbrjob` FileFunction selections or direct Gerber X2 headers. This prevents a dual-sided fabrication job from silently superimposing both copper sides into one UVtools raster (including when `--merge-files` is required for Excellon subtraction). Added regressions for both the archived Qwicktrace job and direct X2 files. The intended two-sided path remains separate top and bottom GOO outputs with a deliberate manual flip; neither active flipper nor automatic printer sequencing is enabled.
+
+
+### CI follow-up — one-side fixture correction
+
+The first hosted run after adding the mixed-side guard correctly rejected the pre-existing accepted-fixture test because it still supplied both `F_Cu` and `B_Cu` in one invocation. The test has been corrected to model the intended top-side conversion only (top copper + profile + drill) and now also asserts the built command contains `MergeFiles=true`. Separate negative tests cover top+bottom rejection in both .gbrjob selection and direct X2 inputs.
