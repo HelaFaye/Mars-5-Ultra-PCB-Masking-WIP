@@ -153,9 +153,44 @@ The operation exposes properties for:
 
 The operation uses the currently opened `SlicerFile` as its target and rebuilds its layer content. Treat the source `.goo` as a disposable template; never overwrite the only copy of a reference file.
 
-UVtools' `run` command source accepts operation classes and `.cs`/`.csx` scripts, and has an `-o/--output` option. Its scripting interface provides `ScriptInit`, `ScriptValidate`, and `ScriptExecute`, plus access to `SlicerFile` and `Progress`. A C# script that instantiates `OperationPCBExposure(SlicerFile)` is a promising automation route, but it has **not** been executed yet. Check actual CLI help and run a disposable fixture before adopting a command line.
+UVtools v7.2.1 provides a more direct CLI route than the previously proposed custom C# script. `UVtoolsCmd run` accepts an operation class and repeated `-p/--property` arguments. In `OperationPCBExposure`, the public `FileArray` property is a `string[]` adapter over `Files`; its setter creates one `PCBExposureFile` per path. `ReflectionPropertyValue.SetProperties` explicitly gathers repeated values for string-array properties. The UVtools maintainer confirmed this exact usage in [issue #1127](https://github.com/sn4k3/UVtools/issues/1127), then closed the request for a dedicated `pcb-expose` command as not planned because the generic `run` path had shipped:
 
-### GOO seed is an explicit blocker
+```sh
+UVtoolsCmd run mars5-ultra-seed.goo PCBExposure \\
+  -p FileArray=fixture-Edge_Cuts.gko \\
+  -p FileArray=fixture-F_Cu.gtl \\
+  -p LayerHeight=0.05 \\
+  -p ExposureTime=8.0 \\
+  -o fixture-output.goo
+```
+
+This is a **source-verified command shape, not a runtime-verified invocation**. Confirm it against `UVtoolsCmd run --help`, the actual installed v7.2.1 build, and a disposable seed before adoption. Keep the output path separate from the seed. The `FileArray` setter constructs `PCBExposureFile(path)` with its default `InvertPolarity=false`; it does not expose per-file polarity in this simple property path. Therefore Excellon polarity must be explicitly tested. If a drill file requires per-file polarity inversion, use a reviewed `.csx`/GUI route that sets each `PCBExposureFile`'s `InvertPolarity`, or another source-supported method. Do not assume the default is correct.
+
+The earlier `run` source also confirms `.cs`/`.csx` scripts are supported and `-o/--output` saves the modified slicer file. Script execution remains a fallback for per-file configuration, but is not required merely to populate the Gerber file list.
+
+#### Updated CLI integration finding (2026-12-11)
+
+The previous handoff understated the supported CLI surface. UVtools issue [#1127](https://github.com/sn4k3/UVtools/issues/1127) documents the history: the maintainer added a generic `FileArray` reflection property to `OperationPCBExposure`, demonstrated repeated `-p FileArray=...` values with `UVtoolsCmd run`, and closed the dedicated `pcb-expose` request as not planned because the generic mechanism was available. This was confirmed directly against the v7.2.1 source:
+
+- `UVtools.Cmd/Symbols/RunCommand.cs`: accepts an operation name/class and repeated `-p property=value`; `-o` selects output.
+- `UVtools.Core/Objects/ReflectionPropertyValue.cs`: repeated properties whose type is `string[]` are collected into an array.
+- `UVtools.Core/Operations/OperationPCBExposure.cs`: `FileArray` maps each path to `PCBExposureFile`; `ValidExtensions` includes Gerber and Excellon.
+- Important limitation: `FileArray` creates each `PCBExposureFile` with its default `InvertPolarity=false`. Per-file Excellon polarity is not configurable through the simple string-array property. Test the actual generated raster; use a script/GUI route if per-file polarity must be changed.
+
+A candidate, **not yet executed**, invocation is:
+
+```sh
+UVtoolsCmd run mars5-ultra-seed.goo PCBExposure \\
+  -p FileArray=fixture-Edge_Cuts.gko \\
+  -p FileArray=fixture-F_Cu.gtl \\
+  -p LayerHeight=0.05 \\
+  -p ExposureTime=8.0 \\
+  -o fixture-output.goo
+```
+
+Do not use the example exposure value as a process recommendation. The seed's existing machine metadata and the actual intended settings must be reviewed. `Anchor` defaults to `TopLeft`; include a board outline when using that anchor. This command shape is source-reviewed only and still requires runtime validation against the installed v7.2.1 CLI.
+
+## GOO seed is an explicit blocker
 
 No validated Mars 5 Ultra `.goo` golden fixture is currently present in this project tree. UVtools v7.2.1 contains both legacy `GooFile` and `GooV5File` implementations; source recognition of a machine name containing "Mars 5 Ultra" is not proof of the correct version/header/parameters for an output file.
 
@@ -169,9 +204,10 @@ Record the exact format version, machine name, resolution, display dimensions, d
 
 ### Task 1 — establish a valid UVtools seed and runtime
 1. Install UVtools v7.2.1 in an isolated development environment; verify the release asset checksum.
-2. Record `UVtoolsCmd --core-version`, `UVtoolsCmd --help`, `UVtoolsCmd run --help`, and relevant supported format output.
+2. Record `UVtoolsCmd --core-version`, `UVtoolsCmd --help`, `UVtoolsCmd run --help`, and relevant supported format output. Confirm the `PCBExposure` operation name and repeated `-p FileArray=...` syntax.
 3. Establish a valid Mars 5 Ultra GOO seed and document where it came from, format version and metadata.
 4. Open/save/reopen the seed with UVtools v7.2.1 without modifying it; record parser output and SHA before/after. Determine expected metadata changes.
+5. Run the `PCBExposure` operation on a disposable copy using the `FileArray` command shape above. Verify output parser reopen and layer images. Test Excellon polarity separately; `FileArray` creates entries with `InvertPolarity=false`.
 
 ### Task 2 — build a deterministic Gerber fixture
 1. Create a small KiCad test board with a rectangular `Edge_Cuts` outline, asymmetric fiducials, copper pads/tracks, deliberate gaps, drill hits and distinctive top/bottom features.
@@ -180,7 +216,7 @@ Record the exact format version, machine name, resolution, display dimensions, d
 4. Preserve original KiCad project and all raw Gerber/Excellon files as test inputs; do not retain only screenshots or rendered findings.
 
 ### Task 3 — execute UVtools PCB Exposure on a disposable seed
-1. Test the operation in UVtools GUI first, or create a reviewed C# script using the v7.2.1 scripting API.
+1. Prefer the source-supported `UVtoolsCmd run <seed> PCBExposure -p FileArray=...` route for ordinary file lists. Use the GUI or a reviewed `.csx` script when per-file settings such as Excellon `InvertPolarity` are required.
 2. Add board outline and artwork together; set an explicit anchor and measured/declared offsets. Check the operation's `FlipVertically` default and the seed's `DisplayMirror` before applying any mirror. Avoid double-flipping.
 3. Decide whether copper and drill artwork should be separate layers or merged. Set per-file `InvertPolarity` intentionally for Excellon subtraction; test with known drill hits.
 4. Keep polarity, anti-aliasing and all exposure times explicit. Do not infer a chemistry cure polarity from software conventions.
@@ -201,7 +237,7 @@ Check all of the following using UVtools reopen/parse and exported layer images:
 Compare the Gerber-generated mask to an independently generated reference raster. The existing SVG renderer is a comparison path, not a truth oracle; resolve differences from source coordinates and aperture definitions.
 
 ### Task 5 — automate only after the manual/API path is proven
-1. Replace the unsupported directory-to-`convert` invocations in both Python generators with a tested native operation/script workflow or a separate supported encoder.
+1. Replace the unsupported directory-to-`convert` invocations in both Python generators with the runtime-tested `UVtoolsCmd run ... PCBExposure -p FileArray=...` workflow; use a script only where per-file configuration is needed.
 2. Add deterministic regression tests for the exact CLI/API invocation, error handling, output existence, parser reopen and raster comparisons. Mock external calls in fast CI only where genuine runtime installation is not practical.
 3. Add a pinned UVtools CI job only after its Linux runtime, assets, licensing and run time are assessed. CI must use a local fixture and must never contact or control a printer.
 4. Keep `--light-off` non-zero settings disabled until verified through supported native properties or a round-trip test. Never edit undocumented binary offsets.
