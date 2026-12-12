@@ -11,7 +11,7 @@ suction_cup_d    = 20.5;
 suction_pocket_h = 3.5;
 vac_tube_od      = 3.3;
 vac_port_mode    = "top_vertical";
-spring_lockout   = 0;       // Experimental only; do not install without measured load-path review
+spring_lockout   = false;  // Explicit CAD opt-in only after measured load-path and tramming review.
 lockout_spacer_h = 12.0;    // Assumption: verify height and tramming on actual carriage
 export_part      = 1;       // 1=Vacuum Platen, 2=4x rigid lockout spacers
 $fn = 48;
@@ -78,5 +78,14 @@ module lockout_spacers() {
       }
 }
 
-if (export_part == 1) platen_body();
-else lockout_spacers();
+if (export_part == 1) {
+  platen_body();
+}
+else if (export_part == 2) {
+  assert(spring_lockout == true,
+    "Rigid spring lockout spacers are disabled; set spring_lockout=true only after documented load-path and tramming review.");
+  lockout_spacers();
+}
+else {
+  assert(false, "Unsupported export_part: choose 1 (vacuum platen) or 2 (explicit lockout-spacer opt-in).");
+}

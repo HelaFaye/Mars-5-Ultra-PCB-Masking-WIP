@@ -74,3 +74,16 @@ Do not upgrade any result without reproducible output and preserved evidence.
 UVtools v7.2.1 source confirms the supported headless collection-population path: `UVtoolsCmd run <input-file> PCBExposure -p FileArray=<path> -p FileArray=<path> ... -o <output-file>`. `RunCommand` supports repeated properties; `ReflectionPropertyValue.SetProperties` aggregates repeated values for `string[]`; `OperationPCBExposure.FileArray` converts paths to `PCBExposureFile` entries. The maintainer documented the same command shape in [issue #1127](https://github.com/sn4k3/UVtools/issues/1127), closing the dedicated subcommand request because `run` supports it.
 
 This is source-level evidence only. No seed or generated GOO has been runtime-tested. `FileArray` creates entries with default `InvertPolarity=false`; per-file Excellon polarity is a separate unresolved test/configuration requirement.
+
+
+## Follow-up verification — 2026-12-11
+
+| Area | Updated result | Evidence / remaining boundary |
+|---|---|---|
+| Carriage spring-lockout CAD export | DEFAULT DENIED; explicit CAD-only opt-in render checked locally | `spring_lockout` is now enforced by an OpenSCAD assertion; unsupported export selectors also fail. OpenSCAD 2021.01 temporary-copy check: expected default assertion; explicit opt-in emitted a 392-triangle STL. Hosted CI must re-run the committed validator. No fit, load, spring replacement, or tramming qualification. |
+| CAD validator | Regression checks added | `scripts/validate_cad.py` will test normal exports, default lockout rejection, explicit override geometry, and invalid selector rejection. |
+| SVG / calibration raster generators | PNG reference-only | Unsupported PNG-directory-to-GOO conversion calls removed. PNG output is not a printer file. |
+| Native UVtools Gerber/Excellon wrapper | SOURCE-REVIEWED / STRUCTURALLY TESTED; NOT RUNTIME-VERIFIED | `scripts/gerber_to_mars5_goo.py` builds repeated `FileArray` CLI properties, preserves seed, refuses overwrite, and validates outline/artwork. Requires actual Mars 5 Ultra seed and UVtools v7.2.1 runtime verification. Excellon per-file polarity remains unresolved. |
+| Mars 5 Ultra GOO parser / round-trip | BLOCKED | No golden seed in repository or conversation attachment. Obtain the manufacturer-supplied USB `printing test` file, record provenance and SHA-256, and use a disposable copy. |
+
+No printer, firmware, motion, vacuum, resin, UV exposure, upload, or chemical process test was performed in this follow-up.

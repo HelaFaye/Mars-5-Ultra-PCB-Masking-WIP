@@ -9,12 +9,12 @@ The supplied refined archive is the implementation baseline. It is not a validat
 ## Current state
 
 - The original lid-tube grommet generated empty geometry; its profile has been repaired and both export modes now render non-empty STL locally.
-- Lockout spacer positions have been corrected to the nominal four-post coordinates, but all physical dimensions remain assumptions and rigid spring replacement remains disabled.
+- Lockout spacer positions are corrected to the nominal four-post coordinates. Their CAD export is now blocked by default and requires an explicit `-D spring_lockout=true` review override; that override does not authorize installation. All physical dimensions remain assumptions.
 - The flipper is an incomplete mechanical concept; keep it disabled.
 - The vat-mounted registration frame and carriage platen are not a unified assembly; board-transfer datums remain unimplemented. Characterize the Mars 5 Ultra's factory tilt-release before considering any additional vat mechanism.
 - Canonical firmware is a non-actuating, network-free compile baseline. The original firmware is archived and unsafe; do not build or flash it.
 - The SDCP utility is local-only metadata preflight. It does not contact, upload to, start, or monitor a printer.
-- The SVG raster path is unit-tested, but no valid `.goo` output has been demonstrated. The current scripts' folder-to-`UVtoolsCmd convert` invocation is not supported by inspected UVtools v7.2.1. The source-supported replacement is `UVtoolsCmd run <seed> PCBExposure -p FileArray=...`; runtime validation and a Mars 5 Ultra seed are still outstanding. The manufacturer first-print guide references a `printing test` GOO file on the supplied USB as a candidate seed source.
+- `scripts/kicad_to_mars5_goo.py` and `scripts/generate_native_cal_goo.py` now produce PNG reference rasters only; they do not claim to encode `.goo`. `scripts/gerber_to_mars5_goo.py` wraps the source-reviewed UVtools v7.2.1 `UVtoolsCmd run <seed> PCBExposure -p FileArray=...` path for actual Gerber/Excellon files. It has structural tests, but no runtime-verified output exists until a valid Mars 5 Ultra seed is supplied. The manufacturer first-print guide references a `printing test` GOO file on the supplied USB as a candidate seed source.
 - Automated tests and GitHub Actions cover Python checks, CAD export generation, and PlatformIO compilation; the exact SuperMini board and physical behavior remain unqualified.
 
 See the [refinement plan](docs/REVIEW_AND_REFINEMENT_PLAN.md), [verification matrix](docs/VERIFICATION_MATRIX.md), and [progress/handoff](docs/PROGRESS_AND_HANDOFF.md).
@@ -25,7 +25,7 @@ See the [refinement plan](docs/REVIEW_AND_REFINEMENT_PLAN.md), [verification mat
 - `firmware/platformio/` — canonical ESP32-S3 non-actuating PlatformIO baseline.
 - `firmware/archive/` — unsafe historical firmware snapshot; do not build or flash.
 - `firmware/resin_and_vac_webui.ino` — deprecated Arduino entry point that directs builds to PlatformIO.
-- `scripts/` — KiCad SVG conversion, calibration coupon generation, local-only printer-file preflight and CAD validation.
+- `scripts/` — KiCad SVG/reference-raster preparation, calibration coupon PNG generation, native UVtools Gerber-to-GOO wrapper, local-only printer-file preflight and CAD validation.
 - `docs/` — BOM, engineering plan, progress/handoff and evidence records.
 
 ## Safe development workflow
@@ -38,7 +38,7 @@ See the [refinement plan](docs/REVIEW_AND_REFINEMENT_PLAN.md), [verification mat
 
 ## Tooling
 
-Python raster tests use Pillow and `rsvg-convert`. UVtools v7.2.1 has been source-reviewed for the native Gerber/Excellon `PCBExposure` operation and its repeated `FileArray` CLI property, but runtime installation, `.goo` seed creation, operation execution and round-trip validation remain outstanding. The simple `FileArray` path defaults each file's `InvertPolarity` to false. Do not treat the present PNG-to-GOO invocation as functional. CAD validation uses OpenSCAD. Firmware compilation uses PlatformIO. The current generic ESP32-S3 board setting is provisional and must be reconciled with the exact SuperMini board revision before hardware use.
+Python raster tests use Pillow and `rsvg-convert`. UVtools v7.2.1 has been source-reviewed for the native Gerber/Excellon `PCBExposure` operation and its repeated `FileArray` CLI property. A new wrapper constructs that command without modifying its seed and warns that Excellon `InvertPolarity` defaults false. Runtime installation, a valid `.goo` seed, operation execution and round-trip validation remain outstanding. The two raster generators output PNG references only, not printer files. CAD validation uses OpenSCAD. Firmware compilation uses PlatformIO. The current generic ESP32-S3 board setting is provisional and must be reconciled with the exact SuperMini board revision before hardware use.
 
 Record exact tool versions and commands in CI and handoff notes. A tool being available in a developer environment is not evidence that the target hardware works.
 

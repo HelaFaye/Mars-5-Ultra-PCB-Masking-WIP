@@ -1,5 +1,6 @@
+"""Generate an LCD-sized calibration-coupon PNG reference; this does not encode .goo files."""
 #!/usr/bin/env python3
-import argparse, math, shutil, subprocess, tempfile
+import argparse, math
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -46,34 +47,11 @@ def draw_coupon(draw, origin_x, origin_y, zone_num):
         draw.rectangle([blk_x0 + mm_to_px(0.5), gap_y, blk_x1 - mm_to_px(0.5), gap_y + g_px - 1], fill=0)
         gap_y += g_px + mm_to_px(0.55)
 
-def uvtools_command() -> str:
-    for name in ("UVtoolsCmd", "uvtools"):
-        found = shutil.which(name)
-        if found:
-            return found
-    raise RuntimeError("UVtools CLI not found; install a supported UVtoolsCmd build and record its version")
-
-def build_calibration_canvas(zones: int = 6, y_offset_mm: float = 6.0):
-    """Build the full LCD-sized coupon image without invoking UVtools."""
-    if zones not in (4, 6, 8):
-        raise ValueError("zones must be one of 4, 6, or 8")
-    if not math.isfinite(y_offset_mm) or y_offset_mm < 0 or y_offset_mm > (LCD_HEIGHT_PX * PIXEL_MM - 18.0):
-        raise ValueError("y_offset_mm places the 18 mm coupon outside the active LCD area")
-    canvas = Image.new("L", (LCD_WIDTH_PX, LCD_HEIGHT_PX), 0)
-    draw = ImageDraw.Draw(canvas)
-    zone_w_px = LCD_WIDTH_PX // zones
-    coupon_w_px = mm_to_px(18.0)
-    origin_y = LCD_HEIGHT_PX - mm_to_px(y_offset_mm + 18.0)
-    for z in range(zones):
-        origin_x = (z * zone_w_px + zone_w_px // 2) - (coupon_w_px // 2)
-        if origin_x < 0 or origin_x + coupon_w_px > LCD_WIDTH_PX:
-            raise ValueError(f"Zone {z + 1} coupon exceeds LCD bounds")
-        draw_coupon(draw, origin_x, origin_y, z + 1)
-    return canvas
-
 def main():
-    parser = argparse.ArgumentParser(description="Generate a one-layer calibration image and convert it to Mars 5 Ultra .goo")
-    parser.add_argument("-o", "--output", default="native_pcb_cal.goo", help="Output .goo file")
+    parser = argparse.ArgumentParser(
+        description="Generate a multi-zone LCD calibration-coupon PNG reference; does not produce .goo"
+    )
+    parser.add_argument("-o", "--output", default="native_pcb_cal_reference.png", help="Output PNG reference image (not a printer file)")
     parser.add_argument("-z", "--zones", type=int, choices=[4, 6, 8], default=6, help="Number of X-zones")
     parser.add_argument("--y-offset", type=float, default=6.0, help="Y distance from front edge (mm)")
     args = parser.parse_args()
@@ -81,18 +59,13 @@ def main():
         canvas = build_calibration_canvas(args.zones, args.y_offset)
     except ValueError as exc:
         parser.error(str(exc))
-    with tempfile.TemporaryDirectory() as tmpdir:
-        slice_dir = Path(tmpdir) / "slices"
-        slice_dir.mkdir()
-        canvas.save(slice_dir / "0000.png", "PNG")
-        out_goo = Path(args.output).resolve()
-        subprocess.run([
-            uvtools_command(), "convert", str(slice_dir), "goo", str(out_goo),
-            "--resolution", f"{LCD_WIDTH_PX}x{LCD_HEIGHT_PX}",
-            "--pixel-size", "18", "--layer-height", "0.05",
-            "--bottom-layers", "0", "--bottom-exposure", "0", "--exposure", "6.0"
-        ], check=True)
-        print(f"Generated {out_goo} ({args.zones}-zone native Resin Calibration)")
+    output_png = Path(args.output).resolve()
+    if output_png.suffix.lower() != ".png":
+        parser.error("Reference output must use a .png extension; this script does not create .goo files")
+    output_png.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(output_png, "PNG")
+    print(f"Saved {args.zones}-zone calibration reference {output_png}. This PNG is not a printer file.")
+
 
 if __name__ == "__main__":
     main()

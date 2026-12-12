@@ -36,7 +36,7 @@ The vat-mounted registration frame and direct-carriage vacuum platen are separat
 ### P1 — correct deterministic engineering defects
 
 1. **Lid grommet geometry repaired.** The original offset collapsed the thin L profile. The revised rounded-square difference produces non-empty output in both export modes under local OpenSCAD 2021.01. Physical acrylic fit remains unverified.
-2. **Lockout spacer pattern corrected in CAD.** The four sleeves now sit at nominal ±55 × ±27 mm post coordinates. Dimensions remain assumptions; the rigid spring replacement remains disabled by default and must not be installed before load-path and tramming review.
+2. **Lockout spacer export safety-gated.** The four sleeves sit at nominal ±55 × ±27 mm post coordinates, but `spring_lockout` was previously unused and the generic fallback exported these spacers. The CAD now asserts unless `spring_lockout=true` is explicitly supplied and rejects unknown export modes. CI checks default rejection and explicit render. Dimensions remain assumptions; the rigid spring replacement must not be installed before measured load-path, spring, and tramming review.
 3. **Side enclosure includes disconnected bodies.** Decide whether each body is separately printed/fastened or add an explicit attachment interface. Do not call the STL a complete one-piece assembly until the joining method is explicit.
 4. **Exposure-file generation is not yet functional end-to-end.** SVG raster generation has deterministic tests, but both current generators pass a temporary PNG directory to `UVtoolsCmd convert`; UVtools v7.2.1 does not support that directory-to-GOO conversion path. The preferred native route is `UVtoolsCmd run <Mars-5-Ultra-seed.goo> PCBExposure -p FileArray=<outline.gko> -p FileArray=<artwork.gbr> ... -o <output.goo>`. This repeated-property route is confirmed by the v7.2.1 `RunCommand`, `ReflectionPropertyValue`, and `OperationPCBExposure.FileArray` source, and by the maintainer's [UVtools issue #1127](https://github.com/sn4k3/UVtools/issues/1127). It remains **not runtime-verified**. `FileArray` creates `PCBExposureFile` entries with `InvertPolarity=false`, so per-file Excellon polarity still needs an explicit test and possibly a reviewed script/GUI path. Obtain and round-trip a valid Mars 5 Ultra GOO seed before attempting conversion. First check the manufacturer-supplied `printing test` `.goo` on the included USB, as referenced by [ELEGOO's first-print guide](https://wiki.elegoo.com/en/mars/startprinting); the guide does not host the binary. Fixed-offset binary `.goo` mutation remains removed.
 5. **Calibration coupon has geometry tests.** Tests cover 4/6/8 zones, image size, coupon bounds and invalid Y offsets. Verify all internal feature bounds and exposure polarity during a subsequent metrology pass.
@@ -75,7 +75,7 @@ The vat-mounted registration frame and direct-carriage vacuum platen are separat
 ### Milestone B — CAD correctness
 
 - [x] Repair empty grommet geometry.
-- [x] Correct nominal lockout spacer coordinates and keep spring lockout disabled.
+- [x] Correct nominal lockout spacer coordinates and gate their CAD export behind explicit opt-in; physical spring replacement remains unqualified and prohibited pending measured load-path/tramming review.
 - [x] Compile every configured CAD export mode locally.
 - [ ] Resolve enclosure assembly method and flipper kinematics.
 - [ ] Select one board-support topology and define the datum/transfer interface between the vat-mounted frame and carriage platen.
@@ -89,7 +89,7 @@ The vat-mounted registration frame and direct-carriage vacuum platen are separat
 - [x] Remove undocumented binary .goo mutation.
 - [x] Add coupon geometry tests.
 - [ ] Establish KiCad plot settings and known-good artwork.
-- [ ] Replace unsupported PNG-directory `UVtoolsCmd convert` calls with a runtime-verified `UVtoolsCmd run <seed> PCBExposure -p FileArray=...` workflow; validate per-file Excellon polarity separately.
+- [ ] Runtime-verify `scripts/gerber_to_mars5_goo.py` against a validated Mars 5 Ultra seed using the native `UVtoolsCmd run <seed> PCBExposure -p FileArray=...` operation; validate per-file Excellon polarity separately. The SVG and calibration scripts now emit PNG reference rasters only, not `.goo` files.
 - [ ] Pin UVtools and renderer versions; obtain or generate a Mars 5 Ultra-compatible native GOO seed; parse/round-trip a golden .goo fixture.
 - [x] Define the software coordinate convention, alpha-correct SVG mask rasterization, and board-bounded LCD placement tests.
 - [ ] Verify board datum, physical exposure-stack orientation, polarity, mirroring and exposure on a sacrificial coupon.

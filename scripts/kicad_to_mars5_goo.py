@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Convert a board-sized KiCad SVG into a single-layer Mars 5 Ultra .goo file.
+"""Rasterize a board-sized KiCad SVG into an LCD-sized reference PNG.
+
+This script does not encode a printer .goo file. Use gerber_to_mars5_goo.py for
+native UVtools PCBExposure from Gerber/Excellon against a validated seed.
 
 Raster contract: SVG transparency is composited onto white; white means LCD-on,
 black means LCD-off. --invert swaps those states. Physical resist polarity is
@@ -9,7 +12,6 @@ from __future__ import annotations
 
 import argparse
 import math
-import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -115,56 +117,34 @@ def build_lcd_canvas(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Convert a board-sized KiCad SVG to a Mars 5 Ultra .goo exposure image"
+        description="Build an LCD-sized PNG reference mask from a board-sized KiCad SVG; does not produce .goo"
     )
     parser.add_argument("svg", help="Input SVG cropped to the exact physical board outline")
-    parser.add_argument("-o", "--output", default="pcb_exposure.goo", help="Output .goo file")
-    parser.add_argument("-t", "--time", type=float, default=8.0, help="Exposure time in seconds")
     parser.add_argument(
-        "--light-off", type=float, default=0.0,
-        help="Non-zero value disabled until native .goo format support is verified",
+        "-o", "--output", default="pcb_exposure_reference.png",
+        help="Output PNG reference mask (not a printer file)",
     )
     parser.add_argument("--board-width-mm", type=float, required=True, help="Physical PCB width")
     parser.add_argument("--board-height-mm", type=float, required=True, help="Physical PCB height")
-    parser.add_argument(
-        "--bottom", action="store_true",
-        help="Mirror X in the board frame; physical bottom-side orientation is not qualified",
-    )
-    parser.add_argument(
-        "--invert", action="store_true",
-        help="Swap LCD-on and LCD-off polarity; confirm with a sacrificial coupon",
-    )
-    parser.add_argument(
-        "--offset-x", type=float, default=0.0,
-        help="Board front-left X offset from LCD active-area front-left datum (mm)",
-    )
-    parser.add_argument(
-        "--offset-y", type=float, default=0.0,
-        help="Board front-left Y offset from LCD active-area front-left datum (mm)",
-    )
+    parser.add_argument("--bottom", action="store_true", help="Mirror X in the board frame; physical bottom-side orientation is not qualified")
+    parser.add_argument("--invert", action="store_true", help="Swap LCD-on and LCD-off polarity; confirm with a sacrificial coupon")
+    parser.add_argument("--offset-x", type=float, default=0.0, help="Board front-left X offset from LCD active-area front-left datum (mm)")
+    parser.add_argument("--offset-y", type=float, default=0.0, help="Board front-left Y offset from LCD active-area front-left datum (mm)")
     args = parser.parse_args()
 
     svg_path = Path(args.svg).resolve()
     if not svg_path.is_file():
         parser.error(f"SVG file not found: {svg_path}")
-    if not math.isfinite(args.time) or args.time <= 0:
-        parser.error("Exposure time must be a finite positive number")
-    if not math.isfinite(args.light_off) or args.light_off < 0:
-        parser.error("Light-off delay must be finite and non-negative")
-    if args.light_off != 0:
-        parser.error("Non-zero light-off delay is disabled until .goo format support is verified")
+    output_png = Path(args.output).resolve()
+    if output_png.suffix.lower() != ".png":
+        parser.error("Reference output must use a .png extension; this script does not create .goo files")
 
     try:
-        with tempfile.TemporaryDirectory(prefix="mars5-exposure-") as tmpdir:
-            tmp = Path(tmpdir)
-            raw_png = tmp / "artwork.png"
-            slice_dir = tmp / "slices"
-            slice_dir.mkdir()
-
+        with tempfile.TemporaryDirectory(prefix="mars5-reference-") as tmpdir:
+            raw_png = Path(tmpdir) / "artwork.png"
             rasterize_svg(svg_path, raw_png)
             with Image.open(raw_png) as raw_image:
                 board_mask = normalize_artwork_image(raw_image, invert=args.invert)
-
             canvas = build_lcd_canvas(
                 board_mask,
                 board_width_mm=args.board_width_mm,
@@ -173,26 +153,11 @@ def main() -> None:
                 offset_y_mm=args.offset_y,
                 mirror_x=args.bottom,
             )
-            canvas.save(slice_dir / "0000.png", "PNG")
-
-            out_goo = Path(args.output).resolve()
-            subprocess.run(
-                [
-                    uvtools_command(), "convert", str(slice_dir), "goo", str(out_goo),
-                    "--resolution", f"{LCD_WIDTH_PX}x{LCD_HEIGHT_PX}",
-                    "--pixel-size", "18", "--layer-height", "0.05",
-                    "--bottom-layers", "1", "--bottom-exposure", str(args.time),
-                    "--exposure", str(args.time),
-                ],
-                check=True,
-            )
-            print(
-                f"Generated {out_goo}. Raster contract: white=LCD-on, black=LCD-off"
-                + (" (inverted)" if args.invert else "")
-                + ". Verify polarity, orientation and .goo settings before exposure."
-            )
+            output_png.parent.mkdir(parents=True, exist_ok=True)
+            canvas.save(output_png, "PNG")
+            print(f"Saved reference raster {output_png}. This is an LCD-sized PNG only, not a valid Mars 5 Ultra .goo file.")
     except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as exc:
-        parser.error(f"Exposure preparation failed: {exc}")
+        parser.error(f"Reference raster preparation failed: {exc}")
 
 
 if __name__ == "__main__":

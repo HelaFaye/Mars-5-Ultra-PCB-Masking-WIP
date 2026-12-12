@@ -96,7 +96,7 @@ This is **raster preparation only**. Resist polarity, real KiCad plotting semant
 
 ## Critical new finding: current GOO conversion calls are unsupported
 
-Both `scripts/kicad_to_mars5_goo.py` and `scripts/generate_native_cal_goo.py` currently create a temporary directory containing `0000.png`, then invoke the equivalent of:
+Before the 2026-12-11 follow-up, both `scripts/kicad_to_mars5_goo.py` and `scripts/generate_native_cal_goo.py` created a temporary directory containing `0000.png`, then invoked the equivalent of:
 
 ```sh
 UVtoolsCmd convert <temporary-slices-directory> goo <output.goo>
@@ -284,3 +284,31 @@ Every substantial next session must update this file, the refinement plan and ve
 - Current branch head after this handoff update: `f0e523f08718d692a1a70f99850819412806b860` (`chore: preserve main AGENTS.md`). Restored `AGENTS.md` byte-for-byte to the current `main` branch version, as required by the handoff's PR guidance. The preceding head's CI run [48905406212](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48905406212) had Python tests and OpenSCAD validation complete successfully; PlatformIO was still running at the last check. The earlier run [48904853914](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48904853914) completed all three jobs successfully.
 - No local clone/worktree was available in this session; changes were made through GitHub's repository API. No source code, firmware, CAD, printer file, or generated fixture was changed. No GOO seed was obtained and no UVtools command was executed.
 - Next blocker: obtain the original included `printing test` GOO seed (or another authorized known-good Mars 5 Ultra GOO), then install/checksum UVtools v7.2.1 and perform parser round-trip before generating any PCB output.
+
+
+## Session update — 2026-12-11: CAD export guard and native Gerber wrapper
+
+Working branch: `review/engineering-baseline`  
+Parent branch head inspected: `f592d71169ee129dda85bdb3bdd0e0b75ad8c13c`  
+PR: [#1 — remains open and draft](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/pull/1)
+
+### Defects found and changes
+
+- The `spring_lockout` variable in `cad/mars5_direct_carriage_platen.scad` was declared disabled but never used. The previous `else lockout_spacers()` branch generated the rigid spring-replacement spacers for every export selector other than `1`, including unknown values. The selector now asserts unless `spring_lockout=true` is explicitly supplied and rejects unsupported selectors.
+- `scripts/validate_cad.py` now treats the platen as a normal export only for mode 1, verifies that lockout mode 2 is rejected by default, verifies that an explicit `spring_lockout=true` render is structurally non-empty, and verifies invalid selector rejection. This validates CAD export gating only; it does not authorize installation or prove fit/load capacity.
+- The former SVG and native-coupon scripts called an unsupported PNG-directory-to-`.goo` conversion path. They now generate PNG reference rasters only and explicitly identify them as non-printer files.
+- Added `scripts/gerber_to_mars5_goo.py`, which constructs the source-reviewed UVtools v7.2.1 `run ... PCBExposure` command with repeated `FileArray` properties. It preserves the seed by requiring a separate, non-existing output path, validates supported input extensions and outline requirements, and offers dry-run command inspection. It warns when Excellon files are present because `FileArray` creates entries with `InvertPolarity=false`.
+- Added tests for outline detection, required artwork/outline, supported extensions, duplicate inputs, immutable seed/output separation, overwrite refusal and exact repeated-property command construction.
+
+### Verification boundary and remaining blocker
+
+The OpenSCAD 2021.01 assert behavior was checked in a temporary copy: the default lockout export failed with the expected assertion, while explicit `spring_lockout=true` produced a non-empty STL (392 triangles). The committed validator is intended to repeat this check in CI. Hosted CI for the resulting branch commit must be inspected before considering this patch verified.
+
+The native Gerber wrapper is structurally tested only. It has **not** been run with UVtools, and no valid Mars 5 Ultra GOO output or parser round-trip is claimed. The original manufacturer-supplied `printing test` / Rook GOO seed from the supplied USB remains the key input needed to continue. Preserve the original and use only a disposable copy.
+
+### Current repository state and safe next steps
+
+- Keep `AGENTS.md` byte-for-byte aligned with `main`; it was not edited in this follow-up.
+- Keep PR #1 draft. Do not merge/rebase as part of this milestone.
+- Do not print, upload, start a job, move the vat/carriage, actuate the pump/vacuum, or expose resin.
+- Next: inspect CI on the updated head; then obtain and hash the original Mars 5 Ultra seed, install/checksum pinned UVtools v7.2.1, validate seed reopen/round-trip, generate a deterministic KiCad Gerber/Excellon fixture, and run native PCBExposure on a disposable copy.

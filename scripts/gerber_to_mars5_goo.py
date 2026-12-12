@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Run UVtools' native PCBExposure operation on Gerber/Excellon inputs and a Mars 5 Ultra seed.
+
+The command shape is source-reviewed against UVtools v7.2.1. A real Mars 5 Ultra
+seed and runtime verification are still required. This script never contacts or
+controls a printer.
+"""
+from __future__ import annotations
+
+import argparse
+import math
+import shlex
+import shutil
+import subprocess
+from pathlib import Path
+
+VALID_EXTENSIONS = {".gbr", ".gko", ".gtl", ".gto", ".gts", ".gbl", ".gbo", ".gbs", ".gml", ".drl", ".xln"}
+OUTLINE_SUFFIXES = ("edge_cuts", "edge-cuts", "edge.cuts", "outline", "profile")
+DRILL_EXTENSIONS = {".drl", ".xln"}
+ANCHORS = ("TopLeft", "MiddleCenter", "None")
+
+
+def is_board_outline(path: Path) -> bool:
+    """Match the UVtools v7.2.1 PCBExposure outline detection rule."""
+    if path.suffix.lower() == ".gko":
+        return True
+    return path.stem.lower().endswith(OUTLINE_SUFFIXES)
+
+
+def validate_inputs(seed: Path, gerber_files: list[Path], output: Path, anchor: str) -> tuple[Path, list[Path], Path]:
+    seed = seed.expanduser().resolve()
+    files = [item.expanduser().resolve() for item in gerber_files]
+    output = output.expanduser().resolve()
+    if seed.suffix.lower() != ".goo" or not seed.is_file():
+        raise ValueError(f"Seed must be an existing Mars 5 Ultra .goo file: {seed}")
+    if not files:
+        raise ValueError("Provide at least one Gerber/Excellon artwork file")
+    if len(set(files)) != len(files):
+        raise ValueError("Duplicate Gerber/Excellon inputs are not allowed")
+    for item in files:
+        if not item.is_file():
+            raise ValueError(f"Gerber/Excellon input does not exist: {item}")
+        if item.suffix.lower() not in VALID_EXTENSIONS:
+            raise ValueError(f"Unsupported PCBExposure input extension: {item}")
+    if not any(not is_board_outline(item) for item in files):
+        raise ValueError("At least one artwork file is required in addition to an outline")
+    if anchor not in ANCHORS:
+        raise ValueError(f"Unsupported anchor {anchor!r}; choose one of {', '.join(ANCHORS)}")
+    if anchor not in ("None", "MiddleCenter") and not any(is_board_outline(item) for item in files):
+        raise ValueError(f"Anchor={anchor} requires a board outline (.gko or Edge_Cuts/Outline/Profile filename)")
+    if output.suffix.lower() != ".goo":
+        raise ValueError(f"Output must use a .goo extension: {output}")
+    if output == seed:
+        raise ValueError("Output path must differ from the seed; the source seed is kept immutable")
+    if output.exists():
+        raise FileExistsError(f"Output already exists; choose a new path: {output}")
+    return seed, files, output
+
+
+def build_command(executable: str, seed: Path, gerber_files: list[Path], output: Path, *,
+                  anchor: str = "TopLeft", layer_height_mm: float | None = None,
+                  exposure_time_s: float | None = None, offset_x_mm: float = 0.0,
+                  offset_y_mm: float = 0.0, invert_color: bool = False,
+                  mirror: bool = False, merge_files: bool = False,
+                  enable_antialiasing: bool = False) -> list[str]:
+    command = [executable, "run", str(seed), "PCBExposure"]
+    for item in gerber_files:
+        command.extend(["-p", f"FileArray={item}"])
+    properties = [
+        ("Anchor", anchor),
+        ("OffsetX", f"{offset_x_mm:.12g}"),
+        ("OffsetY", f"{offset_y_mm:.12g}"),
+        ("FlipVertically", "true"),
+    ]
+    if layer_height_mm is not None:
+        properties.append(("LayerHeight", f"{layer_height_mm:.12g}"))
+    if exposure_time_s is not None:
+        properties.append(("ExposureTime", f"{exposure_time_s:.12g}"))
+    if invert_color:
+        properties.append(("InvertColor", "true"))
+    if mirror:
+        properties.append(("Mirror", "true"))
+    if merge_files:
+        properties.append(("MergeFiles", "true"))
+    if enable_antialiasing:
+        properties.append(("EnableAntiAliasing", "true"))
+    for name, value in properties:
+        command.extend(["-p", f"{name}={value}"])
+    command.extend(["-o", str(output)])
+    return command
+
+
+def find_uvtools(override: str | None, *, dry_run: bool) -> str:
+    if override:
+        return override
+    for name in ("UVtoolsCmd", "uvtools"):
+        found = shutil.which(name)
+        if found:
+            return found
+    if dry_run:
+        return "UVtoolsCmd"
+    raise RuntimeError("UVtoolsCmd not found; install and verify the pinned UVtools v7.2.1 build")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Generate a Mars 5 Ultra .goo file using UVtools PCBExposure")
+    parser.add_argument("seed", type=Path, help="Validated Mars 5 Ultra .goo seed (never modified)")
+    parser.add_argument("gerber_files", type=Path, nargs="+", help="Gerber/Excellon inputs; include outline where required")
+    parser.add_argument("-o", "--output", type=Path, required=True, help="New output .goo path; it must not exist")
+    parser.add_argument("--uvtools-cmd", help="UVtoolsCmd executable path (defaults to PATH lookup)")
+    parser.add_argument("--anchor", choices=ANCHORS, default="TopLeft")
+    parser.add_argument("--layer-height-mm", type=float, help="Optional LayerHeight override; otherwise retain seed setting")
+    parser.add_argument("--exposure-time-s", type=float, help="Optional ExposureTime override; otherwise retain seed setting")
+    parser.add_argument("--offset-x-mm", type=float, default=0.0)
+    parser.add_argument("--offset-y-mm", type=float, default=0.0)
+    parser.add_argument("--invert-color", action="store_true", help="Set UVtools InvertColor; physical polarity remains unqualified")
+    parser.add_argument("--mirror", action="store_true", help="Set UVtools Mirror; verify orientation independently")
+    parser.add_argument("--merge-files", action="store_true")
+    parser.add_argument("--enable-antialiasing", action="store_true")
+    parser.add_argument("--dry-run", action="store_true", help="Print command without invoking UVtools")
+    args = parser.parse_args()
+
+    if not math.isfinite(args.offset_x_mm) or not math.isfinite(args.offset_y_mm):
+        parser.error("Offsets must be finite")
+    if args.layer_height_mm is not None and (not math.isfinite(args.layer_height_mm) or args.layer_height_mm <= 0):
+        parser.error("Layer height must be finite and positive")
+    if args.exposure_time_s is not None and (not math.isfinite(args.exposure_time_s) or args.exposure_time_s <= 0):
+        parser.error("Exposure time must be finite and positive")
+    try:
+        seed, files, output = validate_inputs(args.seed, args.gerber_files, args.output, args.anchor)
+        executable = find_uvtools(args.uvtools_cmd, dry_run=args.dry_run)
+    except (ValueError, FileExistsError, RuntimeError) as exc:
+        parser.error(str(exc))
+
+    if any(item.suffix.lower() in DRILL_EXTENSIONS for item in files):
+        print("[WARNING] FileArray creates Excellon entries with InvertPolarity=false; verify drill subtraction.")
+
+    command = build_command(
+        executable, seed, files, output, anchor=args.anchor,
+        layer_height_mm=args.layer_height_mm, exposure_time_s=args.exposure_time_s,
+        offset_x_mm=args.offset_x_mm, offset_y_mm=args.offset_y_mm,
+        invert_color=args.invert_color, mirror=args.mirror,
+        merge_files=args.merge_files, enable_antialiasing=args.enable_antialiasing,
+    )
+    if args.dry_run:
+        print(shlex.join(command))
+        print("[SAFE] Dry run only: no UVtools operation or printer connection.")
+        return
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    print("[INFO] Running PCBExposure; the seed is read-only and output is a new file.")
+    result = subprocess.run(command, check=False)
+    if result.returncode != 0:
+        parser.error(f"UVtoolsCmd exited with status {result.returncode}")
+    if not output.is_file() or output.stat().st_size == 0:
+        parser.error("UVtoolsCmd returned success but did not create a non-empty output file")
+    print(f"[SAFE] Created {output}. No printer connection, upload, or print-start was attempted.")
+
+
+if __name__ == "__main__":
+    main()

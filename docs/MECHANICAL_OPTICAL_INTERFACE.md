@@ -87,7 +87,7 @@ The next board carrier should define a deterministic 3-2-1 registration scheme:
 - **Datum C (tertiary edge):** one contact establishing the remaining in-plane translation.
 - A compliant clamp or vacuum preload holds the board against A/B/C; it must not define a competing datum or distort the PCB.
 
-Vacuum is a retention/preload subsystem, not the sole XY locator. The current single 20.5 mm suction-cup feature does not define the six constrained degrees of freedom. Its interaction with support contacts, board flex, and FEP peel load must be designed and measured.
+Vacuum is a retention/preload subsystem, not the sole XY locator. The current single 20.5 mm suction-cup feature does not define the six constrained degrees of freedom. Its interaction with support contacts, board flex, and FEP peel load must be designed and measured. The separate rigid spring-lockout spacer geometry is export-gated in CAD; an explicit CAD render is not approval to replace the factory springs or alter the carriage load path.
 
 ### Unresolved fixture ownership
 

@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EXPORTS = {
     "mars5_ultra_pcb_jig.scad": (0, 1, 2),
-    "mars5_direct_carriage_platen.scad": (1, 2),
+    "mars5_direct_carriage_platen.scad": (1,),
     "mars5_carriage_flipper.scad": (1, 2, 3),
     "mars5_side_station_enclosure.scad": (1, 2),
     "mars5_lid_tube_grommet.scad": (1, 2),
@@ -86,6 +86,63 @@ def main() -> int:
                     failures.append(f"{filename} export_part={mode}: {exc}\n{result.stderr}")
                     continue
                 print(f"PASS {filename} export_part={mode}: {triangles} triangles")
+        # Rigid spring-replacement spacers must fail closed by default.
+        guarded_source = ROOT / "cad" / "mars5_direct_carriage_platen.scad"
+        disabled_output = temp / "mars5-lockout-disabled.stl"
+        disabled_command = [
+            args.openscad, "-D", "export_part=2", "-o", str(disabled_output),
+            str(guarded_source),
+        ]
+        disabled = subprocess.run(disabled_command, text=True, capture_output=True)
+        disabled_log = disabled.stdout + disabled.stderr
+        if disabled.returncode == 0 or "Rigid spring lockout spacers are disabled" not in disabled_log:
+            failures.append(
+                "mars5_direct_carriage_platen.scad export_part=2: expected the default "
+                "spring_lockout safety assertion to reject export, got "
+                f"exit {disabled.returncode}\n{disabled_log}"
+            )
+        else:
+            print("PASS mars5_direct_carriage_platen.scad export_part=2: rejected by default")
+
+        enabled_output = temp / "mars5-lockout-explicit-opt-in.stl"
+        enabled_command = [
+            args.openscad, "-D", "export_part=2", "-D", "spring_lockout=true",
+            "-o", str(enabled_output), str(guarded_source),
+        ]
+        enabled = subprocess.run(enabled_command, text=True, capture_output=True)
+        if enabled.returncode != 0:
+            failures.append(
+                "mars5_direct_carriage_platen.scad export_part=2 with explicit "
+                f"spring_lockout=true: OpenSCAD exited {enabled.returncode}\n{enabled.stderr}"
+            )
+        else:
+            try:
+                triangles = inspect_stl(enabled_output)
+            except (OSError, ValueError) as exc:
+                failures.append(
+                    f"mars5_direct_carriage_platen.scad explicit lockout opt-in: {exc}\n{enabled.stderr}"
+                )
+            else:
+                print(
+                    "PASS mars5_direct_carriage_platen.scad export_part=2 "
+                    f"with explicit opt-in: {triangles} triangles"
+                )
+
+        invalid_output = temp / "mars5-invalid-export-selector.stl"
+        invalid_command = [
+            args.openscad, "-D", "export_part=99", "-o", str(invalid_output),
+            str(guarded_source),
+        ]
+        invalid = subprocess.run(invalid_command, text=True, capture_output=True)
+        invalid_log = invalid.stdout + invalid.stderr
+        if invalid.returncode == 0 or "Unsupported export_part" not in invalid_log:
+            failures.append(
+                "mars5_direct_carriage_platen.scad export_part=99: expected an unsupported-mode "
+                f"assertion, got exit {invalid.returncode}\n{invalid_log}"
+            )
+        else:
+            print("PASS mars5_direct_carriage_platen.scad export_part=99: rejected")
+
     if failures:
         for failure in failures:
             print(f"FAIL {failure}")
