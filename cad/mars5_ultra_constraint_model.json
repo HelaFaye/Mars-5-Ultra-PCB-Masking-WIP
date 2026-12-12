@@ -546,10 +546,25 @@
         "evidence": "PLACEHOLDER_ONLY",
         "note": "Clearance-bore representation only; no thread, insert or screw selected."
       },
-      "pusher_contact_pad_diameter": {
-        "value": 4,
-        "evidence": "PLACEHOLDER_ONLY",
-        "note": "Visual contact-pad placeholder; contact material and load are not defined."
+      "pusher_shoe_profile": {
+        "value": "three standalone slider/contact-face mockups",
+        "evidence": "PRELIMINARY_CONCEPT_ONLY",
+        "note": "Export part 3. Profile geometry only; not a fitted guide, retention or preload mechanism."
+      },
+      "pusher_shoe_face": {
+        "value_mm": [6.5, 0.9, 0.8],
+        "evidence": "ASSUMPTION",
+        "note": "Illustrative face length, thickness and height; no board edge contact band is approved."
+      },
+      "pusher_shoe_body": {
+        "value_mm": [7.5, 4.6, 1.2],
+        "evidence": "ASSUMPTION",
+        "note": "Illustrative slider body length, width and height; guide channel is not modeled."
+      },
+      "pusher_shoe_key": {
+        "value_mm": [0.65, 0.25],
+        "evidence": "ASSUMPTION",
+        "note": "Asymmetric anti-rotation key profile placeholder; mating pocket is not modeled."
       }
     },
     "limits": [
@@ -557,7 +572,9 @@
       "No retention force, clip fastener/thread/nut, clamp force, material, print orientation or strength is qualified.",
       "No build-plate adapter, printer datum, Z offset, vat/LCD clearance or motion envelope is modelled.",
       "CAD exports are classified PRELIMINARY-CONCEPT and are not fabrication or installation files.",
-      "Three side-preload bores are concept placeholders only; no screw, insert, compliant contact pad, torque or allowable board-edge force is selected."
+      "Three side-preload bores are concept placeholders only; no screw, insert/cartridge, travel stop, torque or allowable board-edge force is selected.",
+      "Export part 3 contains three separate illustrative pusher-shoe profile mockups; matching guide channels, removable retainers, screw/insert cartridges and installed travel are not modeled.",
+      "Pusher shoe contact dimensions are placeholders only; no contact material, chemical compatibility, board-edge contact band or force is selected."
     ]
   }
 }

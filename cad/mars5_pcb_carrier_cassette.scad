@@ -32,12 +32,21 @@ datum_contact_width_mm = 5.0; // CONCEPT PARAMETER; B/B/C fixed stop blocks
 clip_lip_mm = 1.5;             // ASSUMPTION; clip overlap into edge keepout
 clip_width_mm = 10.0;
 clip_fastener_hole_d_mm = 3.2; // PLACEHOLDER ONLY; no fastener/thread selected
-pusher_bore_d_mm = 3.2; // PLACEHOLDER ONLY; bore is not a selected thread/insert
-pusher_tip_d_mm = 4.0; // PLACEHOLDER ONLY; replace with a non-damaging contact shoe
+pusher_bore_d_mm = 3.2; // PLACEHOLDER ONLY; generic bore, not a thread/insert selection
+// Replaceable shoe profile mockups; all dimensions are ASSUMPTIONS, not fit dimensions.
+pusher_shoe_face_length_mm = 6.5;
+pusher_shoe_face_thickness_mm = 0.9;
+pusher_shoe_face_height_mm = 0.8;
+pusher_shoe_body_length_mm = 7.5;
+pusher_shoe_body_width_mm = 4.6;
+pusher_shoe_body_height_mm = 1.2;
+pusher_shoe_key_width_mm = 0.65;
+pusher_shoe_key_height_mm = 0.25;
+pusher_shoe_body_overlap_mm = 0.2;
 clip_vertical_gap_mm = 0.25;   // ASSUMPTION; retention play, not clamp preload
 clip_thickness_mm = 2.0;
 
-export_part = 0; // 0=assembly preview, 1=cassette frame, 2=three retention clips
+export_part = 0; // 0=exploded preview, 1=frame, 2=retention clips, 3=pusher shoe profiles
 
 $fn = 48;
 
@@ -64,7 +73,19 @@ assert(support_overlap_mm > 0 && support_pad_width_mm > 0,
 assert(clip_lip_mm > 0 && clip_lip_mm <= edge_keepout_mm,
        "clip_lip_mm must remain within the declared edge keepout");
 assert(pusher_bore_d_mm > 0, "pusher_bore_d_mm must be positive");
-assert(pusher_tip_d_mm > pusher_bore_d_mm, "pusher tip placeholder must exceed bore diameter");
+assert(pusher_shoe_face_length_mm > pusher_shoe_body_width_mm,
+       "pusher shoe face should extend beyond the body width");
+assert(pusher_shoe_face_thickness_mm > 0 && pusher_shoe_face_height_mm > 0,
+       "pusher shoe face dimensions must be positive");
+assert(pusher_shoe_face_height_mm <= board_thickness_mm,
+       "pusher shoe face cannot exceed the illustrative board thickness");
+assert(pusher_shoe_body_length_mm > 0 && pusher_shoe_body_width_mm > 0
+       && pusher_shoe_body_height_mm > 0,
+       "pusher shoe body dimensions must be positive");
+assert(pusher_shoe_key_width_mm > 0 && pusher_shoe_key_height_mm > 0,
+       "pusher shoe key dimensions must be positive");
+assert(pusher_shoe_body_overlap_mm > 0,
+       "pusher shoe body/face overlap must be positive");
 assert(clip_vertical_gap_mm >= 0, "clip_vertical_gap_mm cannot be negative");
 assert(clip_thickness_mm > 0, "clip_thickness_mm must be positive");
 
@@ -208,6 +229,48 @@ module retention_clip_set() {
   far_edge_clip();
 }
 
+module pusher_shoe_axis_x(edge_coordinate, edge_centre) {
+  // Standalone mockup profile. The matching frame guide channel and captured
+  // retainer are deliberately not modeled; this part is shown exploded from K.
+  z_mid = board_support_z + board_thickness_mm / 2;
+  body_start_x = edge_coordinate + board_xy_clearance_mm - pusher_shoe_body_overlap_mm;
+
+  union() {
+    // Main non-rotating slider body; asymmetric key is a profile study only.
+    translate([body_start_x,
+               edge_centre - pusher_shoe_body_width_mm / 2,
+               z_mid - pusher_shoe_body_height_mm / 2])
+      cube([pusher_shoe_body_length_mm,
+            pusher_shoe_body_width_mm,
+            pusher_shoe_body_height_mm]);
+
+    translate([body_start_x + 0.4,
+               edge_centre + pusher_shoe_body_width_mm / 2 - pusher_shoe_key_width_mm,
+               z_mid + pusher_shoe_body_height_mm / 2])
+      cube([pusher_shoe_body_length_mm - 0.8,
+            pusher_shoe_key_width_mm,
+            pusher_shoe_key_height_mm]);
+
+    // Broad, shallow board-edge face: no material/contact-force model.
+    translate([edge_coordinate + pusher_shoe_face_thickness_mm / 2,
+               edge_centre,
+               z_mid - pusher_shoe_face_height_mm / 2])
+      linear_extrude(height = pusher_shoe_face_height_mm)
+        rounded_rectangle_2d(pusher_shoe_face_thickness_mm,
+                             pusher_shoe_face_length_mm,
+                             min(0.35, pusher_shoe_face_thickness_mm / 3));
+  }
+}
+
+module pusher_shoe_set() {
+  // Two B-edge shoes push toward the left datum; the C shoe pushes toward
+  // the near datum. These are three independent parts, not an assembled fit.
+  pusher_shoe_axis_x(board_width_mm / 2, -board_height_mm / 4);
+  pusher_shoe_axis_x(board_width_mm / 2,  board_height_mm / 4);
+  rotate([0, 0, 90])
+    pusher_shoe_axis_x(board_height_mm / 2, 0);
+}
+
 module board_placeholder() {
   // Visualization only. The real PCB outline, thickness, copper keepouts,
   // edge plating, components and flatness must replace these example values.
@@ -216,33 +279,13 @@ module board_placeholder() {
       cube([board_width_mm, board_height_mm, board_thickness_mm]);
 }
 
-module pusher_placeholders() {
-  // Visualization only. The bore diameter is not a chosen screw/thread.
-  // The tip pads represent contact locations, not material or force models.
-  z_mid = board_support_z + board_thickness_mm / 2;
-  color([0.65, 0.67, 0.70]) {
-    for (y_pos = [-board_height_mm / 4, board_height_mm / 4]) {
-      translate([board_width_mm / 2, y_pos, z_mid])
-        rotate([0, 90, 0])
-          cylinder(d = pusher_tip_d_mm, h = 1.0);
-      translate([board_width_mm / 2 + 1.0, y_pos, z_mid])
-        rotate([0, 90, 0])
-          cylinder(d = pusher_bore_d_mm * 0.75, h = frame_border_mm + 1.0);
-    }
-    translate([0, board_height_mm / 2, z_mid])
-      rotate([-90, 0, 0])
-        cylinder(d = pusher_tip_d_mm, h = 1.0);
-    translate([0, board_height_mm / 2 + 1.0, z_mid])
-      rotate([-90, 0, 0])
-        cylinder(d = pusher_bore_d_mm * 0.75, h = frame_border_mm + 1.0);
-  }
-}
-
 module assembly_preview() {
   color([0.75, 0.78, 0.82]) cassette_frame();
   board_placeholder();
   color([0.90, 0.62, 0.18]) retention_clip_set();
-  pusher_placeholders();
+  // Exploded callout only: shoe profiles are offset clear of cassette K.
+  translate([outer_x / 2 + 18, 0, 0])
+    color([0.65, 0.67, 0.70]) pusher_shoe_set();
 }
 
 if (export_part == 0) {
@@ -254,6 +297,9 @@ else if (export_part == 1) {
 else if (export_part == 2) {
   retention_clip_set();
 }
+else if (export_part == 3) {
+  pusher_shoe_set();
+}
 else {
-  assert(false, "Unsupported export_part: choose 0 (preview), 1 (cassette frame), or 2 (retention clips).");
+  assert(false, "Unsupported export_part: choose 0 (preview), 1 (frame), 2 (retention clips), or 3 (pusher shoes).");
 }
