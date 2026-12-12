@@ -74,13 +74,13 @@
   "reference_frames": {
     "C": {
       "name": "Chassis",
-      "origin_definition": "UNSELECTED: choose reproducible external chassis datum features after non-destructive inspection.",
+      "origin_definition": "UNSELECTED: choose reproducible physical chassis datum features after non-destructive inspection; do not substitute E's bounding-box plotting origin.",
       "axes_definition": "UNSET",
       "evidence_status": "UNSET"
     },
     "L": {
       "name": "LCD active area",
-      "origin_definition": "PROPOSED: centre of the physically measured active LCD rectangle.",
+      "origin_definition": "PROPOSED: centre of the physically measured LCD active rectangle. L is distinct from L0's raster-derived plotting origin.",
       "axes_definition": "PROPOSED: X along 153.36 mm nominal active-area dimension, Y along 77.76 mm dimension, Z normal from LCD toward vat.",
       "evidence_status": "PROPOSED_NOT_MEASURED"
     },
@@ -107,6 +107,24 @@
       "origin_definition": "PROJECT CONVENTION: front-left PCB corner on the primary support plane.",
       "axes_definition": "PROJECT CONVENTION: X right along board, Y away from operator, Z from support plane toward copper face.",
       "evidence_status": "PROJECT_CONVENTION_NOT_PRINTER_REGISTERED"
+    },
+    "E": {
+      "name": "Manufacturer external-envelope plotting frame",
+      "origin_definition": "Lower corner of the manufacturer-published overall bounding box as a CAD plotting origin only; this is not an identified chassis datum.",
+      "axes_definition": "Local X=260 mm published first envelope dimension, Y=268 mm second dimension, Z=451.5 mm height. Orientation relative to physical printer front/rear/sides is not established.",
+      "evidence_status": "PUBLISHED_DIMENSIONS_LOCAL_ONLY"
+    },
+    "L0": {
+      "name": "Nominal LCD active-area calculation frame",
+      "origin_definition": "Centre of the nominal 153.36 × 77.76 mm raster-derived active-area outline for local plotting only; no transform to measured physical frame L or chassis C is known.",
+      "axes_definition": "Local X along nominal 153.36 mm raster dimension, Y along nominal 77.76 mm raster dimension, Z=0 nominal plane. Physical orientation and location relative to chassis/vat remain unmeasured.",
+      "evidence_status": "CALCULATED_LOCAL_ONLY"
+    },
+    "BV": {
+      "name": "Nominal build-volume plotting frame",
+      "origin_definition": "Centre of the nominal 153.36 × 77.76 mm build-volume XY envelope at its base for local plotting only.",
+      "axes_definition": "Local X/Y/Z follow the published build-volume dimensions; no transform to E, C, L, V or P is implied.",
+      "evidence_status": "MANUFACTURER_DIMENSIONS_LOCAL_ONLY"
     }
   },
   "transforms": {

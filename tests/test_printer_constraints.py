@@ -89,3 +89,15 @@ def test_reference_model_does_not_claim_a_collision_solver():
     model = module.load_model()
     assert model["fit_input_requirements"]["collision_solver_status"] == "NOT_IMPLEMENTED"
     assert module.fit_input_gaps(model)
+
+
+
+def test_local_reference_frames_are_not_physical_printer_transforms():
+    model = module.load_model()
+    frames = model["reference_frames"]
+    assert frames["C"]["evidence_status"] == "UNSET"
+    assert frames["L"]["evidence_status"] == "PROPOSED_NOT_MEASURED"
+    assert frames["E"]["evidence_status"] == "PUBLISHED_DIMENSIONS_LOCAL_ONLY"
+    assert frames["L0"]["evidence_status"] == "CALCULATED_LOCAL_ONLY"
+    assert frames["BV"]["evidence_status"] == "MANUFACTURER_DIMENSIONS_LOCAL_ONLY"
+    assert not {"E", "L0", "BV"} & set(model["transforms"])

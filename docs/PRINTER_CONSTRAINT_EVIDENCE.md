@@ -236,3 +236,13 @@ This is not a whole-printer geometry model and does not calculate collision or t
 ### Service and warranty boundary
 
 The V4 user manual warns against user disassembly or modification and notes possible warranty impact. Prefer non-destructive external metrology, official service documentation, or a request to ELEGOO for dimensional drawings. Do not open the printer solely to populate the manifest. Any internal service-level measurement requires an appropriate service decision and the owner's explicit decision about warranty implications.
+
+
+### Local plotting frames are not physical printer datums
+
+The three reference exports use separate local plotting frames:
+- E: manufacturer external-envelope bounding box, with its origin at a convenient lower corner solely for display;
+- L0: nominal raster-derived LCD active-area outline, centred at its nominal origin;
+- BV: nominal build-volume envelope, centred in XY at its base.
+
+These are not the physical C (chassis) or L (measured LCD) frames. No transform among E, L0, BV, C, L, V, Z, P or B is defined by matching dimensions or by the OpenSCAD default origins. The physical C datum is intentionally still unselected.

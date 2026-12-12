@@ -699,3 +699,8 @@ Implementation commit: 72c3397b76070b4101f899d985207ebe16c3b300
 - Python compileall passed. Pytest reported 75 tests total: 74 passed, one failed because the new LCD derived-area test compared a binary floating-point product with an exact decimal literal. The production manifest validator already uses tolerance-based arithmetic. The regression now uses math.isclose with zero relative tolerance and 1e-9 mm absolute tolerance. This is a test-only correction; no published values or validator tolerance was weakened.
 - PlatformIO was still running at the time this note was written. Recheck hosted job before reporting final run status.
 - No PR merge, printer operation, physical measurement, geometry fitting or fabrication was performed.
+
+
+### Local-frame naming refinement — 2026-12-12
+
+The three static reference exports now have separate plotting frames E (published external envelope), L0 (nominal raster-derived LCD active-area outline) and BV (nominal build volume). These must not be confused with physical chassis frame C or measured LCD frame L. The C datum remains unselected and no transforms among the plotting frames and physical frames are populated. This is a naming/evidence correction; no geometry dimensions or functional fixtures changed.

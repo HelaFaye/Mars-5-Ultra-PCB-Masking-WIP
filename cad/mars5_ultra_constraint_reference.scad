@@ -33,17 +33,18 @@ module active_area_outline(width, height, edge) {
 }
 
 if (export_part == 0) {
-  // Local C-envelope frame; origin at one lower envelope corner.
-  // X=published length, Y=published width, Z=published height.
+  // Local E plotting frame; origin at one bounding-box corner only.
+  // This is NOT a physical chassis datum and has no pose relative to the printer.
+  // X/Y/Z follow the published dimension order as a local plotting convention.
   wire_box([printer_length_mm, printer_width_mm, printer_height_mm], marker_width_mm);
 }
 else if (export_part == 1) {
-  // Local L frame; origin at nominal active-area centre; Z=0 is the nominal plane.
-  // Not the LCD glass outline or chassis opening.
+  // Local L0 plotting frame; origin at nominal raster-derived active-area centre.
+  // This is NOT the measured physical L frame or the LCD glass outline.
   active_area_outline(lcd_active_x_mm, lcd_active_y_mm, marker_width_mm);
 }
 else if (export_part == 2) {
-  // Local build-volume frame: XY-centred at its base. NOT positioned relative to L.
+  // Local BV plotting frame: XY-centred at its base. NOT positioned relative to E or L0.
   translate([-build_volume_x_mm/2, -build_volume_y_mm/2, 0])
     wire_box([build_volume_x_mm, build_volume_y_mm, build_volume_z_mm], marker_width_mm);
 }

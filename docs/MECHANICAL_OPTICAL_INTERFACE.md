@@ -180,3 +180,8 @@ The repository now contains a non-fabrication reference scaffold:
 The three SCAD exports are REFERENCE-ONLY and are not assembled together. The validator's default audit does not claim fit. Its --check-fit-inputs mode returns a blocked result while required evidence is absent. Even a complete input manifest will not produce a fit result until a separate collision/tolerance solver has been implemented and validated.
 
 The manual's quick-release handle procedure informs the P-frame interface concept; it does not give mating dimensions. The approximately 4.6 mm Z-motor/rear-cover service diagnostic is not used as a CAD datum or tolerance. See docs/PRINTER_CONSTRAINT_EVIDENCE.md for source URLs and warranty/service limits.
+
+
+### Physical datum frames versus plotting frames
+
+The reference SCAD's external bounding-box origin is a local display convention (E), not the physical chassis frame C. The calculated LCD outline uses L0, not the measured active-area frame L. The nominal build-volume marker uses independent frame BV. No transforms between E/L0/BV and physical C/L/V/Z/P/B are inferred. Keep the chassis datum C unselected until reproducible physical datum features are identified.

@@ -356,3 +356,6 @@ The CAD parameter values are source-derived but remain assumptions about the tar
 | Collision/tolerance analysis | Solver state explicitly NOT_IMPLEMENTED | NO FIT RESULT |
 
 The default manifest audit belongs in Python CI. The check-fit-inputs mode must return exit code 2 while required measurements/geometry/motion evidence is missing. It must not be interpreted as collision analysis even when all inputs later become available.
+
+
+The reference geometry uses three independent plotting frames: E (external manufacturer bounding box), L0 (nominal raster-derived LCD active-area outline) and BV (nominal build-volume envelope). They are explicitly distinct from physical chassis frame C and physical LCD frame L. No relative transform is implied.
