@@ -40,7 +40,7 @@ This document separates source inspection and simulations from bench and printer
 
 ## Automated checks
 
-[Latest branch-head CI run 19](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48790847964) on commit `2077bb66b9cf840e0496e2a52fedf212682c6cce` passed all three jobs. Python: 31 passed; OpenSCAD 2021.01: 15/15; PlatformIO compile: passed for provisional generic ESP32-S3 target.
+[Latest earlier baseline CI run 19](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48790847964) on commit `2077bb66b9cf840e0496e2a52fedf212682c6cce` passed all three jobs. The updated engineering-baseline branch was rechecked after the CAD guard and native Gerber wrapper changes: [push run 39](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48907501784) and [PR run 40](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48907508542) both completed successfully on code head `b370b5cb7cbc9adc776b17a512a8a14f16536769`. Each run: Python **36 passed**, OpenSCAD export validation passed, and PlatformIO compile passed for the provisional `esp32-s3-devkitc-1` target only.
 
 Earlier implementation run: [CI run 17](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48789887603), implementation commit 2b0ef8af34574d7f2fbece1af2612cf871276e4c:
 
@@ -80,10 +80,10 @@ This is source-level evidence only. No seed or generated GOO has been runtime-te
 
 | Area | Updated result | Evidence / remaining boundary |
 |---|---|---|
-| Carriage spring-lockout CAD export | DEFAULT DENIED; explicit CAD-only opt-in render checked locally | `spring_lockout` is now enforced by an OpenSCAD assertion; unsupported export selectors also fail. OpenSCAD 2021.01 temporary-copy check: expected default assertion; explicit opt-in emitted a 392-triangle STL. Hosted CI must re-run the committed validator. No fit, load, spring replacement, or tramming qualification. |
-| CAD validator | Regression checks added | `scripts/validate_cad.py` will test normal exports, default lockout rejection, explicit override geometry, and invalid selector rejection. |
+| Carriage spring-lockout CAD export | DEFAULT DENIED; explicit CAD-only opt-in render passed hosted CI | On OpenSCAD 2021.01, the committed validator confirmed default mode 2 rejection, explicit `spring_lockout=true` rendering a 1,536-triangle STL, and rejection of selector 99. No fit, load, spring replacement, or tramming qualification. |
+| CAD validator | PASS in push run 39 and PR run 40 | `scripts/validate_cad.py` passed all 15 ordinary export modes plus default-deny lockout, explicit opt-in export, and invalid-selector regression checks. STL checks are structural only; they do not prove manifoldness, fit, or strength. |
 | SVG / calibration raster generators | PNG reference-only | Unsupported PNG-directory-to-GOO conversion calls removed. PNG output is not a printer file. |
 | Native UVtools Gerber/Excellon wrapper | SOURCE-REVIEWED / STRUCTURALLY TESTED; NOT RUNTIME-VERIFIED | `scripts/gerber_to_mars5_goo.py` builds repeated `FileArray` CLI properties, preserves seed, refuses overwrite, and validates outline/artwork. Requires actual Mars 5 Ultra seed and UVtools v7.2.1 runtime verification. Excellon per-file polarity remains unresolved. |
 | Mars 5 Ultra GOO parser / round-trip | BLOCKED | No golden seed in repository or conversation attachment. Obtain the manufacturer-supplied USB `printing test` file, record provenance and SHA-256, and use a disposable copy. |
 
-No printer, firmware, motion, vacuum, resin, UV exposure, upload, or chemical process test was performed in this follow-up.
+No physical printer, ESP32 board, motion, vacuum, resin, UV exposure, upload, or chemical process test was performed in this follow-up. The PlatformIO result is compile-only.
