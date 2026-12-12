@@ -130,7 +130,7 @@ def test_archived_qwicktrace_fixture_retains_gerber_x2_and_drill_metadata():
     expected_markers = {
         "Exposure-control-F_Cu.gbr": "%TF.FileFunction,Copper,L1,Top*%",
         "Exposure-control-B_Cu.gbr": "%TF.FileFunction,Copper,L2,Bot*%",
-        "Exposure-control-F_Mask.gbr": "%TF.FileFunction,Soldermask,Top*%",
+        b"%TF.FileFunction,Soldermask,Top*%\n%TF.FilePolarity,Negative*%\n%FSLAX46Y46*%",
         "Exposure-control-B_Mask.gbr": "%TF.FileFunction,Soldermask,Bot*%",
         "Exposure-control-F_SilkS.gbr": "%TF.FileFunction,Legend,Top*%",
         "Exposure-control-B_SilkS.gbr": "%TF.FileFunction,Legend,Bot*%",
