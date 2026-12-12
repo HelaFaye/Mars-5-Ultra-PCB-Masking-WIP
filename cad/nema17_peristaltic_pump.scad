@@ -1,6 +1,10 @@
 // NEMA 17 3-ROLLER PERISTALTIC PUMP HEAD (2mm ID x 4mm OD SILICONE TUBE)
-tube_id = 2.0; tube_od = 4.0; pinch_gap = 1.75;
-bearing_od = 22.0; bearing_id = 8.0; bearing_h = 7.0;
+tube_id = 2.0;
+tube_od = 4.0;
+pinch_gap = 1.75;
+bearing_od = 22.0;
+bearing_id = 8.0;
+bearing_h = 7.0;
 rotor_orbit_r = 15.5;
 stator_floor_h = 3.0;
 stator_center_bore_d = 23.2;
@@ -14,7 +18,9 @@ housing_outer_w = 64.0;
 housing_h = bearing_h + 7.0;
 tube_channel_center_z = stator_floor_h + bearing_h / 2.0;
 rotor_hub_h = bearing_h + rotor_plate_h;
-nema_bolt_sp = 31.0; shaft_d = 5.2; shaft_flat_d = 4.65;
+nema_bolt_sp = 31.0;
+shaft_d = 5.2;
+shaft_flat_d = 4.65;
 export_part = 1; // 1=Stator Housing, 2=Rotor Carrier, 3=Front Cover
 $fn = 64;
 stator_inner_r = rotor_orbit_r + (bearing_od / 2.0) + pinch_gap;
