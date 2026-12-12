@@ -10,7 +10,7 @@
 **Manifest/test correction:** `ad8f7dbfa1b6b0e1ae8e0e46530d4e3bbceab25a`  
 **Governing-aperture refinement:** `c3a423e41e4c380f1eebf72f37e9f8a9629ee49a`  
 **Final SCAD guard/test alignment:** `17cf893d4d2068564cd6de773f47a667f2da07a1`  
-**Latest exact-head CI:** [run 49008816105](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49008816105) — Python (**86 passed**) and OpenSCAD passed; generic ESP32-S3 PlatformIO compile was still running at the last check. The immediately preceding corrected head `ad8f7db` passed all three jobs in [run 49008601637](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49008601637).  
+**Latest implementation CI:** [run 49008816105](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49008816105) passed all three jobs on exact head `17cf893d4d2068564cd6de773f47a667f2da07a1`: Python (**86 passed**), OpenSCAD export validation and generic ESP32-S3 PlatformIO compile. The exact-head CAD results were frame 1,922 triangles / one watertight component, clips 624 triangles / three components, shoes 744 triangles / three components, and a 2,858-triangle four-component preview classified PREVIEW-ONLY. The compile is not exact SuperMini hardware qualification.  
 **Worktree:** changes were made through the GitHub Git Data API; no local clone or working tree was modified.
 
 ### Uploaded wash-adapter STEP audit
@@ -32,7 +32,7 @@ The supplied `698b29c699a90c39ea555637.step` imports as a valid 101-solid compou
 - No controlled PCB drawing, actual edge-contact zone, copper/edge plating map, board flatness or thickness has been supplied.
 - No screw/insert/captured-thread cartridge, positive shoe retainer or adjustment stop has been selected. No contact material, resin/solvent/etchant compatibility, force or board-deflection limit is established.
 - No printer, vat, carriage, quick-release, UV, pump, vacuum, motion or actuator operation was performed. Do not fabricate or install the cassette.
-- Validation history: first run `49008491876` on `f2c58e0` failed 14 Python tests (72 passed) because the manifest limitations list had an extra quote and a new source-text assertion expected an inline expression rather than the shared derived datum. Both causes were corrected without disabling tests. Run `49008601637` on `ad8f7db` passed all three jobs (86 Python tests, OpenSCAD and PlatformIO). The subsequent governing-aperture change is covered by run `49008816105`: 86 Python tests and OpenSCAD passed; PlatformIO remained in progress at the last check. The 18 physical-fit inputs remain incomplete; none of these CI jobs is a physical fit or hardware qualification.
+- Validation history: first run `49008491876` on `f2c58e0` failed 14 Python tests (72 passed) because the manifest limitations list had an extra quote and a new source-text assertion expected an inline expression rather than the shared derived datum. Both causes were corrected without disabling tests. Run `49008601637` on `ad8f7db` passed all three jobs (86 Python tests, OpenSCAD and PlatformIO). The subsequent governing-aperture change is covered by run `49008816105`: all three jobs passed (86 Python tests, OpenSCAD, and generic PlatformIO compile). The 18 physical-fit inputs remain incomplete; none of these CI jobs is a physical fit or hardware qualification.
 
 ## Latest continuation — passive external bench cradle / catch tray concept — 2026-12-11
 

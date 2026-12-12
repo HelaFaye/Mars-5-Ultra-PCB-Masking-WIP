@@ -535,6 +535,6 @@ Run: [49008816105](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/acti
 |---|---|---|
 | Python | PASS — **86 tests** | Includes manifest JSON parsing, derived pusher section assertions, pump audit and printer fit-input preflight |
 | OpenSCAD | PASS | Cassette frame: 1,922 triangles / 1 watertight component; clips: 624 triangles / 3 components; shoes: 744 triangles / 3 components; assembly preview: 2,858 triangles / 4 mesh components, PREVIEW-ONLY |
-| PlatformIO | IN PROGRESS at last check | Generic `esp32-s3-devkitc-1` compile; previous corrected head `ad8f7db` passed this job |
+| PlatformIO | PASS | Generic `esp32s3-devkitc-1` compile only; no exact SuperMini board or hardware qualification |
 
-The CAD geometry derives a 0.85 mm body-channel roof, a 0.60 mm face-aperture roof (governing minimum), 3.4 mm base-floor web and 0.4 mm vertical face/body overlap. The SCAD and tests enforce 0.55 mm minimum roof and 2.0 mm minimum floor geometry guards. No strength, fatigue, printability or physical fit is established. Update this section if the pending PlatformIO job finishes before handoff.
+The CAD geometry derives a 0.85 mm body-channel roof, a 0.60 mm face-aperture roof (governing minimum), 3.4 mm base-floor web and 0.4 mm vertical face/body overlap. The SCAD and tests enforce 0.55 mm minimum roof and 2.0 mm minimum floor geometry guards. No strength, fatigue, printability or physical fit is established. The exact-head run completed successfully. PlatformIO remains compile-only evidence for the generic board target.
