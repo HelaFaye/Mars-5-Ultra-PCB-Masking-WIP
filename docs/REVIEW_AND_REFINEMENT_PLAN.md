@@ -174,3 +174,8 @@ Use the archived QwicktracePCB Exposure-control project as a real external fixtu
 - the `.gbrjob` descriptor is not mistaken for a mask image.
 
 Do not describe this as Gerber parser compatibility until UVtools is run against a validated Mars 5 Ultra seed and the resulting .goo is read back and visually inspected.
+
+
+### STL topology and export contract
+
+The CAD validator now checks STL bounds, watertight edge incidence, degenerate triangles and connected components in addition to non-empty export. A normal part must be one closed component. The exploratory flipper combined export is intentionally two separate components; the optional spring-lockout export is four independent spacers and remains fail-closed by default. These are static mesh checks only, not physical fit, printability or strength evidence.

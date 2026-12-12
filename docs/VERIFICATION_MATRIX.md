@@ -128,3 +128,15 @@ No code from these prior-art repositories has been copied into the project in th
 | Qwicktrace Exposure-control fixture | STATIC-VERIFIED / REGRESSION TESTED | Preserved Gerber X2 top/bottom copper, solder mask, legend, paste and profile; metric Excellon; wrapper path acceptance, repeated FileArray and seed immutability. Does not prove UVtools parses or renders the files. |
 | Qwicktrace `.gbrjob` descriptor | STATIC-VERIFIED / REJECTED AS INPUT | Metadata descriptor is not forwarded as artwork; individual Gerber/Excellon files are passed instead. |
 | UVtools GOO output from real fixture | BLOCKED | Still requires original Mars 5 Ultra seed and UVtools v7.2.1 runtime/round-trip check; Excellon per-file polarity remains unverified. |
+
+
+## STL mesh topology checks — 2026-12-11
+
+| Check | Status | Boundary |
+|---|---|---|
+| Binary/ASCII STL decoding | REGRESSION TEST ADDED | Binary length/count and ASCII parse; includes binary header beginning with `solid` |
+| Connected components | REGRESSION TEST ADDED | One for ordinary parts; two for flipper combined; four for explicit lockout spacer mode |
+| Watertight edge topology | REGRESSION TEST ADDED | Every undirected edge must appear exactly twice |
+| Degenerate facets | REGRESSION TEST ADDED | Cross-product degeneracy detection |
+| CAD bounds | REGRESSION TEST ADDED | Reports mm bounds; no printer fit envelope is claimed |
+| Physical fit/strength/printability | NOT VERIFIED | Requires physical measurement and controlled testing |

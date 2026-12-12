@@ -399,3 +399,13 @@ Added deterministic tests using the preserved Qwicktrace Exposure-control exampl
 - Tests verify the wrapper emits one repeated `FileArray` per selected layer, preserves the seed bytes, and does not create an output itself.
 - The `.gbrjob` file is explicitly excluded from `FileArray` because it is board-job metadata, not a supported image/drill input extension.
 - This is a path/metadata/command-construction regression only. UVtools v7.2.1 is not invoked, no GOO seed is available, and actual Gerber geometry interpretation, Excellon polarity and GOO encoding remain blocked by the manufacturer seed requirement.
+
+
+## CAD mesh-topology validation — 2026-12-11
+
+Expanded `scripts/validate_cad.py` beyond STL byte/facet checks:
+- Binary STL detection uses the declared triangle count and exact file length before considering ASCII text, including for valid binary headers that begin with `solid`.
+- Reports CAD-unit bounds, connected-component count, boundary edges, non-manifold edges, and degenerate triangles.
+- Ordinary exports are expected to be one watertight connected component. The flipper combined export is expected to remain two unassembled bodies; the opt-in spring-lockout export is expected to remain four independent spacers.
+- Adds synthetic regression fixtures for closed and disjoint solids, an open surface, a degenerate facet, and ASCII STL.
+- These are mesh-topology checks only—not fit, printability, dimensional tolerance, load capacity or strength qualification. Hosted CI is pending for this change.

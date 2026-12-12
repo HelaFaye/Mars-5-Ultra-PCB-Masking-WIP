@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Compile every documented OpenSCAD export mode and reject empty/invalid STL."""
+"""Compile documented OpenSCAD modes and validate STL geometry/topology."""
 from __future__ import annotations
+
 import argparse
 import math
 import shutil
 import struct
 import subprocess
 import tempfile
+from collections import defaultdict
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPORTS = {
@@ -19,46 +22,185 @@ EXPORTS = {
     "nema17_peristaltic_pump.scad": (1, 2, 3),
 }
 
-def inspect_stl(path: Path) -> int:
+# The two explicit multi-body exports are design-intent exceptions.
+EXPECTED_COMPONENTS = {
+    ("mars5_carriage_flipper.scad", 3): 2,
+    ("mars5_direct_carriage_platen.scad", 2): 4,
+}
+VERTEX_TOLERANCE_MM = 1e-5
+DEGENERATE_CROSS_SQUARED_LIMIT = 1e-24
+
+
+class MeshStats(NamedTuple):
+    triangles: int
+    connected_components: int
+    boundary_edges: int
+    nonmanifold_edges: int
+    degenerate_triangles: int
+    bounds_min: tuple[float, float, float]
+    bounds_max: tuple[float, float, float]
+
+
+def _read_stl_triangles(path: Path) -> list[tuple[tuple[float, float, float], ...]]:
+    """Read binary or ASCII STL triangles.
+
+    Binary STL detection uses the count/length contract first. This avoids
+    misclassifying a valid binary STL whose 80-byte header begins with "solid".
+    """
     data = path.read_bytes()
     if len(data) < 84:
         raise ValueError(f"{path.name}: STL is empty or truncated ({len(data)} bytes)")
-    if data.lstrip().startswith(b"solid"):
-        try:
-            text = data.decode("ascii")
-        except UnicodeDecodeError as exc:
-            raise ValueError(f"{path.name}: malformed ASCII STL") from exc
-        final_line = text.rstrip().splitlines()[-1].strip() if text.strip() else ""
-        if not final_line.startswith("endsolid"):
-            raise ValueError(f"{path.name}: missing endsolid marker")
-        facets = 0
-        for line in text.splitlines():
-            fields = line.strip().split()
-            if fields and fields[0] == "facet":
-                if len(fields) != 5 or fields[1] != "normal":
-                    raise ValueError(f"{path.name}: malformed facet normal")
-                values = [float(value) for value in fields[2:]]
-                if not all(math.isfinite(value) for value in values):
-                    raise ValueError(f"{path.name}: non-finite facet normal")
-                facets += 1
-            elif fields and fields[0] == "vertex":
-                if len(fields) != 4:
-                    raise ValueError(f"{path.name}: malformed vertex")
-                values = [float(value) for value in fields[1:]]
-                if not all(math.isfinite(value) for value in values):
-                    raise ValueError(f"{path.name}: non-finite vertex")
-        if facets < 1:
-            raise ValueError(f"{path.name}: ASCII STL contains no facets")
-        return facets
-    triangle_count = struct.unpack_from("<I", data, 80)[0]
-    expected_size = 84 + triangle_count * 50
-    if triangle_count < 1 or len(data) != expected_size:
-        raise ValueError(f"{path.name}: invalid binary STL length/count ({len(data)} bytes, {triangle_count} triangles, expected {expected_size})")
-    for offset in range(84, len(data), 50):
-        values = struct.unpack_from("<12f", data, offset)
-        if not all(math.isfinite(value) for value in values):
-            raise ValueError(f"{path.name}: non-finite vertex/normal in triangle at byte {offset}")
-    return triangle_count
+
+    binary_count = struct.unpack_from("<I", data, 80)[0]
+    expected_size = 84 + binary_count * 50
+    if binary_count >= 1 and len(data) == expected_size:
+        triangles = []
+        for offset in range(84, len(data), 50):
+            values = struct.unpack_from("<12f", data, offset)
+            if not all(math.isfinite(value) for value in values):
+                raise ValueError(f"{path.name}: non-finite vertex/normal in triangle at byte {offset}")
+            triangles.append((
+                tuple(values[3:6]),
+                tuple(values[6:9]),
+                tuple(values[9:12]),
+            ))
+        return triangles
+
+    try:
+        text = data.decode("ascii")
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"{path.name}: malformed ASCII STL or invalid binary STL length/count") from exc
+    if not text.lstrip().lower().startswith("solid"):
+        raise ValueError(f"{path.name}: neither a valid-length binary STL nor an ASCII STL")
+
+    lines = text.splitlines()
+    if not lines or not lines[-1].strip().lower().startswith("endsolid"):
+        raise ValueError(f"{path.name}: missing endsolid marker")
+
+    facet_count = 0
+    vertices = []
+    for line in lines:
+        fields = line.strip().split()
+        if not fields:
+            continue
+        if fields[0].lower() == "facet":
+            if len(fields) != 5 or fields[1].lower() != "normal":
+                raise ValueError(f"{path.name}: malformed facet normal")
+            try:
+                normal = [float(value) for value in fields[2:]]
+            except ValueError as exc:
+                raise ValueError(f"{path.name}: malformed facet normal value") from exc
+            if not all(math.isfinite(value) for value in normal):
+                raise ValueError(f"{path.name}: non-finite facet normal")
+            facet_count += 1
+        elif fields[0].lower() == "vertex":
+            if len(fields) != 4:
+                raise ValueError(f"{path.name}: malformed vertex")
+            try:
+                vertex = tuple(float(value) for value in fields[1:])
+            except ValueError as exc:
+                raise ValueError(f"{path.name}: malformed vertex coordinate") from exc
+            if not all(math.isfinite(value) for value in vertex):
+                raise ValueError(f"{path.name}: non-finite vertex")
+            vertices.append(vertex)
+
+    if facet_count < 1 or len(vertices) != facet_count * 3:
+        raise ValueError(
+            f"{path.name}: ASCII STL facet/vertex count mismatch "
+            f"({facet_count} facets, {len(vertices)} vertices)"
+        )
+    return [tuple(vertices[index:index + 3]) for index in range(0, len(vertices), 3)]
+
+
+def analyze_stl(path: Path) -> MeshStats:
+    """Report bounds and mesh topology using 1e-5 mm vertex welding.
+
+    This is a static mesh check, not a fit, printability, strength, or tolerance
+    assessment. The very small weld tolerance is for duplicated STL vertices.
+    """
+    triangles = _read_stl_triangles(path)
+    if not triangles:
+        raise ValueError(f"{path.name}: STL contains no triangles")
+
+    all_vertices = [vertex for triangle in triangles for vertex in triangle]
+    bounds_min = tuple(min(vertex[axis] for vertex in all_vertices) for axis in range(3))
+    bounds_max = tuple(max(vertex[axis] for vertex in all_vertices) for axis in range(3))
+
+    def vertex_key(vertex: tuple[float, float, float]) -> tuple[int, int, int]:
+        return tuple(int(round(value / VERTEX_TOLERANCE_MM)) for value in vertex)
+
+    parents = list(range(len(triangles)))
+
+    def find(item: int) -> int:
+        while parents[item] != item:
+            parents[item] = parents[parents[item]]
+            item = parents[item]
+        return item
+
+    def union(left: int, right: int) -> None:
+        left_root, right_root = find(left), find(right)
+        if left_root != right_root:
+            parents[right_root] = left_root
+
+    edge_faces = {}
+    edge_counts = defaultdict(int)
+    degenerate = 0
+
+    for triangle_index, triangle in enumerate(triangles):
+        a, b, c = triangle
+        ab = tuple(b[index] - a[index] for index in range(3))
+        ac = tuple(c[index] - a[index] for index in range(3))
+        cross = (
+            ab[1] * ac[2] - ab[2] * ac[1],
+            ab[2] * ac[0] - ab[0] * ac[2],
+            ab[0] * ac[1] - ab[1] * ac[0],
+        )
+        if sum(value * value for value in cross) <= DEGENERATE_CROSS_SQUARED_LIMIT:
+            degenerate += 1
+
+        keys = [vertex_key(vertex) for vertex in triangle]
+        for index in range(3):
+            edge = tuple(sorted((keys[index], keys[(index + 1) % 3])))
+            edge_counts[edge] += 1
+            previous_face = edge_faces.get(edge)
+            if previous_face is None:
+                edge_faces[edge] = triangle_index
+            else:
+                union(triangle_index, previous_face)
+
+    components = len({find(index) for index in range(len(triangles))})
+    boundary_edges = sum(count == 1 for count in edge_counts.values())
+    nonmanifold_edges = sum(count > 2 for count in edge_counts.values())
+    return MeshStats(
+        triangles=len(triangles),
+        connected_components=components,
+        boundary_edges=boundary_edges,
+        nonmanifold_edges=nonmanifold_edges,
+        degenerate_triangles=degenerate,
+        bounds_min=bounds_min,
+        bounds_max=bounds_max,
+    )
+
+
+def inspect_stl(path: Path) -> int:
+    """Compatibility helper returning a validated STL triangle count."""
+    return analyze_stl(path).triangles
+
+
+def topology_defects(stats: MeshStats, expected_components: int) -> list[str]:
+    defects = []
+    if stats.connected_components != expected_components:
+        defects.append(
+            f"expected {expected_components} connected component(s), got {stats.connected_components}"
+        )
+    if stats.boundary_edges:
+        defects.append(f"{stats.boundary_edges} boundary edge(s)")
+    if stats.nonmanifold_edges:
+        defects.append(f"{stats.nonmanifold_edges} non-manifold edge(s)")
+    if stats.degenerate_triangles:
+        defects.append(f"{stats.degenerate_triangles} degenerate triangle(s)")
+    return defects
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -69,6 +211,7 @@ def main() -> int:
     version = subprocess.run([args.openscad, "--version"], check=True, text=True, capture_output=True)
     print(version.stdout.strip() or version.stderr.strip())
     failures = []
+
     with tempfile.TemporaryDirectory(prefix="mars5-cad-") as temp_dir:
         temp = Path(temp_dir)
         for filename, modes in EXPORTS.items():
@@ -78,14 +221,27 @@ def main() -> int:
                 command = [args.openscad, "-D", f"export_part={mode}", "-o", str(output), str(source)]
                 result = subprocess.run(command, text=True, capture_output=True)
                 if result.returncode != 0:
-                    failures.append(f"{filename} export_part={mode}: OpenSCAD exited {result.returncode}\n{result.stderr}")
+                    failures.append(
+                        f"{filename} export_part={mode}: OpenSCAD exited {result.returncode}\n{result.stderr}"
+                    )
                     continue
                 try:
-                    triangles = inspect_stl(output)
+                    stats = analyze_stl(output)
                 except (OSError, ValueError) as exc:
                     failures.append(f"{filename} export_part={mode}: {exc}\n{result.stderr}")
                     continue
-                print(f"PASS {filename} export_part={mode}: {triangles} triangles")
+
+                expected = EXPECTED_COMPONENTS.get((filename, mode), 1)
+                defects = topology_defects(stats, expected)
+                if defects:
+                    failures.append(f"{filename} export_part={mode}: " + "; ".join(defects))
+                    continue
+                print(
+                    f"PASS {filename} export_part={mode}: {stats.triangles} triangles; "
+                    f"{stats.connected_components} component(s); watertight; "
+                    f"bounds min={stats.bounds_min}, max={stats.bounds_max}"
+                )
+
         # Rigid spring-replacement spacers must fail closed by default.
         guarded_source = ROOT / "cad" / "mars5_direct_carriage_platen.scad"
         disabled_output = temp / "mars5-lockout-disabled.stl"
@@ -117,20 +273,26 @@ def main() -> int:
             )
         else:
             try:
-                triangles = inspect_stl(enabled_output)
+                stats = analyze_stl(enabled_output)
             except (OSError, ValueError) as exc:
                 failures.append(
                     f"mars5_direct_carriage_platen.scad explicit lockout opt-in: {exc}\n{enabled.stderr}"
                 )
             else:
-                print(
-                    "PASS mars5_direct_carriage_platen.scad export_part=2 "
-                    f"with explicit opt-in: {triangles} triangles"
-                )
+                defects = topology_defects(stats, 4)
+                if defects:
+                    failures.append(
+                        "mars5_direct_carriage_platen.scad explicit lockout opt-in: "
+                        + "; ".join(defects)
+                    )
+                else:
+                    print(
+                        "PASS mars5_direct_carriage_platen.scad export_part=2 "
+                        f"with explicit opt-in: {stats.triangles} triangles; "
+                        f"{stats.connected_components} watertight spacers"
+                    )
 
-
-        # Every CAD part selector must reject unknown modes rather than
-        # silently exporting its last/default part.
+        # Every CAD part selector must reject unknown modes rather than silently exporting a default.
         for filename in EXPORTS:
             source = ROOT / "cad" / filename
             invalid_output = temp / f"{source.stem}-invalid-selector.stl"
@@ -143,7 +305,7 @@ def main() -> int:
             if invalid.returncode == 0 or "Unsupported export_part" not in invalid_log:
                 failures.append(
                     f"{filename} export_part=99: expected explicit unsupported-mode assertion, "
-                    f"got exit {invalid.returncode}\\n{invalid_log}"
+                    f"got exit {invalid.returncode}\n{invalid_log}"
                 )
             else:
                 print(f"PASS {filename} export_part=99: rejected")
@@ -153,6 +315,7 @@ def main() -> int:
             print(f"FAIL {failure}")
         return 1
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

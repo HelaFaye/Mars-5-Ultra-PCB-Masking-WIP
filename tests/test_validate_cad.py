@@ -1,0 +1,93 @@
+from __future__ import annotations
+
+import importlib.util
+import struct
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "validate_cad.py"
+spec = importlib.util.spec_from_file_location("validate_cad", SCRIPT)
+module = importlib.util.module_from_spec(spec)
+assert spec.loader is not None
+spec.loader.exec_module(module)
+
+
+def tetrahedron(offset=(0.0, 0.0, 0.0)):
+    a = (0.0 + offset[0], 0.0 + offset[1], 0.0 + offset[2])
+    b = (1.0 + offset[0], 0.0 + offset[1], 0.0 + offset[2])
+    c = (0.0 + offset[0], 1.0 + offset[1], 0.0 + offset[2])
+    d = (0.0 + offset[0], 0.0 + offset[1], 1.0 + offset[2])
+    return [(a, c, b), (a, b, d), (a, d, c), (b, c, d)]
+
+
+def write_binary_stl(path: Path, triangles, header=b"solid binary test"):
+    content = bytearray(header[:80].ljust(80, b"\0"))
+    content.extend(struct.pack("<I", len(triangles)))
+    for triangle in triangles:
+        values = [0.0, 0.0, 0.0]
+        values.extend(value for vertex in triangle for value in vertex)
+        content.extend(struct.pack("<12fH", *values, 0))
+    path.write_bytes(content)
+
+
+def test_closed_binary_tetrahedron_is_watertight_and_one_component(tmp_path):
+    path = tmp_path / "tetra.stl"
+    write_binary_stl(path, tetrahedron(), header=b"solid header is allowed in binary STL")
+    stats = module.analyze_stl(path)
+    assert stats.triangles == 4
+    assert stats.connected_components == 1
+    assert stats.boundary_edges == 0
+    assert stats.nonmanifold_edges == 0
+    assert stats.degenerate_triangles == 0
+    assert stats.bounds_min == (0.0, 0.0, 0.0)
+    assert stats.bounds_max == (1.0, 1.0, 1.0)
+
+
+def test_two_closed_tetrahedra_are_counted_as_two_components(tmp_path):
+    path = tmp_path / "two-tetrahedra.stl"
+    write_binary_stl(path, tetrahedron() + tetrahedron((3.0, 0.0, 0.0)))
+    stats = module.analyze_stl(path)
+    assert stats.connected_components == 2
+    assert stats.boundary_edges == 0
+    assert stats.nonmanifold_edges == 0
+    assert stats.degenerate_triangles == 0
+    assert stats.bounds_max == (4.0, 1.0, 1.0)
+
+
+def test_open_triangle_reports_boundary_edges(tmp_path):
+    path = tmp_path / "open-triangle.stl"
+    write_binary_stl(path, [((0, 0, 0), (1, 0, 0), (0, 1, 0))])
+    stats = module.analyze_stl(path)
+    assert stats.connected_components == 1
+    assert stats.boundary_edges == 3
+    assert stats.nonmanifold_edges == 0
+
+
+def test_collinear_triangle_is_reported_as_degenerate(tmp_path):
+    path = tmp_path / "degenerate.stl"
+    write_binary_stl(path, [((0, 0, 0), (1, 0, 0), (2, 0, 0))])
+    stats = module.analyze_stl(path)
+    assert stats.degenerate_triangles == 1
+
+
+def test_ascii_stl_is_supported(tmp_path):
+    path = tmp_path / "ascii.stl"
+    path.write_text(
+        "solid sample\n"
+        " facet normal 0 0 1\n"
+        "  outer loop\n"
+        "   vertex 0 0 0\n"
+        "   vertex 1 0 0\n"
+        "   vertex 0 1 0\n"
+        "  endloop\n"
+        " endfacet\n"
+        "endsolid sample\n",
+        encoding="ascii",
+    )
+    stats = module.analyze_stl(path)
+    assert stats.triangles == 1
+    assert stats.boundary_edges == 3
+
+
+def test_expected_multi_component_exports_are_explicitly_documented():
+    assert module.EXPECTED_COMPONENTS[("mars5_carriage_flipper.scad", 3)] == 2
+    assert module.EXPECTED_COMPONENTS[("mars5_direct_carriage_platen.scad", 2)] == 4
