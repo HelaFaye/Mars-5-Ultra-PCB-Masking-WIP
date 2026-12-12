@@ -1,14 +1,16 @@
 # Progress and Handoff
 
-## Current continuation — guided lateral pusher interface and supplied STEP audit — 2026-12-12
+## Current continuation — pusher guide-section refinement and supplied accessory STEP audit — 2026-12-12
 
 **Repository:** `HelaFaye/Mars-5-Ultra-PCB-Masking-WIP`  
 **Branch:** `review/engineering-baseline`  
 **PR:** [#1 — open, draft, targets main](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/pull/1)  
-**Starting head:** `51220530dcca944c72d44cab83ff1a0cdd758787`  
-**Implementation commit:** `743b1f4a134beb3476589b72148f2a9541e0f8ba`  
-**Roof-ligament guard/documentation commit:** `b70d2d035945498a85eb632bb1720f11ea8cb042`  
-**Hosted CI:** [run 49003966237](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49003966237) passed on that exact guard commit: Python (**86 passed**), OpenSCAD export validation and generic ESP32-S3 PlatformIO compile.  
+**Starting head:** `e20aca002c052c5c64ebe994bccb89ff13f41d88`  
+**Geometry refinement:** `f2c58e0a20b722189461d32d583627001789ff95`  
+**Manifest/test correction:** `ad8f7dbfa1b6b0e1ae8e0e46530d4e3bbceab25a`  
+**Governing-aperture refinement:** `c3a423e41e4c380f1eebf72f37e9f8a9629ee49a`  
+**Final SCAD guard/test alignment:** `17cf893d4d2068564cd6de773f47a667f2da07a1`  
+**Latest exact-head CI:** [run 49008816105](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49008816105) — Python (**86 passed**) and OpenSCAD passed; generic ESP32-S3 PlatformIO compile was still running at the last check. The immediately preceding corrected head `ad8f7db` passed all three jobs in [run 49008601637](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49008601637).  
 **Worktree:** changes were made through the GitHub Git Data API; no local clone or working tree was modified.
 
 ### Uploaded wash-adapter STEP audit
@@ -20,7 +22,7 @@ The supplied `698b29c699a90c39ea555637.step` imports as a valid 101-solid compou
 - The cassette frame now includes three open-entry guide passages: two B-axis body channels and one C-axis body channel, each with a matching lateral anti-rotation keyway and a wider shallow contact-face aperture.
 - The three shoe profiles in export mode 3 now use the same lateral-key orientation. The corresponding guideways are part of frame export mode 1. The default model retains the illustrative 70 × 50 × 1.6 mm board, original shoe profile sizes and new 0.20 mm body / 0.15 mm keyway / 0.20 mm face-aperture clearances; all remain **ASSUMPTION** values, not tolerance specifications.
 - The blind guide ends leave a calculated 2.5 mm nominal rear wall in the current example. A coaxial 3.2 mm passage is reserved through each rear wall as an **unthreaded adjuster-access placeholder**. This does not select a screw, insert, captive-thread cartridge, nut, thread size, torque, preload, travel or material.
-- Section correction: the slider body/key is now 0.60 mm below the illustrative PCB mid-thickness while the broad contact face remains centred on the board edge. The main body-channel roof is **0.85 mm**, but the centred contact-face aperture governs the actual minimum roof at **0.60 mm** after separating its vertical clearance (0.05 mm) from its 0.20 mm XY clearance. The guide leaves **3.4 mm** of base-floor material. OpenSCAD guards enforce illustrative minima of 0.55 mm for the governing roof and 2.0 mm for the floor. These are geometric constraints, not strength allowables, printability evidence or tolerance qualification; the 0.60 mm offset, clearances and minima remain assumptions.
+- Section correction: the slider body/key is 0.60 mm below the illustrative PCB mid-thickness while the broad contact face remains centred on the board edge. The main body-channel roof is **0.85 mm**, but the centred contact-face aperture governs the actual minimum roof at **0.60 mm** after separating its vertical clearance (**0.05 mm**) from its XY clearance (**0.20 mm**). The guide leaves **3.4 mm** of base-floor material, and the shoe body overlaps the contact-face profile vertically by **0.4 mm**. OpenSCAD guards enforce illustrative minima of 0.55 mm for the governing roof and 2.0 mm for the floor. These are geometric constraints, not strength allowables, printability evidence or tolerance qualification; the 0.60 mm offset, clearances and minima remain assumptions.
 - The shoes remain exploded in the assembly preview. There is no modeled axial retention, captive screw/cartridge or hard stop; the guideway is a design study, not a complete pusher assembly. The frame and shoe exports remain `PRELIMINARY-CONCEPT`.
 - Existing clip/pusher station assertions are retained. They test only the nominal layout envelope; they do not prove board-edge keepout, full tolerance clearance, strength or real fastener fit.
 
@@ -30,7 +32,7 @@ The supplied `698b29c699a90c39ea555637.step` imports as a valid 101-solid compou
 - No controlled PCB drawing, actual edge-contact zone, copper/edge plating map, board flatness or thickness has been supplied.
 - No screw/insert/captured-thread cartridge, positive shoe retainer or adjustment stop has been selected. No contact material, resin/solvent/etchant compatibility, force or board-deflection limit is established.
 - No printer, vat, carriage, quick-release, UV, pump, vacuum, motion or actuator operation was performed. Do not fabricate or install the cassette.
-- CI run 49003966237 passed all three jobs on guard commit `b70d2d035945498a85eb632bb1720f11ea8cb042`: Python 86 passed, OpenSCAD export/topology validation passed, and the generic ESP32-S3 PlatformIO compile passed. This continuation changes guide geometry and will receive a new exact-head CI run. The 18 physical fit inputs remain incomplete; prior CI is not a physical fit or hardware qualification.
+- Validation history: first run `49008491876` on `f2c58e0` failed 14 Python tests (72 passed) because the manifest limitations list had an extra quote and a new source-text assertion expected an inline expression rather than the shared derived datum. Both causes were corrected without disabling tests. Run `49008601637` on `ad8f7db` passed all three jobs (86 Python tests, OpenSCAD and PlatformIO). The subsequent governing-aperture change is covered by run `49008816105`: 86 Python tests and OpenSCAD passed; PlatformIO remained in progress at the last check. The 18 physical-fit inputs remain incomplete; none of these CI jobs is a physical fit or hardware qualification.
 
 ## Latest continuation — passive external bench cradle / catch tray concept — 2026-12-11
 

@@ -482,9 +482,9 @@ The frame and clip exports are reported `PRELIMINARY-CONCEPT`; the full preview 
 | C-edge shoe | One matching keyed slider body and face in the far rail, using the rotated local guide profile | Same assumption boundary; no selected board or contact band |
 | Body guideway | Frame export mode 1 subtracts a rectangular open-entry slider passage through each rail, leaving a blind rear guide termination | 0.20 mm nominal running clearance is ASSUMPTION, not a tolerance stack or print-fit result |
 | Anti-rotation keyway | Side rib on each shoe matches a lateral keyway in the guide passage | 0.15 mm nominal keyway clearance is ASSUMPTION |
-| Contact-face window | A widened shallow aperture provides clearance around the longer face profile at the board edge | 0.20 mm nominal aperture clearance is ASSUMPTION; no approved edge band or copper keepout has been supplied |
+| Contact-face window | A widened shallow aperture provides clearance around the longer face profile at the board edge | 0.20 mm nominal XY clearance and 0.05 mm vertical clearance are ASSUMPTION; no approved edge band or copper keepout has been supplied |
 | Rear adjuster access | Coaxial unthreaded access passage through each blind guide-end wall | 3.2 mm is a placeholder only; the calculated 2.5 mm rear wall belongs to the illustrative parameter set and is not a selected insert envelope |
-| Guide roof ligament | 0.25 mm nominal material above the slider channel in the current parameter set | STATIC-VERIFIED arithmetic only; this is a thin section with no strength, fatigue, printability or process qualification and must be revisited before fabrication |
+| Guide roof ligament | 0.85 mm body-channel roof; 0.60 mm governing roof at the centred contact-face aperture | STATIC-VERIFIED arithmetic only; 0.55 mm minimum is a geometry guard, not a strength/fatigue/printability/process qualification |
 | Threaded cartridge / retention | Not modeled | No screw, insert, captured-thread cartridge, captive nut, positive axial retainer, travel stop, material, torque, preload or allowable edge force selected |
 | Preview and export status | Frame mode 1, clip mode 2, shoe mode 3; shoes remain exploded in preview | All cassette exports remain PRELIMINARY-CONCEPT / NOT FOR FABRICATION OR PRINTER INSTALLATION |
 
@@ -516,7 +516,7 @@ Run: [49003966237](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/acti
 | OpenSCAD | PASS | Cassette frame: 1,806 triangles / 1 watertight component; clips: 624 triangles / 3 components; shoes: 756 triangles / 3 components; assembly preview: 2,754 triangles / 4 mesh components, PREVIEW-ONLY |
 | PlatformIO | PASS | Generic `esp32-s3-devkitc-1` compile only; not exact SuperMini board or hardware qualification |
 
-The source-derived roof ligament above the pusher guide is 0.25 mm in the illustrative default and is protected by a positive-thickness assertion. This is not a strength or printability result. The manifest still reports **18 fit-input gaps** and **PHYSICAL FIT STATUS: NOT TESTABLE**. Adapter A, PCB contact keepouts, pusher retention and thread hardware remain unqualified.
+At that historical guard commit, the source-derived roof ligament was 0.25 mm; the subsequent lower-body and face-aperture refinements below supersede that geometry. The run is retained as historical CI evidence only. The manifest still reports **18 fit-input gaps** and **PHYSICAL FIT STATUS: NOT TESTABLE**. Adapter A, PCB contact keepouts, pusher retention and thread hardware remain unqualified.
 
 
 ## Pusher guide section refinement — 2026-12-12
@@ -524,3 +524,17 @@ The source-derived roof ligament above the pusher guide is 0.25 mm in the illust
 The guide body's vertical centre is offset 0.60 mm below the illustrative PCB mid-thickness. The broad shoe face and its frame aperture remain centred on the PCB mid-thickness. In the current 70 × 50 × 1.6 mm example, the body-channel roof is **0.85 mm**, while the centred contact-face aperture governs the minimum roof at **0.60 mm**; the guide leaves **3.4 mm** of material below to the cassette underside. The shoe body overlaps the contact-face profile vertically by **0.4 mm** so the two shapes remain joined in the concept geometry.
 
 OpenSCAD asserts a minimum 0.55 mm governing roof (the lesser of the body-channel and face-aperture roofs), 2.0 mm base floor and 0.20 mm face/body overlap. The face aperture now has an independent 0.05 mm vertical clearance while retaining 0.20 mm XY clearance. These thresholds are explicitly geometry guards only. They do not establish strength, fatigue, layer adhesion, print orientation, chemical compatibility or production tolerances. The new body-drop value and guard thresholds remain ASSUMPTION. Do not infer fabrication readiness from the positive sections or watertight mesh.
+
+
+## Exact-head verification — governing pusher aperture section — 2026-12-12
+
+Head: `17cf893d4d2068564cd6de773f47a667f2da07a1`  
+Run: [49008816105](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49008816105)
+
+| Job | Result at last check | Evidence boundary |
+|---|---|---|
+| Python | PASS — **86 tests** | Includes manifest JSON parsing, derived pusher section assertions, pump audit and printer fit-input preflight |
+| OpenSCAD | PASS | Cassette frame: 1,922 triangles / 1 watertight component; clips: 624 triangles / 3 components; shoes: 744 triangles / 3 components; assembly preview: 2,858 triangles / 4 mesh components, PREVIEW-ONLY |
+| PlatformIO | IN PROGRESS at last check | Generic `esp32-s3-devkitc-1` compile; previous corrected head `ad8f7db` passed this job |
+
+The CAD geometry derives a 0.85 mm body-channel roof, a 0.60 mm face-aperture roof (governing minimum), 3.4 mm base-floor web and 0.4 mm vertical face/body overlap. The SCAD and tests enforce 0.55 mm minimum roof and 2.0 mm minimum floor geometry guards. No strength, fatigue, printability or physical fit is established. Update this section if the pending PlatformIO job finishes before handoff.
