@@ -23,8 +23,8 @@ This document separates source inspection and simulations from bench and printer
 | Actuator default state | `MARS5_ENABLE_ACTUATORS=0`, compile-time assertion requires 0; safe outputs forced in setup/loop | STATIC-VERIFIED | Electrical bench validation of polarity, reset behavior and downstream power stage |
 | USB / external 5 V isolation | BOM diode claim only; board power path not established | UNKNOWN | Exact board schematic and powered/unpowered back-feed test |
 | SVG-to-raster preparation | Alpha-preserving SVG rendering, white=LCD-on / black=LCD-off convention, required board dimensions, bounded placement and optional X mirror/inversion implemented; 31-test CI run exercises librsvg | STATIC-VERIFIED (raster only) | Known-good KiCad SVG plot, registration/polarity correlation with Gerber output and physical coupon |
-| UVtools Gerber/Excellon PCB Exposure operation | Source-inspected in upstream v7.2.1; accepts Gerber/Excellon and has CLI C# script/operation runner | SOURCE-REVIEWED / NOT RUNTIME-VERIFIED | Validate supported GOO seed and file version, run operation on a disposable seed, verify saved GOO metadata/layers and reopen/round-trip |
-| Current PNG-directory-to-GOO calls | Both Python generators pass a temporary directory to `UVtoolsCmd convert`; v7.2.1 CLI takes a single input file and ImageFile.Convert is unsupported | KNOWN INVALID PATH / DO NOT CLAIM GOO OUTPUT | Replace with native OperationPCBExposure workflow or another supported encoder; add a test that rejects the old invocation |
+| UVtools Gerber/Excellon PCB Exposure operation | v7.2.1 `UVtoolsCmd run` accepts `PCBExposure`; repeated `-p FileArray=...` populates its `string[]` file list. Maintainer confirmed this design in issue #1127. FileArray entries default `InvertPolarity=false`. | SOURCE-VERIFIED / NOT RUNTIME-VERIFIED | Verify CLI syntax on installed v7.2.1; obtain Mars 5 Ultra seed; run disposable operation; test Excellon polarity; inspect layers and reopen/round-trip |
+| Current PNG-directory-to-GOO calls | Both Python generators pass a temporary directory to `UVtoolsCmd convert`; v7.2.1 CLI takes a single input file and `ImageFile.Convert` is unsupported | KNOWN INVALID PATH / DO NOT CLAIM GOO OUTPUT | Replace with runtime-verified native `run ... PCBExposure -p FileArray=...` workflow; add a test that rejects the old invocation |
 | GOO light-off delay | Fixed-offset mutation removed; non-zero values rejected | STATIC-VERIFIED | Supported native file-format/API implementation and golden-file verification |
 | KiCad SVG transparency and LCD placement | Synthetic alpha fixture, polarity inversion, X mirror, pixel-size match, active-area bounds and coordinate placement covered by Python CI run 17; librsvg integration fixture executed | STATIC-VERIFIED (31-test CI run) | Validate actual KiCad plot settings and physical board-to-LCD fiducial registration |
 | Common mechanical / optical datums | Coordinate frames and inferred stack documented; vat-frame and carriage-platen origins remain unrelated assumptions | DOCUMENTED / NOT MEASURED | Measure vat-to-LCD and carriage-to-LCD transforms; select board-transfer topology and verify clearances |
@@ -66,3 +66,10 @@ Earlier implementation run: [CI run 17](https://github.com/HelaFaye/Mars-5-Ultra
 | Resin / copper / etch process | NOT RUN | No physical coupon characterization |
 
 Do not upgrade any result without reproducible output and preserved evidence.
+
+
+## UVtools CLI source review update — 2026-12-11
+
+UVtools v7.2.1 source confirms the supported headless collection-population path: `UVtoolsCmd run <input-file> PCBExposure -p FileArray=<path> -p FileArray=<path> ... -o <output-file>`. `RunCommand` supports repeated properties; `ReflectionPropertyValue.SetProperties` aggregates repeated values for `string[]`; `OperationPCBExposure.FileArray` converts paths to `PCBExposureFile` entries. The maintainer documented the same command shape in [issue #1127](https://github.com/sn4k3/UVtools/issues/1127), closing the dedicated subcommand request because `run` supports it.
+
+This is source-level evidence only. No seed or generated GOO has been runtime-tested. `FileArray` creates entries with default `InvertPolarity=false`; per-file Excellon polarity is a separate unresolved test/configuration requirement.
