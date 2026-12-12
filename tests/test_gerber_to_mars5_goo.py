@@ -151,10 +151,66 @@ def test_archived_qwicktrace_fixture_retains_gerber_x2_and_drill_metadata():
     assert "T1C0.762" in drill
 
 
-def test_archived_qwicktrace_job_metadata_is_not_passed_as_artwork(tmp_path):
-    seed = make_file(tmp_path / "seed.goo")
-    outline = ARCHIVED_FIXTURE / "Exposure-control-Edge_Cuts.gbr"
-    copper = ARCHIVED_FIXTURE / "Exposure-control-F_Cu.gbr"
+def test_archived_qwicktrace_gbrjob_expands_relative_layers_and_optional_drill(tmp_path):
+    seed = make_file(tmp_path / "seed.goo", b"placeholder seed; validation only")
     job = ARCHIVED_FIXTURE / "Exposure-control-job.gbrjob"
-    with pytest.raises(ValueError, match="Unsupported PCBExposure input extension"):
-        module.validate_inputs(seed, [outline, copper, job], tmp_path / "out.goo", "TopLeft")
+    drill = ARCHIVED_FIXTURE / "Exposure-control.drl"
+    output = tmp_path / "out.goo"
+
+    checked_seed, files, checked_output = module.validate_inputs(
+        seed, [job, drill], output, "TopLeft"
+    )
+    expected = [
+        ARCHIVED_FIXTURE / f"Exposure-control-{suffix}.gbr"
+        for suffix in (
+            "F_Cu", "B_Cu", "F_Paste", "B_Paste", "F_SilkS",
+            "B_SilkS", "F_Mask", "B_Mask", "Edge_Cuts",
+        )
+    ] + [drill]
+    assert checked_seed == seed.resolve()
+    assert files == [path.resolve() for path in expected]
+    assert checked_output == output.resolve()
+    assert job.resolve() not in files
+
+    command = module.build_command("UVtoolsCmd", checked_seed, files, checked_output)
+    file_array_values = [
+        arg.removeprefix("FileArray=")
+        for arg in command
+        if arg.startswith("FileArray=")
+    ]
+    assert file_array_values == [str(path.resolve()) for path in expected]
+    assert all(value != str(job.resolve()) for value in file_array_values)
+    assert seed.read_bytes() == b"placeholder seed; validation only"
+    assert not output.exists()
+
+
+def test_gbrjob_rejects_parent_path_traversal(tmp_path):
+    project = tmp_path / "project"
+    project.mkdir()
+    job = project / "board.gbrjob"
+    job.write_text(
+        '{"FilesAttributes":[{"Path":"../outside.gbr"}]}',
+        encoding="utf-8",
+    )
+    seed = make_file(tmp_path / "seed.goo")
+    with pytest.raises(ValueError, match="relative and stay inside"):
+        module.validate_inputs(seed, [job], tmp_path / "out.goo", "TopLeft")
+
+
+def test_gbrjob_rejects_absolute_paths_and_empty_file_lists(tmp_path):
+    project = tmp_path / "project"
+    project.mkdir()
+    seed = make_file(tmp_path / "seed.goo")
+
+    absolute = project / "absolute.gbrjob"
+    absolute.write_text(
+        '{"FilesAttributes":[{"Path":"/etc/passwd"}]}',
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="relative and stay inside"):
+        module.validate_inputs(seed, [absolute], tmp_path / "out.goo", "TopLeft")
+
+    empty = project / "empty.gbrjob"
+    empty.write_text('{"FilesAttributes":[]}', encoding="utf-8")
+    with pytest.raises(ValueError, match="no non-empty FilesAttributes"):
+        module.validate_inputs(seed, [empty], tmp_path / "out.goo", "TopLeft")

@@ -418,3 +418,13 @@ The first hosted run with the mesh analyser exposed two already-present componen
 - `mars5_carriage_flipper.scad` `export_part=1` (yoke bracket) has **2 watertight disconnected components**, not one. Its combined `export_part=3` has **2 components** as well, so it is not a verified three-independent-body export of bracket and fork. The flipper remains exploratory, incomplete and disabled; do not print/install it as a mechanism until the yoke, fork, pivot, grip, stops and clearances are redesigned and reviewed.
 - All other documented valid CAD exports in the run were one watertight component. The explicit lockout option produced four watertight spacers, but remains denied by default.
 - All six invalid selectors were rejected. The OpenSCAD run did not establish physical fit, printability, mechanical strength or actual assembly.
+
+
+## Gerber Job File input support — 2026-12-11
+
+Added safe expansion of one standard KiCad/Gerber `.gbrjob` manifest in `scripts/gerber_to_mars5_goo.py`:
+- The manifest's individual `FilesAttributes[].Path` files are expanded relative to the job file and forwarded as repeated UVtools `FileArray` inputs.
+- The `.gbrjob` descriptor itself is never forwarded as image artwork.
+- Excellon files remain explicit separate positional inputs because the archived Qwicktrace job manifest does not list its `.drl` file.
+- Absolute paths, drive-qualified paths, parent traversal, project-root escapes, multiple job manifests, malformed JSON and empty/malformed file lists are rejected.
+- Tests use the archived Qwicktrace Exposure-control job plus its metric Excellon file, and negative path-traversal fixtures. UVtools execution and GOO generation remain blocked by the missing Mars 5 Ultra seed.

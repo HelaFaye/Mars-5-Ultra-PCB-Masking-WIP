@@ -187,3 +187,8 @@ Static OpenSCAD output shows:
 - Side-station main-box export: 4 disconnected watertight components. Preserve as a multi-part assembly concept; define mechanical fasteners/retention rather than exporting it as though it were a single enclosure.
 - Flipper yoke export: 2 disconnected mesh components. Combined yoke/fork export: 2 components, so the intended assembly/part boundaries are not demonstrated. Keep flipper disabled; redesign the yoke and its relationship to the fork before any physical use.
 - These counts are now explicit CI expectations to prevent accidental topology changes, not acceptance criteria for assembly quality.
+
+
+### Gerber Job File intake
+
+The native UVtools wrapper accepts one `.gbrjob` manifest and expands its `FilesAttributes` into individual Gerber paths. The job descriptor is metadata, not a PCBExposure raster input. Paths must be project-relative and resolve inside the manifest's directory tree. Excellon drill inputs remain explicitly supplied separately when not listed by the job manifest. Regression tests cover the archived Qwicktrace project and malicious path forms.

@@ -151,3 +151,12 @@ No code from these prior-art repositories has been copied into the project in th
 | Flipper combined, mode 3 | 2 | Watertight components | Not a qualified assembled mechanism; actual part boundaries differ from a simple yoke + fork assumption |
 | Other ordinary exports | 1 each | Watertight components | Static mesh only |
 | Explicit platen lockout mode 2 | 4 | Four watertight spacers | Still denied by default; not permission to replace carriage springs |
+
+
+## Gerber Job File intake — 2026-12-11
+
+| Check | Status | Boundary |
+|---|---|---|
+| Qwicktrace `.gbrjob` expansion | REGRESSION TEST ADDED | Expands nine relative layer paths and a separately supplied Excellon file into repeated FileArray items; manifest is not forwarded as artwork |
+| Path traversal/absolute path rejection | REGRESSION TEST ADDED | Rejects absolute, drive-qualified and parent-relative paths; resolves symlinks and rechecks project containment |
+| UVtools parsing/GOO generation | BLOCKED | Requires original Mars 5 Ultra seed and v7.2.1 runtime/round-trip validation |

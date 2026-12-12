@@ -8,6 +8,7 @@ controls a printer.
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import shlex
 import shutil
@@ -25,6 +26,57 @@ def is_board_outline(path: Path) -> bool:
     if path.suffix.lower() == ".gko":
         return True
     return path.stem.lower().endswith(OUTLINE_SUFFIXES)
+
+
+def expand_gbrjob_inputs(inputs: list[Path]) -> list[Path]:
+    """Expand one Gerber Job File into safe, local Gerber paths.
+
+    Paths are resolved relative to the job file and must remain inside its
+    directory tree. A .gbrjob manifest is metadata and is never forwarded as a
+    PCBExposure image input.
+    """
+    expanded: list[Path] = []
+    manifest_count = 0
+    for item in inputs:
+        if item.suffix.lower() != ".gbrjob":
+            expanded.append(item)
+            continue
+
+        manifest_count += 1
+        if manifest_count > 1:
+            raise ValueError("Only one .gbrjob manifest may be supplied")
+        try:
+            manifest = json.loads(item.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ValueError(f"Unable to read Gerber Job File: {item}: {exc}") from exc
+
+        attributes = manifest.get("FilesAttributes") if isinstance(manifest, dict) else None
+        if not isinstance(attributes, list) or not attributes:
+            raise ValueError(f"Gerber Job File has no non-empty FilesAttributes list: {item}")
+
+        base_dir = item.parent.resolve()
+        for index, attribute in enumerate(attributes):
+            if not isinstance(attribute, dict):
+                raise ValueError(f"Gerber Job File FilesAttributes[{index}] must be an object: {item}")
+            raw_path = attribute.get("Path")
+            if not isinstance(raw_path, str) or not raw_path.strip():
+                raise ValueError(f"Gerber Job File FilesAttributes[{index}] has no Path: {item}")
+
+            normalized = raw_path.replace("\\", "/")
+            relative = Path(normalized)
+            if (
+                relative.is_absolute()
+                or ".." in relative.parts
+                or (len(normalized) >= 2 and normalized[1] == ":")
+            ):
+                raise ValueError(f"Gerber Job File path must be relative and stay inside its project: {raw_path}")
+
+            resolved = (base_dir / relative).resolve()
+            if not resolved.is_relative_to(base_dir):
+                raise ValueError(f"Gerber Job File path escapes its project directory: {raw_path}")
+            expanded.append(resolved)
+
+    return expanded
 
 
 def validate_inputs(seed: Path, gerber_files: list[Path], output: Path, anchor: str) -> tuple[Path, list[Path], Path]:
@@ -105,7 +157,10 @@ def find_uvtools(override: str | None, *, dry_run: bool) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate a Mars 5 Ultra .goo file using UVtools PCBExposure")
     parser.add_argument("seed", type=Path, help="Validated Mars 5 Ultra .goo seed (never modified)")
-    parser.add_argument("gerber_files", type=Path, nargs="+", help="Gerber/Excellon inputs; include outline where required")
+    parser.add_argument(
+        "gerber_files", type=Path, nargs="+",
+        help="Gerber/Excellon inputs or one .gbrjob manifest; pass Excellon drill files separately",
+    )
     parser.add_argument("-o", "--output", type=Path, required=True, help="New output .goo path; it must not exist")
     parser.add_argument("--uvtools-cmd", help="UVtoolsCmd executable path (defaults to PATH lookup)")
     parser.add_argument("--anchor", choices=ANCHORS, default="TopLeft")
