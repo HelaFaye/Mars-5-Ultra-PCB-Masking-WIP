@@ -129,6 +129,8 @@ Relevant pinned source:
 - [GooFile.cs](https://github.com/sn4k3/UVtools/blob/v7.2.1/UVtools.Core/FileFormats/GooFile.cs)
 - [GooV5File.cs](https://github.com/sn4k3/UVtools/blob/v7.2.1/UVtools.Core/FileFormats/GooV5File.cs)
 - [Changelog](https://github.com/sn4k3/UVtools/blob/v7.2.1/CHANGELOG.md)
+- [ReflectionPropertyValue.cs](https://github.com/sn4k3/UVtools/blob/v7.2.1/UVtools.Core/Objects/ReflectionPropertyValue.cs)
+- [UVtools issue #1127 — FileArray CLI implementation discussion](https://github.com/sn4k3/UVtools/issues/1127)
 
 The v7.2.1 changelog contains a fix for millimetre-to-pixel conversion preserving dimensions that land exactly on a pixel, and a PCB-exposure correction preserving physical Gerber track/aperture widths on non-square-pixel printers. Those are directly relevant to this station's pixel mapping. Keep the version pinned for the first integration proof; do not silently float to later releases.
 
@@ -194,6 +196,8 @@ Do not use the example exposure value as a process recommendation. The seed's ex
 
 No validated Mars 5 Ultra `.goo` golden fixture is currently present in this project tree. UVtools v7.2.1 contains both legacy `GooFile` and `GooV5File` implementations; source recognition of a machine name containing "Mars 5 Ultra" is not proof of the correct version/header/parameters for an output file.
 
+A promising provenance source is the manufacturer's [ELEGOO first-print guide](https://wiki.elegoo.com/en/mars/startprinting), which directs Mars 5 / Mars 5 Ultra owners to select the included USB's `printing test` `.goo` file. The guide does not provide the binary itself. If available, obtain the original test `.goo` from the supplied USB (often named `Rook.goo` in owner reports), record its source and SHA-256, and use only a disposable copy for UVtools open/save/reopen and PCB exposure tests. Do not print it or use its resin exposure settings as PCB-process recommendations.
+
 First determine how to obtain or build a valid seed:
 - obtain a known-good, non-production Mars 5 Ultra `.goo` fixture with provenance and permission; or
 - use the documented UVtools API/GUI to create a minimal, valid Mars 5 Ultra file and prove it reopens in UVtools.
@@ -205,7 +209,7 @@ Record the exact format version, machine name, resolution, display dimensions, d
 ### Task 1 — establish a valid UVtools seed and runtime
 1. Install UVtools v7.2.1 in an isolated development environment; verify the release asset checksum.
 2. Record `UVtoolsCmd --core-version`, `UVtoolsCmd --help`, `UVtoolsCmd run --help`, and relevant supported format output. Confirm the `PCBExposure` operation name and repeated `-p FileArray=...` syntax.
-3. Establish a valid Mars 5 Ultra GOO seed and document where it came from, format version and metadata.
+3. First seek the manufacturer-supplied `printing test` `.goo` on the original USB; preserve the original and record SHA-256/provenance. If unavailable, obtain a known-good non-production Mars 5 Ultra seed with provenance and permission, or investigate a reproducible slicer-generated seed.
 4. Open/save/reopen the seed with UVtools v7.2.1 without modifying it; record parser output and SHA before/after. Determine expected metadata changes.
 5. Run the `PCBExposure` operation on a disposable copy using the `FileArray` command shape above. Verify output parser reopen and layer images. Test Excellon polarity separately; `FileArray` creates entries with `InvertPolarity=false`.
 
@@ -270,3 +274,13 @@ PR #1 remains open and draft. Do not merge merely because the source CI passes. 
 ## Handoff rule
 
 Every substantial next session must update this file, the refinement plan and verification matrix with exact branch/commit, changes, commands, CI run, evidence level, blockers and the next safe actions. Never equate raster-generation tests, CI, or a GOO parser pass with physical exposure or PCB-process qualification.
+
+
+## Continuation update — 2026-12-11
+
+- Reviewed upstream UVtools v7.2.1 `RunCommand.cs`, `OperationPCBExposure.cs`, `ReflectionPropertyValue.cs`, `OperationScripting.cs`, `GooV5File.cs`, and `Program.cs` directly from the `v7.2.1` tag. The supported headless operation path is `UVtoolsCmd run <seed> PCBExposure -p FileArray=<path> ... -o <output>`; this is source-reviewed, not runtime-tested. See upstream [issue #1127](https://github.com/sn4k3/UVtools/issues/1127) for the maintainer's exact `FileArray` syntax and rationale for not adding a dedicated command.
+- Found a manufacturer-documented seed acquisition route: ELEGOO's [first-print guide](https://wiki.elegoo.com/en/mars/startprinting) identifies a `printing test` `.goo` on the included USB. The actual binary is not published on that page. Prefer this original, provenance-bearing fixture if available.
+- Updated this handoff, the refinement plan, verification matrix and README to correct the CLI route and document the `FileArray` per-file-polarity limitation.
+- Current branch head after the documentation updates: `f728d38468e925d50dd764e44544d3e3da35a127` (`docs: clarify UVtools PCB exposure CLI`). CI run [48905320158](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48905320158) was still in progress at this record's initial check; the preceding documentation commit's run [48904853914](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48904853914) completed all three jobs successfully.
+- No local clone/worktree was available in this session; changes were made through GitHub's repository API. No source code, firmware, CAD, printer file, or generated fixture was changed. No GOO seed was obtained and no UVtools command was executed.
+- Next blocker: obtain the original included `printing test` GOO seed (or another authorized known-good Mars 5 Ultra GOO), then install/checksum UVtools v7.2.1 and perform parser round-trip before generating any PCB output.
