@@ -570,3 +570,8 @@ Added tests verify source parameter extraction, the feasible range and candidate
 ### Pump audit implementation correction
 
 The first implementation pass exposed two source-edit defects before acceptance: the cover-height parameter became self-referential during a broad substitution, and the numeric assignment parser's regular expression was over-escaped. The follow-up fix restores `front_cover_h=2.8`, uses the named parameter in the cover module, names the 0.15 mm bearing-pin diametral clearance in SCAD, and corrects the parser. The audit now derives the clearance from the SCAD source instead of embedding it in the Python calculation. CI is required before this report is considered valid.
+
+
+### Pump audit parser follow-up — module-local declaration formatting
+
+After registering the dataclass module correctly and moving source parameters to one assignment per line, CI reached the source parser and found the rotor module still declared `hub_h` and `plate_h` on one line. The intentionally limited parser treats one declaration per line; the two local declarations are now split. This preserves both values and geometry. The preceding run recorded 60 passing tests and three failures isolated to the same parser line. Verification is pending on the corrected commit.

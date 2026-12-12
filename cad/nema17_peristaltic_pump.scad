@@ -58,7 +58,8 @@ module stator_housing() {
 }
 
 module rotor_carrier() {
-  hub_h = rotor_hub_h; plate_h = rotor_plate_h;
+  hub_h = rotor_hub_h;
+  plate_h = rotor_plate_h;
   difference() {
     union() {
       cylinder(d = 15.0, h = hub_h);
