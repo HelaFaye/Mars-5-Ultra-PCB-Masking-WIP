@@ -575,3 +575,8 @@ The first implementation pass exposed two source-edit defects before acceptance:
 ### Pump audit parser follow-up — module-local declaration formatting
 
 After registering the dataclass module correctly and moving source parameters to one assignment per line, CI reached the source parser and found the rotor module still declared `hub_h` and `plate_h` on one line. The intentionally limited parser treats one declaration per line; the two local declarations are now split. This preserves both values and geometry. The preceding run recorded 60 passing tests and three failures isolated to the same parser line. Verification is pending on the corrected commit.
+
+
+### Pump source parser scope
+
+The SCAD parameter reader now matches only unindented top-level declarations. Module-local convenience variables are not imported into the audit parameter namespace. A regression ensures an indented local assignment cannot shadow or replace a top-level parameter.

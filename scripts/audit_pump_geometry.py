@@ -12,11 +12,10 @@ import math
 import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CAD = ROOT / "cad" / "nema17_peristaltic_pump.scad"
-ASSIGNMENT = re.compile(r"^\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*(.*?)\s*;\s*(?://.*)?$")
+ASSIGNMENT = re.compile(r"^([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*(.*?)\s*;\s*(?://.*)?$")
 
 
 def _evaluate_numeric_expression(expression: str, values: dict[str, float]) -> float:

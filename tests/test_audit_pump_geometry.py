@@ -39,6 +39,11 @@ def test_pump_radial_occlusion_and_bearing_clearance_are_explicitly_derived():
     assert_close(audit.bearing_pin_diametral_clearance_mm, 0.15)
 
 
+def test_assignment_reader_ignores_indented_module_local_assignments():
+    assert module.ASSIGNMENT.match("top_level = 3;")
+    assert module.ASSIGNMENT.match("  local_value = 4;") is None
+
+
 def test_expression_reader_rejects_arbitrary_code(tmp_path):
     scad = tmp_path / "unsafe.scad"
     scad.write_text("a = __import__('os').system('true');\n", encoding="utf-8")
