@@ -11,7 +11,7 @@ Historical handoff: `mars5_ultra_pcb_handoff.pdf`
 
 ## Handoff summary
 
-The next engineer's highest-priority task is to replace the unsupported PNG-directory-to-GOO conversion call with a reproducible, source-supported UVtools Gerber/Excellon PCB exposure workflow.
+The next engineer's highest-priority task is to runtime-validate the new source-reviewed Gerber/Excellon workflow in `scripts/gerber_to_mars5_goo.py` against a valid Mars 5 Ultra `.goo` seed, then inspect generated layers and prove parser round-trip. The unsupported PNG-directory conversion calls have been removed from the raster-reference scripts.
 
 The existing SVG rasterization and geometry tests are useful and should be retained, but they do **not** prove that a Mars 5 Ultra `.goo` file is generated. Source inspection of the current UVtools release identified a better-supported path: `OperationPCBExposure` accepts Gerber and Excellon inputs and can be run through UVtools' operation/script interfaces. This path is not yet runtime-tested.
 
