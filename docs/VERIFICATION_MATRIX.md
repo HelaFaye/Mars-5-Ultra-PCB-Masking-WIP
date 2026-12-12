@@ -400,3 +400,19 @@ The new carrier frame K is represented in `cad/mars5_ultra_constraint_model.json
 
 The preliminary concept does not alter the legacy vat jig, direct-carriage platen, flipper or side enclosure. Those exports retain their previous readiness classifications. Detailed adapter geometry, tolerances, materials, loads and printer-relative clearances remain blocked pending the actual PCB and factory build-plate measurements.
 
+
+
+## Parametric cassette concept CAD — 2026-12-11
+
+| Item | Model/CI treatment | Evidence boundary |
+|---|---|---|
+| Cassette K perimeter frame | OpenSCAD export mode 1; expected one connected watertight component | PRELIMINARY-CONCEPT; no fit/strength or print qualification |
+| Datum A support shelves | Three integrated underside shelves | Concept topology only; contact load distribution and board flatness untested |
+| Datum B/C locator shoulders | Two left-edge B contacts and one near-edge C contact | Fixed-stop concept only; low-force lateral preload mechanism not yet modelled |
+| Edge retention | Three independent top-edge clips; export mode 2; expected three disconnected bodies | PRELIMINARY-CONCEPT; placeholder holes, no selected screw/thread/nut or verified retention load |
+| Board defaults | 70 × 50 × 1.6 mm | Example/illustrative only; not target PCB definition |
+| Clearance/keepout defaults | 0.35 mm XY clearance; 5 mm edge keepout; 1.5 mm clip overlap | Assumptions only; replace with drawing-specific constraints |
+| Printer adapter A | Not modelled | Factory plate geometry/load/deflection unknown; remains an explicit missing fit input |
+| Assembly preview | `export_part=0` | Visualization only; includes a non-manufacturing board placeholder |
+
+The CAD validator adds an explicit `PRELIMINARY-CONCEPT` status so a watertight STL from this file cannot be mistaken for a fabrication pass. CI checks topology and selector behavior only. The model is not a fit, tolerance, material, retention, or printability simulation.

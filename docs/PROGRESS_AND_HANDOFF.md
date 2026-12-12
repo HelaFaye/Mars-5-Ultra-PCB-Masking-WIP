@@ -11,9 +11,9 @@ Historical handoff: `mars5_ultra_pcb_handoff.pdf`
 
 ## Handoff summary
 
-The next engineer's highest-priority task is to runtime-validate the new source-reviewed Gerber/Excellon workflow in `scripts/gerber_to_mars5_goo.py` against a valid Mars 5 Ultra `.goo` seed, then inspect generated layers and prove parser round-trip. The unsupported PNG-directory conversion calls have been removed from the raster-reference scripts.
+The current mechanical workstream is a parametric cassette-K concept model driven by explicit example-only PCB dimensions. The next design task is to add a documented lateral preload/pusher concept and improve the cassette-to-bench-cradle interface while keeping all printer-side adapter geometry abstract until the actual removable build plate is measured.
 
-The existing SVG rasterization and geometry tests are useful and should be retained, but they do **not** prove that a Mars 5 Ultra `.goo` file is generated. Source inspection of the current UVtools release identified a better-supported path: `OperationPCBExposure` accepts Gerber and Excellon inputs and can be run through UVtools' operation/script interfaces. This path is not yet runtime-tested.
+The cassette frame and retention-clip exports are automatically classified `PRELIMINARY-CONCEPT`, not fabrication-ready. The build-plate adapter, printer-relative transforms, OEM motion envelope and load capacity remain unknown. The independent Gerber/Excellon software workstream is still blocked on a provenance-bearing Mars 5 Ultra `.goo` seed and runtime UVtools v7.2.1 validation.
 
 Do not start printer control, UV exposure, motion, vacuum/pump actuation, or resin processing as part of this software milestone.
 
@@ -760,3 +760,25 @@ Ordered next work:
 
 No new fabrication geometry, printer measurements, hardware tests or process qualification are claimed by this design turn. Keep PR #1 draft.
 
+
+
+## Parametric cassette concept CAD — 2026-12-11
+
+Added `cad/mars5_pcb_carrier_cassette.scad` as an adjustable geometry study for cassette K. It contains a perimeter ring, three separated support shelves intended as Datum A, two fixed left-edge B locator shoulders, one near-edge C locator shoulder, and three separate removable top-edge retention clips. The model includes a transparent/example PCB only in the `export_part=0` assembly preview. The existing CAD CI compiles and checks the cassette frame and clip-set exports.
+
+Example defaults:
+- 70 × 50 mm board outline inherited from an earlier exploratory concept input; not the actual target PCB.
+- 1.6 mm illustrative board thickness.
+- 0.35 mm wall clearance, 5 mm edge keepout, 10 mm frame border, 6 mm shelf overlap, 1.5 mm clip overlap, and 3.2 mm placeholder clip holes.
+All are concept parameters or assumptions, not verified dimensions or manufacturing specifications. The document records each value and its evidence state.
+
+The CAD validator now classifies every cassette export as `PRELIMINARY-CONCEPT`, even when the mesh is watertight. It expects one component for the frame and three independent clip bodies. No manufacturing release is implied. The new file does not model a PCB pusher/preload mechanism or printer-side adapter. The constraint manifest records its path as `concept_model_path` but retains the geometry input status as missing; this does not reduce the 18 fit-input gaps.
+
+Open design issues before any bench prototype:
+1. Define a low-force lateral preload mechanism against B/C without over-constraining or bowing the board.
+2. Reconcile actual copper, edge plating, components and safe clamp keepout with the clip contact locations.
+3. Select a clip fastener/retention method and material from load, cleaning and process requirements.
+4. Design the independent bench cradle and catch/containment tray.
+5. Only after measuring the original removable build plate, create the reversible adapter A and evaluate its contact pressure and deflection.
+
+No printer adapter, printer-relative dimensions, Z offset, motion envelope, load rating, physical test, material qualification or fabrication authorization was added. The GOO/UVtools seed-validation workstream remains independent.
