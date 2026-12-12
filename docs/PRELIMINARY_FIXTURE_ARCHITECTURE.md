@@ -86,6 +86,8 @@ The cassette-to-adapter interface should be a removable, repeatable joint. A car
 
 The preferred candidate is an adjustable, reversible perimeter clamp around the **original removable build plate**, with an intermediate adapter body carrying the K docking features. This is not yet a dimensioned solution.
 
+Public-source check (2026-12-11): ELEGOO's replacement listing describes an aluminum-alloy, self-levelling, quick-release plate, and its V2 manual shows the plate inserted into a separate connecting block and secured by a handle. Neither source supplies dimensions or CAD. A third-party STEP model found online is a Mercury X wash-station holder, not the printer's build plate; its 53.34 × 26.50 × 68.58 mm bounding box is not usable as P geometry. Keep adapter A abstract until controlled geometry or non-destructive measurements are available. See docs/PRINTER_CONSTRAINT_EVIDENCE.md for source scope.
+
 Acceptance conditions for the eventual adapter:
 
 - no drilling, tapping, adhesive bonding, permanent marking, or modification of the factory plate;
@@ -241,6 +243,19 @@ The first geometry study is in `cad/mars5_pcb_carrier_cassette.scad`. It models 
 | Pusher contact pads | 4.0 mm visual diameter | Visualization only; no material, compliance or contact force is defined |
 
 These defaults are chosen to make an adjustable concept drawable and testable in CAD. They are not a candidate production board specification and must be replaced from the exact PCB drawing. The three support shelves provide the intended primary plane in the model, but physical board flatness and load distribution remain untested. The fixed B/C shoulders locate in-plane. The concept CAD now has two opposing B-edge pusher bores and one C-edge pusher bore. Their 3.2 mm nominal bores and 4.0 mm visual contact pads are placeholders only: no thread, insert, screw, compliant shoe, installation method, contact material or force has been selected. They are not evidence of a working preload mechanism.
+
+### Conceptual lateral pusher and replaceable-shoe architecture
+
+The next pusher iteration should use three **guided, replaceable edge shoes** rather than a screw tip or cylindrical pad bearing directly on the PCB:
+
+- Two B shoes act from the right edge toward the two fixed left-edge B stops; one C shoe acts from the far edge toward the fixed near-edge C stop.
+- Each shoe has a broad, rounded contact face restricted to the PCB's side edge and actual drawing-defined contact band. It must not ride onto the copper face, resist film, solder mask, plated edge, components, or the active board area.
+- Each shoe is non-rotating and guided in a keyed pocket. A removable retainer captures it in the frame while allowing the shoe to move only along the preload axis. The shoe can be replaced without changing the fixed A/B/C datum features.
+- A manually adjusted machine screw acts on the shoe's rear face; it never contacts the PCB directly. The preferred packaging concept is a separate replaceable thread cartridge using a captive metal insert or captured nut, rather than relying on printed-polymer threads. The insert/cartridge is itself mechanically retained and serviceable; no adhesive retention is assumed.
+- The screw head remains accessible from the outside of the cassette. A positive travel stop limits shoe overtravel once travel is determined from the controlled PCB drawing and tolerance stack. The pusher is for seating the board against the fixed datums, not flattening a bowed board.
+- An M3 machine-screw/insert family may be evaluated for packaging, but **is not selected**. The present 3.2 mm bores are generic placeholders, not an M3 drawing callout. No nut/insert dimensions, screw length/tip, pitch, adjustment range, stop travel, preload force, torque, spring rate, contact material, coating, or chemical compatibility is established.
+
+This is a design direction only, not an implemented or tested mechanism. The current bore and visual placeholder geometry must remain PRELIMINARY-CONCEPT; do not fabricate it. Before converting the direction to CAD, obtain the PCB edge/keepout drawing, select candidate hardware from manufacturer drawings, and verify that shoe travel, board-edge contact height, and tool access are compatible with the actual cassette envelope.
 
 The printer adapter A is intentionally absent. K's outer perimeter is reserved as a future dock datum region, but there is no defined clamp, fastener pattern, build-plate contact surface, allowable load, or Z offset.
 

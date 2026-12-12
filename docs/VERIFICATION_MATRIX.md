@@ -392,6 +392,8 @@ Selected concept: a manually handled PCB-datum cassette K retained with the boar
 | Board retention | Low-force orthogonal preload plus positive removable edge-capture clips | Retention and flex not tested; no vacuum in first prototype |
 | Cassette dock | 3-2-1 seat with positive mechanical latch and asymmetric key | Dock geometry and repeatability not measured |
 | Printer interface | Reversible perimeter clamp adapter on the original removable build plate | Exact plate geometry, permissible load and deflection unknown; no installation authorized |
+| Public factory build-plate geometry search | ELEGOO product listing + V2 manual confirm alloy, quick release, self-levelling and insertion into a separate connecting block; Marathon OS STEP result is a Mercury X wash-station adapter | No factory plate dimensions/CAD found; third-party adapter bounds are not P geometry; keep coupling/transform gates blocked |
+| Replaceable lateral pusher shoes | Design direction: two guided B shoes + one C shoe, removable keyed capture, manual screw acting through replaceable thread cartridge | Not yet modeled or tested; shoe/material/thread/travel/preload/force and edge keepouts remain unselected |
 | Handling | Bench cradle; invert entire cassette rather than transfer the wet board | Cradle concept only |
 | Initial process | One side, manual handling; manual unload/reload for opposite side | No flipper, pump, vacuum, printer connection, motion or exposure |
 | Factory hardware | Preserve original build-plate quick release, self-levelling parts, springs, carriage and vat tilt | Existing factory load path must not be modified |
@@ -409,7 +411,7 @@ The preliminary concept does not alter the legacy vat jig, direct-carriage plate
 | Cassette K perimeter frame | OpenSCAD export mode 1; expected one connected watertight component | PRELIMINARY-CONCEPT; no fit/strength or print qualification |
 | Datum A support shelves | Three integrated underside shelves | Concept topology only; contact load distribution and board flatness untested |
 | Datum B/C locator shoulders | Two left-edge B contacts and one near-edge C contact | Fixed-stop concept only |
-| Lateral preload | Two right-edge and one far-edge horizontal pusher bores with visual placeholders | 3.2 mm bores and 4.0 mm pads are placeholders; no screw, insert, compliant pad or force selected |
+| Lateral preload | Two right-edge and one far-edge horizontal pusher bores with visual placeholders; next design direction is a guided replaceable shoe and separate manual adjuster cartridge | Current 3.2 mm bores / 4.0 mm visual pads remain unselected placeholders; no shoe, screw, insert, travel, compliant material or force modeled/selected |
 | Edge retention | Three independent top-edge clips; export mode 2; expected three disconnected bodies | PRELIMINARY-CONCEPT; placeholder holes, no selected screw/thread/nut or verified retention load |
 | Board defaults | 70 × 50 × 1.6 mm | Example/illustrative only; not target PCB definition |
 | Clearance/keepout defaults | 0.35 mm XY clearance; 5 mm edge keepout; 1.5 mm clip overlap | Assumptions only; replace with drawing-specific constraints |

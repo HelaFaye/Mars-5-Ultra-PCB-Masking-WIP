@@ -9,21 +9,50 @@ Draft PR: [#1 — Initial engineering review and safety-first project baseline](
 Baseline archive: `mars5_ultra_pcb_refined.zip`  
 Historical handoff: `mars5_ultra_pcb_handoff.pdf`
 
+## Latest continuation — online build-plate evidence and pusher design direction — 2026-12-11
+
+Starting head: f0f52b68c116daba79244a7ecb935821dde266a6  
+Hosted CI on that exact head: [run 48942580978](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48942580978), all three jobs successful (83 Python tests; OpenSCAD CAD validation; generic ESP32-S3 PlatformIO compile).
+
+### Online factory build-plate geometry search
+
+- Official ELEGOO product page: confirms compatibility, aluminum-alloy construction, built-in levelling and quick release; no dimensioned mechanical drawing or CAD is published.
+- Official V2 user manual, page 10: confirms insertion of the plate into a separate connecting block and handle retention/self-levelling; no mating dimensions are provided.
+- Third-party Marathon OS STEP lead: Mercury X wash-station holder adapter only; reported bounds 53.34 × 26.50 × 68.58 mm and 101 solids refer to that adapter, not the printer's plate. Its nominally free download triggers sign-in. No file was downloaded or inspected.
+- Result: no public factory plate model/dimensioned interface found in this search. Keep factory_build_plate_coupling, P_from_K, and adapter A blocked; request the controlled drawing/native CAD from ELEGOO with model identity and BUILD PLATE KIT 001502 cross-reference. Do not scale product photos.
+
+Sources: [ELEGOO replacement plate](https://us.elegoo.com/products/mars-5-series-build-plate), [ELEGOO Mars 5 Ultra V2 manual](https://download.elegoo.com/04%20LCD%20Printer/22%20Mars%205%20Ultra/ELEGOO%20MARS%205%20Ultra%20User%20Manual%20Version-Multilingual-20240504-V2.pdf), [third-party wash adapter listing](https://marathon-os.com/library/adapter-for-elegoo-mars-5-ultra-build-pl-698b29c699a90c39ea555637).
+
+### Replaceable lateral pusher design direction
+
+The next CAD iteration should use two guided B-edge shoes and one guided C-edge shoe, each with a broad rounded replaceable contact face. Each non-rotating shoe is captured in a keyed frame pocket by a removable retainer and driven by an externally accessible manual adjuster screw bearing on the shoe's rear face. The preferred thread architecture is a replaceable cartridge with a captive metal insert or captured nut, avoiding reliance on printed-polymer threads. M3 is only a packaging candidate; the existing Ø3.2 mm bores are still generic placeholders and do not select M3 hardware.
+
+No shoe dimensions, insert model, screw length/tip, adjustment travel, stop, force, torque, material, chemical compatibility, or board-edge keepout has been established. The shoes must contact only board-drawing-approved edge zones and must not touch the copper/resist faces or flatten the PCB. No pusher shoe has been modeled or tested yet; existing CAD remains PRELIMINARY-CONCEPT.
+
+### Current verification state
+
+- Python: 83 passed.
+- Constraint manifest: consistency pass; physical fit remains NOT TESTABLE, with 18 input gaps.
+- OpenSCAD: cassette frame 1,850 triangles / 1 watertight component; clips 624 triangles / 3 watertight components; assembly preview 3,450 triangles, preview-only. These are mesh/compile results only.
+- PlatformIO: generic ESP32-S3 compile pass only; no exact board or hardware qualification.
+
+No local worktree was used. PR #1 remains draft and unmerged.
+
 ## Handoff summary
 
-The current mechanical workstream is a parametric cassette-K concept model driven by explicit example-only PCB dimensions. The next design task is to add a documented lateral preload/pusher concept and improve the cassette-to-bench-cradle interface while keeping all printer-side adapter geometry abstract until the actual removable build plate is measured.
+The current mechanical workstream remains a parametric cassette-K concept model using illustrative PCB dimensions. The branch now has a documented direction for three guided, replaceable lateral contact shoes driven by separate manually adjusted thread cartridges; this is a design decision for the next CAD iteration, not a modeled or tested mechanism. The bench cradle remains a separate external handling concept.
 
-The cassette frame and retention-clip exports are automatically classified `PRELIMINARY-CONCEPT`, not fabrication-ready. The build-plate adapter, printer-relative transforms, OEM motion envelope and load capacity remain unknown. The independent Gerber/Excellon software workstream is still blocked on a provenance-bearing Mars 5 Ultra `.goo` seed and runtime UVtools v7.2.1 validation.
+A targeted public-source search found ELEGOO product imagery and the V2 manual's build-plate/connecting-block/handle sequence, but no dimensioned factory plate drawing or CAD. A third-party STEP lead is a Mercury X wash-station adapter, login-gated and not factory plate geometry. Adapter A and the printer-side transforms therefore remain abstract and blocked. The cassette frame and clip exports remain PRELIMINARY-CONCEPT, not fabrication-ready. The independent Gerber/Excellon software workstream remains blocked on a provenance-bearing Mars 5 Ultra .goo seed and runtime UVtools v7.2.1 validation.
 
 Do not start printer control, UV exposure, motion, vacuum/pump actuation, or resin processing as part of this software milestone.
 
 ## Repository state and working-tree caveat
 
 - Branch: `review/engineering-baseline`.
-- Starting head checked: `2077bb66b9cf840e0496e2a52fedf212682c6cce`.
-- PR #1 is open and draft, targets `main`, and contains 19 commits / 28 changed files at the time checked.
+- Head at start of the preliminary cassette continuation: `f0f52b68c116daba79244a7ecb935821dde266a6`.
+- PR #1 is open and draft, targets `main`; GitHub's API snapshot at the start of this continuation reported 109 commits / 148 changed files.
 - GitHub reported `mergeable=false` in the PR snapshot. Do not interpret that field alone as a confirmed conflict; inspect the current compare/status before any merge or rebase.
-- The branch changes in this session were performed through the GitHub repository API. No local clone or working tree was inspected or modified. The next engineer must fetch the branch and inspect their own local status before editing; do not overwrite local work.
+- The branch changes in this and the preceding cassette-design turns were performed through the GitHub repository API. No local clone or working tree was inspected or modified. Fetch the branch and inspect local status before any local editing; do not overwrite local work.
 - The handoff is the continuation of `docs/PROGRESS_AND_HANDOFF.md`; do not create a competing handoff tracker.
 
 Suggested initial local checks:

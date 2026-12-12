@@ -105,6 +105,25 @@ This is an aftermarket mini-vat/plate design with STL/PDF content, not factory v
 
 No complete Mars 5 Ultra / TL4832 printer assembly in native CAD (STEP, SLDASM, F3D, FCStd or comparable) or manufacturer dimensioned drawing package was located in this targeted public-source survey. This is a search gap, not proof that a private/support CAD package does not exist. An indexed "Mars 5 Heater Plate" result is for the non-Ultra Mars 5 and is excluded from the Mars 5 Ultra reference model unless compatibility is demonstrated.
 
+### Build-plate-specific public-source review — 2026-12-11
+
+**ELEGOO Mars 5 Series Build Plate product page**  
+https://us.elegoo.com/products/mars-5-series-build-plate
+
+The official replacement-part page says the plate is compatible with Mars 5 and Mars 5 Ultra, is aluminum alloy, has an integrated levelling mechanism, and uses a quick-release design. Its product imagery is qualitative only. The page provides no plate outline, thickness, underside profile, connecting-block mating dimensions, latch geometry, fastener pattern, tolerances, or native CAD.
+
+**ELEGOO Mars 5 Ultra User Manual, V2, page 10 (Test Printing)**  
+https://download.elegoo.com/04%20LCD%20Printer/22%20Mars%205%20Ultra/ELEGOO%20MARS%205%20Ultra%20User%20Manual%20Version-Multilingual-20240504-V2.pdf
+
+The manual states that the build plate is inserted into the connecting block and secured by pressing down the handle; it describes the plate as self-levelling. This confirms the functional interface hierarchy: removable build plate P, separate connecting block, and handle retention. It does not dimension any of those mating surfaces.
+
+**Third-party CAD lead — wash-station adapter, not printer geometry**  
+https://marathon-os.com/library/adapter-for-elegoo-mars-5-ultra-build-pl-698b29c699a90c39ea555637
+
+The listing describes a STEP assembly intended to hold the Mars 5 Ultra build plate in an Elegoo Mercury X washing machine. Its reported model bounding box is 53.34 × 26.50 × 68.58 mm, with 101 solids. These values describe that adapter model, not the factory build plate. The listing warns that the files may not be accurate or production-ready. A live browser check found that the nominally free STEP download opens a login/signup gate; no unrestricted download URL was exposed and no STEP file was acquired or inspected. The public drawing schedule is a derivative of the wash-adapter CAD and does not change that scope.
+
+**Disposition:** no factory plate outline, plate thickness, underside contact map, insertion profile, connecting-block geometry, handle/latch dimensions, self-levelling mechanism geometry, or tolerance data were found. Do not use product images as scaled drawings or the wash-adapter envelope as a plate dimension. Keep factory_build_plate_coupling and preliminary_carrier_and_docking_adapter blocked, keep P_from_K unset, and request a controlled, dimensioned drawing/native CAD from ELEGOO using the exact model identity and the existing BUILD PLATE KIT 001502 catalogue cross-reference. This search gap does not prove that ELEGOO has no private service CAD package.
+
 ## 3. The constraint-grade reference assembly we need
 
 The assembly should be built around measured functional interfaces, not complete cosmetic surfaces. Use separate coordinate frames and keep each transform in a controlled interface table.
@@ -136,7 +155,7 @@ The first useful CAD deliverable is a reference assembly with:
 | Vat attachment / clearance | Service/product images and third-party accessory STLs | Factory vat body/slot/rim dimensions, fastener locations, FEP plane and installation/removal path |
 | Tilt-release swept clearance | OEM feature confirmation and teardown visuals | Pivot axis, angular travel, position path, full swept envelope, repeatability and external load limits |
 | Z-axis and carriage fit | Official repair topology and fastener counts | Rail/slider datum, lead-screw axis, travel, carriage face, hole centres, thread engagement and runout |
-| Build-platform coupling | User manual identifies the connector/handle sequence | Actual coupling geometry, insertion/removal path, locked-state retention and repeatability |
+| Build-platform coupling | Official V2 manual identifies insertion into a separate connecting block and handle locking; official replacement listing confirms aluminum-alloy, self-levelling, quick-release plate | Actual plate outline/thickness, insertion profile, connector and handle geometry, lock retention, levelling stack, dimensions/tolerances and insertion/removal path |
 | Vacuum platen / spring interface | Service guide identifies spring, cantilever and connector topology | Actual spring free/installed geometry, post coordinates, contact heights, load path, sensor interface and tramming effects |
 | Tubing/cable routing | Service guide shows spring-cable routing | Full dynamic keep-out throughout vat tilt and Z travel; bend radius and strain relief for each chosen tube/cable |
 | Exposure plane and PCB flatness | Manufacturer LCD pixel geometry | Measured LCD/FEP/board planes, board flatness, film thickness and normal-distance map |
