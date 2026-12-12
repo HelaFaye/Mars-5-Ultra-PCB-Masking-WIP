@@ -190,7 +190,7 @@ def test_gbrjob_requires_explicit_file_function_selection(tmp_path):
     seed = make_file(tmp_path / "seed.goo")
     job = ARCHIVED_FIXTURE / "Exposure-control-job.gbrjob"
     with pytest.raises(ValueError, match="requires at least one explicit"):
-        module.validate_inputs(\n            seed, [job], tmp_path / "out.goo", "TopLeft",\n            job_file_functions=["Copper,L1,Top"],\n        )
+        module.validate_inputs(seed, [job], tmp_path / "out.goo", "TopLeft")
 
 
 def test_gbrjob_rejects_unknown_file_function_selection(tmp_path):

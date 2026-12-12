@@ -248,7 +248,10 @@ def main() -> None:
     if args.exposure_time_s is not None and (not math.isfinite(args.exposure_time_s) or args.exposure_time_s <= 0):
         parser.error("Exposure time must be finite and positive")
     try:
-        seed, files, output = validate_inputs(\n            args.seed, args.gerber_files, args.output, args.anchor,\n            job_file_functions=args.job_file_function,\n        )
+        seed, files, output = validate_inputs(
+            args.seed, args.gerber_files, args.output, args.anchor,
+            job_file_functions=args.job_file_function,
+        )
         executable = find_uvtools(args.uvtools_cmd, dry_run=args.dry_run)
     except (ValueError, FileExistsError, RuntimeError) as exc:
         parser.error(str(exc))
