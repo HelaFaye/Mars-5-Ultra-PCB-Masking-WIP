@@ -58,7 +58,7 @@ def test_validation_refuses_existing_output_and_requires_artwork(tmp_path):
     existing = make_file(tmp_path / "existing.goo")
     with pytest.raises(FileExistsError, match="already exists"):
         module.validate_inputs(seed, [outline, copper], existing, "TopLeft")
-    with pytest.raises(ValueError, match="At least one artwork"):
+    with pytest.raises(ValueError, match="At least one Gerber artwork"):
         module.validate_inputs(seed, [outline], tmp_path / "out.goo", "TopLeft")
 
 
