@@ -36,7 +36,8 @@ pusher_bore_d_mm = 3.2; // PLACEHOLDER ONLY; unthreaded coaxial adjuster-access 
 // Guideway clearances are ASSUMPTIONS, not tolerance specifications.
 pusher_guide_clearance_mm = 0.20;
 pusher_keyway_clearance_mm = 0.15;
-pusher_face_aperture_clearance_mm = 0.20;
+pusher_face_aperture_clearance_mm = 0.20; // XY clearance around the contact face
+pusher_face_aperture_clearance_z_mm = 0.05; // ASSUMPTION; independent vertical clearance
 // Replaceable shoe profile dimensions are ASSUMPTIONS, not fit dimensions.
 pusher_shoe_face_length_mm = 6.5;
 pusher_shoe_face_thickness_mm = 0.9;
@@ -74,10 +75,16 @@ pusher_guide_rear_wall_mm = frame_border_mm + pusher_shoe_body_overlap_mm
                             - pusher_shoe_body_length_mm - pusher_guide_clearance_mm;
 pusher_board_mid_z = board_support_z + board_thickness_mm / 2;
 pusher_guide_body_mid_z = pusher_board_mid_z - pusher_shoe_body_drop_mm;
-pusher_guide_top_web_mm = rail_top_z
-                          - (pusher_guide_body_mid_z
-                             + pusher_shoe_body_height_mm / 2
-                             + pusher_guide_clearance_mm);
+pusher_guide_body_top_web_mm = rail_top_z
+                                - (pusher_guide_body_mid_z
+                                   + pusher_shoe_body_height_mm / 2
+                                   + pusher_guide_clearance_mm);
+pusher_face_aperture_top_web_mm = rail_top_z
+                                  - (pusher_board_mid_z
+                                     + pusher_shoe_face_height_mm / 2
+                                     + pusher_face_aperture_clearance_z_mm);
+pusher_guide_top_web_mm = min(pusher_guide_body_top_web_mm,
+                              pusher_face_aperture_top_web_mm);
 pusher_guide_floor_web_mm = pusher_guide_body_mid_z
                             - pusher_shoe_body_height_mm / 2
                             - pusher_guide_clearance_mm;
@@ -113,8 +120,9 @@ assert(pusher_shoe_body_length_mm > 0 && pusher_shoe_body_width_mm > 0
 assert(pusher_shoe_key_width_mm > 0 && pusher_shoe_key_height_mm > 0,
        "pusher shoe key dimensions must be positive");
 assert(pusher_guide_clearance_mm > 0 && pusher_keyway_clearance_mm > 0
-       && pusher_face_aperture_clearance_mm > 0,
-       "guide, keyway and face-aperture clearances must be positive assumptions");
+       && pusher_face_aperture_clearance_mm > 0
+       && pusher_face_aperture_clearance_z_mm >= 0,
+       "guide and XY clearances must be positive; face-aperture Z clearance cannot be negative");
 assert(pusher_guide_rear_wall_mm > 0,
        "pusher guide must leave a positive rear wall for the unthreaded access bore");
 assert(pusher_guide_top_web_mm >= pusher_guide_top_web_min_mm,
@@ -183,13 +191,13 @@ module pusher_guide_axis_x(edge_coordinate, edge_centre) {
                edge_centre - pusher_shoe_face_length_mm / 2
                - pusher_face_aperture_clearance_mm,
                z_mid - pusher_shoe_face_height_mm / 2
-               - pusher_face_aperture_clearance_mm])
+               - pusher_face_aperture_clearance_z_mm])
       cube([pusher_shoe_face_thickness_mm
             + pusher_face_aperture_clearance_mm + 0.2,
             pusher_shoe_face_length_mm
             + 2 * pusher_face_aperture_clearance_mm,
             pusher_shoe_face_height_mm
-            + 2 * pusher_face_aperture_clearance_mm]);
+            + 2 * pusher_face_aperture_clearance_z_mm]);
 
     // Unthreaded access through the blind end wall; 3.2 mm is a placeholder.
     translate([guide_end_x - 0.1, edge_centre, guide_z_mid])

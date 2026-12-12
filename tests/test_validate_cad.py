@@ -199,6 +199,9 @@ def test_preliminary_carrier_has_matching_guides_and_unthreaded_adjuster_access(
     assert "module pusher_guide_axis_x" in source
     assert "pusher_guide_rear_wall_mm > 0" in source
     assert "pusher_guide_top_web_mm >= pusher_guide_top_web_min_mm" in source
+    assert "pusher_guide_body_top_web_mm" in source
+    assert "pusher_face_aperture_top_web_mm" in source
+    assert "pusher_face_aperture_clearance_z_mm" in source
     assert "pusher_guide_floor_web_mm >= pusher_guide_floor_web_min_mm" in source
     assert "pusher_guide_body_mid_z = pusher_board_mid_z - pusher_shoe_body_drop_mm" in source
     assert "guide_z_mid = pusher_guide_body_mid_z" in source
