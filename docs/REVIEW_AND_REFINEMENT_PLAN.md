@@ -133,3 +133,16 @@ A PCB process release requires repeatable results across multiple coupons and bo
 - failure modes and operator safety controls.
 
 A single reported “PASS” is not a process release.
+
+
+## Prior-art reuse direction — 2026-12-11
+
+The project should reuse proven software/process ideas while keeping its Mars 5 Ultra-specific interfaces and validation boundary:
+
+1. **Gerber ingest/render:** evaluate Photonic Etcher (`Andrew-Dickinson/photonic-etcher`, MIT, inspected commit `7e304390eb01825aa3515fc29dbf1e6228529e01`) for `pcb-stackup`, Gerber classification, per-layer SVG, previews, drill subtraction, inversion, and anchor/offset UI. Its existing output serializers target Anycubic Photon formats, not Elegoo GOO; do not reuse its binary writer. Preserve the MIT notice if selected code is copied.
+2. **Registration/alignment:** use Qwicktrace/QwickFab (`joelkoz/QwicktracePCB`, MIT, inspected commit `da129493096f6861ddb37b46a00a008400afb3a4`) as a reference for bounding-box/board coordinates, profiles, fiducial alignment, deskew and two-sided workpiece handling. Do not port its whole Electron/Raspberry Pi/CNC stack or rely on its hand-written Gerber transform code without independent parser/geometry validation.
+3. **Exposure method:** use Haidekker's 2026 UGA articles as the closest procedural precedent for direct Gerber/pixel exposure and a vat-mounting-point frame; preserve the distinction that its tested target is a Halot-One Plus and conventional photoresist-coated copper, not this Mars 5 Ultra/Blu Clear V2 concept. Consider a manually flipped, three-layer double-side prototype before any powered flipper.
+4. **File-format output:** keep the existing native UVtools `PCBExposure` wrapper and validate it with the pinned UVtools build. The UGA `.uvp` packaging is not proven compatible with UVtools v7.2.1's Generic ZIP manifest format. Do not add the Anycubic serializer or hand-edit GOO bytes.
+5. **Process chemistry:** keep conventional photoresist-coated copper and liquid Blu Clear V2/resin-film experiments as separate process branches. UGA's developer/exposure outcomes cannot qualify the resin-film chemistry; each needs its own datasheet-backed and coupon-tested SOP.
+
+Before adopting source code, check the exact dependency license graph, pin versions/commits, preserve notices, archive the selected source snapshot, add tests for the adapted behavior, and document any upstream changes.

@@ -312,3 +312,51 @@ The native Gerber wrapper is structurally tested only. It has **not** been run w
 - Keep PR #1 draft. Do not merge/rebase as part of this milestone.
 - Do not print, upload, start a job, move the vat/carriage, actuate the pump/vacuum, or expose resin.
 - Next: obtain and hash the original Mars 5 Ultra seed; install/checksum pinned UVtools v7.2.1; validate seed reopen/round-trip; create and preserve the asymmetric KiCad Gerber/Excellon fixture and raw exports; run native PCBExposure on a disposable copy; inspect output layers and parser round-trip; validate Excellon polarity.
+
+
+## Prior-art and upstream-reuse review — 2026-12-11
+
+This review identifies reusable software and process precedents for the existing Mars 5 Ultra project. It does not claim that external code or hardware is already integrated or qualified.
+
+### Photonic Etcher — Gerber-to-mask software
+
+- Repository: https://github.com/Andrew-Dickinson/photonic-etcher
+- Inspected ref: `master` at `7e304390eb01825aa3515fc29dbf1e6228529e01` (2024-03-19; package version 1.3.1).
+- License: MIT; preserve Andrew Dickinson's 2022 copyright and license text if code is copied.
+- Inspected implementation: `src/renderer/stackup-renderer.ts`, `src/renderer/pcbAPI.ts`, `src/renderer/render-to-photon.ts`, `src/renderer/build-photon-file.ts`, `src/ui/utils/pcb_api_utils.ts`.
+- Useful parts: Gerber ZIP intake, `pcb-stackup` / `gerber-to-svg` rendering, automatic layer identification, per-layer SVGs, board preview, per-layer inversion, drill subtraction, per-side flips, anchor placement and offsets.
+- Not reusable as-is for this printer: its serializer writes Anycubic Photon families (`.dlp`, `.pm*`, `.pw*`); it does not implement Elegoo Mars 5 Ultra GOO. Retain its Gerber/stackup concepts or selectively adapt the renderer, but route final output through the pinned UVtools PCBExposure / GOO path. Review dependency licenses and versions before vendoring packages.
+- Age caveat: repository head is from March 2024. It is a good functional baseline, not a current dependency stack to import unreviewed.
+
+### Qwicktrace / QwickFab — alignment, registration and workflow
+
+- Repository: https://github.com/joelkoz/QwicktracePCB
+- Inspected ref: `main` at `da129493096f6861ddb37b46a00a008400afb3a4` (2025-04-12).
+- License: MIT; preserve Joel Kozikowski's 2021 copyright and license text if code is copied.
+- Inspected implementation: `app/main/pcb/GerberData.js`, `GerberTransforms.js`, `PCBProject.js`, `app/render/AlignmentController.js`, `ExposureCanvas.js`, and `docs/profile-example-expose.txt`.
+- Useful parts: explicit PCB/mm and display/pixel coordinate contracts, board bounding boxes, board-side profiles, fiducial/cursor alignment, deskew concept, repeatable stock positioning, and a double-sided workflow that keeps exposure/milling/drill placement related.
+- Do not transplant its whole Electron/Raspberry Pi/CNCjs/Grbl controller stack. Its hand-written Gerber/Excellon coordinate rewrites and transforms require independent validation against modern X2, aperture, arc, and drill fixtures before any reuse. Use the coordinate model and workflow as design references first.
+- QwickFab deliberately supports mixing its controller with other hardware. Our project only needs the exposure and alignment concepts, not its CNC mill or networked controller.
+
+### University of Georgia — direct PCB photolithography process
+
+- Part 1: https://photonics.engr.uga.edu/pcbs_with_3dprinter/index.html
+- Part 2: https://photonics.engr.uga.edu/pcbs_with_3dprinter/part2.html
+- Part 3: https://photonics.engr.uga.edu/pcbs_with_3dprinter/part3.html
+- Author/date shown: M. A. Haidekker, April 2026. The tutorial describes photoresist-coated copper boards, Gerber-to-pixel mapping, UVtools conversion, exposure frames and double-sided handling.
+- Their Halot-One Plus has 4320 × 2560 pixels at about 40 µm/pixel. Reported results include SMD features around 0.5 mm pin pitch and 0.25 mm pad width. These are source-reported outcomes for that printer/process, not Mars 5 Ultra qualification.
+- Their mechanical approach removes both vat and build plate, protects the LCD with FEP, and attaches a PCB frame at the vat mounting points. They use a manual board flip for the opposite side. This is valuable prior art, but do not copy the frame or assume the Mars 5 Ultra's vat tilt, mounting geometry, swept clearance, or load path is equivalent.
+- Their double-sided process uses a three-image sequence with a dark middle layer as a manual-flip pause. This is a plausible first-prototype option that avoids the unqualified active flipper; it still depends on model-specific file semantics and safe manual handling.
+- Their article's Part 2 says the downloadable content is CC BY-SA. Attribute any adapted text/images and preserve the applicable share-alike terms. Do not copy article images or prose into this repository without the corresponding attribution.
+
+### Academic process precedent
+
+- Q. Wu et al., “Low-Cost Maskless Photolithography Using an LCD-3D Printer for Microelectronic Devices,” `Small Methods`, 2025, DOI: https://doi.org/10.1002/smtd.202501336.
+- The work reports an unmodified Elegoo Mars 4 9K used as a programmable mask for photoresist-coated silicon, with feature sizes approaching 20 µm. It supports the MSLA-LCD photolithography principle. It is not a PCB etch process, does not test Mars 5 Ultra, and does not validate Blu Clear V2 as PCB resist.
+
+### Compatibility and licensing decisions
+
+- Direct source reuse candidates: Photonic Etcher's MIT-licensed Gerber ingestion/stackup and mask-preview functions; Qwicktrace's MIT-licensed coordinate/profile/alignment concepts.
+- Keep UVtools as an external process boundary for now. UVtools is AGPL-3.0; the current wrapper launches its CLI and does not copy or link its source. A future in-process UVtools.Core integration needs a separate AGPL/compliance review.
+- Important archive-format caveat: UGA's tutorial builds a ZIP renamed to `.uvp` with `config.json`, `slice/` and `preview/`. The pinned UVtools v7.2.1 source inspected here exposes `GenericZIPFile` as `.zip` and expects a `manifest.uvtools` manifest. Do not assume the tutorial's exact `.uvp` archive opens in v7.2.1 unchanged. Test it on a disposable archive or construct a GenericZIPFile-compatible package. The already-reviewed native `PCBExposure` route remains the preferred current path once a valid Mars 5 Ultra GOO seed is available.
+- No external repository was cloned, copied into this tree, or executed in this review. No source reuse has yet been committed.

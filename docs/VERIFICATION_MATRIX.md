@@ -87,3 +87,16 @@ This is source-level evidence only. No seed or generated GOO has been runtime-te
 | Mars 5 Ultra GOO parser / round-trip | BLOCKED | No golden seed in repository or conversation attachment. Obtain the manufacturer-supplied USB `printing test` file, record provenance and SHA-256, and use a disposable copy. |
 
 No physical printer, ESP32 board, motion, vacuum, resin, UV exposure, upload, or chemical process test was performed in this follow-up. The PlatformIO result is compile-only.
+
+
+## Prior-art compatibility review — 2026-12-11
+
+| Reference | Reusable evidence | Compatibility status |
+|---|---|---|
+| Photonic Etcher, MIT, commit `7e304390eb01825aa3515fc29dbf1e6228529e01` | Gerber ZIP import, stackup rendering, per-layer masks, previews, drill subtraction, inversion, per-side flips, anchors/offsets | STRONG SOFTWARE REUSE CANDIDATE; Anycubic binary serializers are NOT compatible with Mars 5 Ultra GOO |
+| QwicktracePCB, MIT, commit `da129493096f6861ddb37b46a00a008400afb3a4` | Coordinate model, board bounds, profiles, alignment/deskew, two-sided workpiece process | DESIGN/ALGORITHM REFERENCE; do not port Electron/CNC integrations or unverified manual Gerber rewriting |
+| UGA PCB exposure workflow, April 2026 | Gerber-to-pixel flow, printer-resolved masks, fixture at vat mounting points, FEP screen protection, manual double-sided flip | CLOSEST PCB PROCESS PRECEDENT; source-tested on Halot-One Plus at ~40 µm/pixel, not Mars 5 Ultra |
+| Wu et al., Small Methods 2025 | Direct MSLA LCD mask photolithography approaching 20 µm features on photoresist-coated silicon | PHYSICAL PRINCIPLE SUPPORTED; not PCB chemical/process qualification |
+| UGA `.uvp` intermediate | Three PNG slices packaged with `config.json`, `slice/`, `preview/` | NOT CONFIRMED against pinned UVtools v7.2.1 GenericZIP (`.zip` + `manifest.uvtools`); do not replace the current native PCBExposure path without a disposable runtime test |
+
+No code from these prior-art repositories has been copied into the project in this review. No hardware or chemical process was qualified.
