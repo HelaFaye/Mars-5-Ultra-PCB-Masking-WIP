@@ -26,7 +26,7 @@ See the [refinement plan](docs/REVIEW_AND_REFINEMENT_PLAN.md), [verification mat
 - `firmware/platformio/` — canonical ESP32-S3 non-actuating PlatformIO baseline.
 - `firmware/archive/` — unsafe historical firmware snapshot; do not build or flash.
 - `firmware/resin_and_vac_webui.ino` — deprecated Arduino entry point that directs builds to PlatformIO.
-- `scripts/` — KiCad SVG/reference-raster preparation, calibration coupon PNG generation, native UVtools Gerber-to-GOO wrapper, local-only printer-file preflight and CAD validation.
+- `scripts/` — KiCad SVG/reference-raster preparation, calibration coupon PNG generation, native UVtools Gerber-to-GOO wrapper, local-only printer-file preflight, CAD validation and source-driven pump geometry audit.
 - `docs/` — BOM, engineering plan, progress/handoff and evidence records.
 
 ## Safe development workflow

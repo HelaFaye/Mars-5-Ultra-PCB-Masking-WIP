@@ -98,3 +98,16 @@ Keep UV exposure behind the printer's closed hood. Follow the resin/solvent/etch
 ## 6. Evidence log
 
 Add a dated record for each measured dimension and each bench test. Include photographs, measurement points, meter/caliper model, configuration, raw result and pass criteria. Until then, retain the ASSUMPTION label.
+
+
+## 4.2 Peristaltic pump axial-envelope follow-up — candidate only
+
+A source-driven calculation script, `scripts/audit_pump_geometry.py`, now reads the named numeric parameters from `cad/nema17_peristaltic_pump.scad` using a deliberately restricted arithmetic evaluator. It evaluates one explicitly labelled orientation hypothesis: invert the stator, put the front cover on its open-face side, and position the rotor so the bearings still span the tube-channel height while the extended bearing pins clear the stator base web.
+
+For the present nominal geometry, the axial constraints produce a candidate rotor Z-offset interval of **0.15–1.10 mm** from the chosen open-face datum. The midpoint, **0.625 mm**, gives:
+- 0.625 mm rotor-plate-to-cover clearance;
+- 0.475 mm bearing-pin-to-stator-web clearance;
+- 0.475 mm axial bearing/channel fit margin;
+- 0.875 mm bearing/channel centre misalignment.
+
+This is an arithmetic axial-envelope candidate, not a validated pump assembly. It omits full 3D solid interference, actual bearing/tube bodies and their tolerances, shaft engagement, cover fastening/retention, motor clearance, tube routing, torque, occlusion, flow, fatigue and chemical compatibility. Do not print or drive this candidate. It identifies measurements and CAD work needed before a real assembly can be released.

@@ -551,3 +551,17 @@ The STL validator now distinguishes mesh integrity from assembly readiness in it
 - The optional four-spacer platen mode remains a separate explicit opt-in and is not promoted to the default export set.
 
 This is a reporting distinction only; it does not alter CAD geometry or make CI fail on documented unresolved states.
+
+
+## Peristaltic pump axial-envelope candidate — 2026-12-11
+
+To make the previously unresolved stator/rotor transform reviewable without changing nominal geometry, the pump CAD now names its axial dimensions (`stator_floor_h`, `rotor_plate_h`, `rotor_pin_extra_h`, `tube_channel_center_z`, `front_cover_h`, etc.) explicitly. `scripts/audit_pump_geometry.py` reads those top-level SCAD numeric assignments using a restricted arithmetic evaluator; it does not execute arbitrary Python or OpenSCAD source.
+
+A stator-inverted orientation hypothesis yields a nominal rotor offset range of 0.15–1.10 mm where:
+- the rotor plate remains clear of the front-cover plane;
+- the full tube-channel axial opening remains within the 7 mm roller bearing height;
+- the 0.4 mm bearing-pin extension stops before the stator's inverted 3 mm base web.
+
+The midpoint candidate is Z=0.625 mm. At that point: cover gap 0.625 mm, pin/web clearance 0.475 mm, bearing/channel axial margin 0.475 mm, centre-height offset 0.875 mm. This is not a full 3D collision check and must not be treated as fabrication geometry. Actual motor/shaft dimensions, cover retention, bearing and tubing products, full tube path, clearances, torque and flow remain open. The script prints `NOT QUALIFIED` by design.
+
+Added tests verify source parameter extraction, the feasible range and candidate clearances, and rejection of arbitrary expressions. No pump CAD export mode or actuator code changed.
