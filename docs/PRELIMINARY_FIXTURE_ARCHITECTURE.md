@@ -140,7 +140,18 @@ The user must lift K clear of the tray, manually turn the entire cassette on the
 
 The single-piece catch-tray export is `export_part=1`; `export_part=0` is a visualization-only assembly preview with a transparent example cassette envelope and board. The preview's apparent alignment does not prove support contact, board clearance, tray access or real fit. The CAD validator classifies the exported tray as `PRELIMINARY-CONCEPT` regardless of mesh integrity.
 
+The existing CAD CI workflow validates export mode 1 as a non-empty, one-component watertight mesh and compiles preview mode 0 separately. The exact implementation result is recorded in [the final verification matrix](VERIFICATION_MATRIX.md): 460 triangles for the tray and a 484-triangle preview, neither of which establishes real support or fit.
+
 No hinge, pivot, shaft, latch, hold-down, handle, anti-slip foot, drain, absorbent, liner material or process surface is included. The support pads are integral with the tray in this first model. The cradle is for dry handling/layout review only until materials and the applicable process SDS are reviewed. It must remain physically separate from the Mars 5 Ultra; no printer or vat hardware is contacted.
+
+Reproduce the CAD check with:
+
+```sh
+openscad -D export_part=1 -o bench-cradle-concept.stl cad/mars5_pcb_bench_cradle.scad
+openscad -D export_part=0 -o bench-cradle-preview.stl cad/mars5_pcb_bench_cradle.scad
+```
+
+These commands compile concept geometry; they are not fabrication approval.
 
 ## 7. Optical and mechanical stack
 

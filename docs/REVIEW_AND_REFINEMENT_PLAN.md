@@ -15,6 +15,8 @@ The next engineer's highest-priority task is to runtime-validate the new source-
 
 The existing SVG rasterization and geometry tests are useful and should be retained, but they do **not** prove that a Mars 5 Ultra `.goo` file is generated. Source inspection of the current UVtools release identified a better-supported path: `OperationPCBExposure` accepts Gerber and Excellon inputs and can be run through UVtools' operation/script interfaces. This path is not yet runtime-tested.
 
+Parallel mechanical workstream: the board-datum cassette K now has a preliminary frame/clip model and detached pusher-shoe profile mockups. The separate external bench handling concept is in `cad/mars5_pcb_bench_cradle.scad`: a passive three-pad catch tray, not a hinge or powered flipper. All dimensions mirror the illustrative cassette only; there is no material, chemical liner, spill, retention, or physical fit qualification. Factory adapter A remains blocked because no dimensioned Mars 5 Ultra build-plate/coupling geometry was found publicly.
+
 Do not start printer control, UV exposure, motion, vacuum/pump actuation, or resin processing as part of this software milestone.
 
 ## Repository state and working-tree caveat
@@ -65,7 +67,7 @@ CI does not run UVtools, generate or parse a `.goo` file, connect to the printer
 - The vat-mounted registration/dispense frame and direct-carriage vacuum platen are separate CAD concepts. No measured transform or board-transfer mechanism joins them.
 - The interface contract is `docs/MECHANICAL_OPTICAL_INTERFACE.md`. It defines proposed LCD, image and board coordinate frames, an inferred exposure stack, a candidate A/B/C 3-2-1 board datum, vacuum failure cases and physical metrology requirements.
 - Nominal LCD geometry used by the software is 8520 × 4320 pixels, 153.36 × 77.76 mm and 0.018 mm nominal pixel pitch. These are sampling/nominal geometry, not proven feature resolution or measured board registration.
-- Mars 5 Ultra factory tilt-release exists. The handoff's separate left-hinged cradle is deferred. Characterize factory motion, swept envelope, clearance and load path before proposing any supplemental support. Do not restrain or duplicate the OEM mechanism.
+- Mars 5 Ultra factory tilt-release exists. The earlier left-hinged vat-mounted cradle remains deferred; do not restrain or duplicate the OEM tilt mechanism. A distinct external bench-only tray now exists in `cad/mars5_pcb_bench_cradle.scad`; it has no printer/vat contact, hinge, or assisted inversion. K must be lifted out, manually inverted on the bench and reseated. Its three pads and catch walls are illustrative geometry only, not qualified spill containment or workholding.
 - The current vat frame and carriage platen are not an assembled station. Do not design mating features until physical datums and fixture ownership are measured and selected.
 - Flipper CAD remains an incomplete concept. No active flipper, servo, or double-sided motion is permitted.
 - Rigid spring/lockout spacers remain unqualified and must not be installed.

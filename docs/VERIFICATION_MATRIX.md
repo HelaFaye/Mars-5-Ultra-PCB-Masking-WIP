@@ -382,6 +382,19 @@ The fit-input preflight remains blocked at 15 unresolved requirements. No transf
 Use these part codes to make the future manufacturer drawing request unambiguous. Do not infer cross-model mechanical interchangeability from the shared listing of a build-plate kit or PFA consumable.
 
 
+## Final implementation CI — passive external bench cradle — 2026-12-11
+
+Implementation head: `19d3e315337ba046c250ddd10ae677f7c540084a`  
+Run: [48945301271](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48945301271)
+
+| Job | Result | Boundary |
+|---|---|---|
+| Python | PASS — 84 tests | Manifest consistency; printer fit remains NOT TESTABLE with 18 missing inputs |
+| OpenSCAD | PASS — OpenSCAD 2021.01 | Bench tray: 460 triangles / 1 watertight component; tray preview: 484 triangles / 1 mesh component, PREVIEW-ONLY; cassette frame, clips and shoes also pass |
+| PlatformIO | PASS | Generic `esp32-s3-devkitc-1` compile only; no physical board qualification |
+
+The tray export is classified `PRELIMINARY-CONCEPT`. Its mesh result does not prove contact, stability, chemical compatibility, spill containment, printability, material strength or suitability for process use. The preview is not a detailed cassette or a fit result.
+
 ## External bench cradle concept CAD — 2026-12-11
 
 | Item | CAD/CI treatment | Evidence boundary |
