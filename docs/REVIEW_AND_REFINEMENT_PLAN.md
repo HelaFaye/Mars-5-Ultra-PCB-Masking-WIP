@@ -570,3 +570,6 @@ The pump audit must parse the named bearing-pin diametral clearance from the SCA
 #### Concentric clearances and axial retention
 
 The pump audit additionally reports the nominal radial clearance around the Ø15 mm hub, potential arm-to-cover capture overlap, and the 0.95 mm feasible axial-position window. Do not interpret the 12.5 mm arm/cover radial overlap as a retention mechanism; no fasteners, preload, bearing clips or axial locating feature are modeled or qualified.
+
+
+The candidate axial fit window is 0.15–1.10 mm. A cover stop at the unmodified z=0 open-face plane would allow the rotor to travel below the lower bound; this risks partial loss of bearing/channel axial coverage. The candidate would require at least 0.15 mm cover standoff or a different positive axial locator. This is a derived requirement for the hypothesis, not a designed part.

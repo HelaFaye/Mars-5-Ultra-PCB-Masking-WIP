@@ -262,3 +262,6 @@ The current stator, rotor and cover are independent exports with no documented a
 
 
 | CI package installation | WORKFLOW HARDENED | Uses Ubuntu's own source list for `librsvg2-bin` and `openscad`; ignores optional third-party package feeds that may return 403. Does not skip tests or package install failures. |
+
+
+| Candidate axial-stop constraint | STATIC AUDIT / CI REPORT | A cover stop at the open-face z=0 datum needs at least 0.15 mm standoff to keep rotor position inside the axial bearing/channel fit interval; actual locator/retention is NOT DESIGNED |

@@ -103,6 +103,7 @@ class PumpAxialAudit:
     cover_aperture_radius_mm: float
     potential_plate_to_cover_capture_overlap_mm: float
     axial_position_window_width_mm: float
+    minimum_cover_stop_standoff_mm: float
     hub_reach_from_motor_mount_to_hub_bottom_mm: float
     assumptions: tuple[str, ...]
 
@@ -180,6 +181,7 @@ def audit_pump(path: Path = DEFAULT_CAD) -> PumpAxialAudit:
         cover_aperture_radius_mm=cover_aperture_radius,
         potential_plate_to_cover_capture_overlap_mm=potential_capture_overlap,
         axial_position_window_width_mm=axial_window_width,
+        minimum_cover_stop_standoff_mm=offset_min,
         hub_reach_from_motor_mount_to_hub_bottom_mm=hub_reach,
         assumptions=(
             "stator is inverted; the original floor web is at the motor-mount end",
@@ -187,6 +189,7 @@ def audit_pump(path: Path = DEFAULT_CAD) -> PumpAxialAudit:
             "rotor bearing pins point toward the stator web",
             "only axial channel coverage and pin/web clearance are considered",
             "no positive axial locating/retaining feature is modeled; the rotor may move within the calculated axial window",
+            "a cover-based lower stop at z=0 would lie 0.15 mm outside the bearing/channel fit window; a standoff or alternate locator is needed",
             "cover/arm overlap is only geometric capture potential, not verified fastening or retention",
             "the model omits actual bearing bodies, tube path, shaft length, fasteners, fits, tolerances and load",
         ),
