@@ -186,3 +186,17 @@ No code from these prior-art repositories has been copied into the project in th
 
 
 | Disconnected-body diagnostics | REGRESSION TEST ADDED | STL report includes triangle count and min/max bounds per component, sorted deterministically; helps diagnose detached CAD islands without changing geometry |
+
+
+## Per-component CAD diagnostics — 2026-12-11
+
+Hosted OpenSCAD 2021.01 static output, commit `b4a9bc760379b96d7601e208ae5e9e37c6855c1a`:
+
+| Export | Component count and bounds | Finding |
+|---|---|---|
+| Flipper yoke mode 1 | 32 tri: `(-10,-34,-40)`–`(6,-12,14)`; 404 tri: `(45,-35,6)`–`(65,35,12)` | Pivot/arm and mounting plate separated by 39 mm in X; not a connected yoke |
+| Flipper fork mode 2 | 60 tri, `(-88,-32,2.3)`–`(-10,-14,11)` | One closed component |
+| Flipper combined mode 3 | 96 tri: `(-88,-34,-40)`–`(6,-12,14)`; 404 tri: `(45,-35,6)`–`(65,35,12)` | Fork connects to arm block, mounting plate remains isolated |
+| Side enclosure mode 1 | Pod 268 tri; shell 1,488 tri; supports 112 tri each | 4 face-contact but non-fused components; no fastening/retention qualified |
+
+Bounds are model-space millimetres. Component counts, watertightness and bounds are static mesh results only. They are not fit, printability, load, strength or assembly validation.

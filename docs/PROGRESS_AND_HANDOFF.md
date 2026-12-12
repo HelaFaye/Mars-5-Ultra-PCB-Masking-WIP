@@ -465,3 +465,32 @@ Added a .gbrjob security test where a project-relative layer path is a symlink t
 ### CAD disconnected-body diagnostics
 
 The STL analyser now records the triangle count and 3D bounds of each connected component, not only the total component count. CI logs will identify the specific spatial extents of detached bodies in the flipper and side-station enclosure. The synthetic two-tetrahedron fixture verifies stable component ordering and each component's individual bounds.
+
+
+## Measured-in-CI CAD component diagnostics — 2026-12-11
+
+Hosted OpenSCAD 2021.01 validation on branch commit `b4a9bc760379b96d7601e208ae5e9e37c6855c1a` now reports each disconnected STL component's triangle count and bounding box. The run passed all documented selectors, topology, lockout-deny/opt-in and invalid-selector checks.
+
+### Flipper discontinuity
+
+- `mars5_carriage_flipper.scad` mode 1 (yoke bracket) consists of two watertight mesh islands:
+  - 32 triangles, min `(-10, -34, -40)`, max `(6, -12, 14)`: the vertical pivot/arm block.
+  - 404 triangles, min `(45, -35, 6)`, max `(65, 35, 12)`: the carriage mounting plate.
+- The X interval from 6 to 45 mm is a 39 mm separation; there is no connecting geometry. This is a confirmed structural discontinuity in the yoke as named. No bridge was added because that would be a load-bearing design decision without a reviewed pivot, servo axis, lever arm, collision envelope, material or measured carriage interface.
+- Mode 2 fork is one closed mesh (60 triangles; bounds `(-88,-32,2.3)` to `(-10,-14,11)`). In combined mode 3 it shares a connected component with the vertical arm block, while the 404-triangle mounting plate remains isolated. Do not treat this as an assembled or actuable flipper.
+
+### Side-station enclosure interfaces
+
+Mode 1 contains four watertight components:
+- External pump-mount pod: 268 triangles, min `(-64,9,0)`, max `(-16,73,52)`.
+- Main enclosure shell: 1,488 triangles, min `(0,0,0)`, max `(118,82,96)`.
+- Internal support 1: 112 triangles, min `(8.6,22,2.6)`, max `(52.6,27,18.6)`.
+- Internal support 2: 112 triangles, min `(8.6,56,2.6)`, max `(52.6,61,18.6)`.
+
+The pump pod meets the main shell at the nominal X=0 plane; the two internal supports start at the nominal floor top Z=2.6 mm. These are face-contact interfaces, not a boolean-connected/fused manifold. The source has no verified fastening or retention method for these joints. This is not accepted as a complete enclosure assembly until mechanical attachment/retention and serviceability are drawn and reviewed.
+
+### CI evidence at this head
+
+- Push run `48916685080`: Python tests **53 passed**; OpenSCAD export/topology validation **passed**; generic ESP32-S3 PlatformIO compile was still running at the last poll.
+- PR run `48916689926`: created for this same head; poll for final completion before handoff.
+- Scope remains static/software validation only. No physical fit, load, printability, printer motion, pump, vacuum, UV or process claims are made.
