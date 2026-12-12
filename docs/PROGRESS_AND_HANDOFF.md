@@ -1,5 +1,27 @@
 # Progress and Handoff
 
+## Latest continuation — passive external bench cradle / catch tray concept — 2026-12-11
+
+Implementation commit: `19d3e315337ba046c250ddd10ae677f7c540084a`  
+Hosted CI [run 48945301271](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48945301271) completed successfully on that exact implementation head:
+
+- Python: **84 passed**; source/constraint checks passed; printer physical fit remains **NOT TESTABLE**, with 18 fit-input gaps.
+- OpenSCAD 2021.01: catch tray mode 1 produced **460 triangles, one watertight connected component**, bounds ((-62.85,-52.85,0)) to ((62.85,52.85,11)). Assembly preview mode 0 compiled with **484 triangles / one mesh component**, reported **PREVIEW-ONLY**. Cassette frame, clips and shoe exports also passed.
+- PlatformIO: generic `esp32-s3-devkitc-1` build passed; compile-only, not exact SuperMini or hardware qualification.
+
+### Concept geometry and handling
+
+`cad/mars5_pcb_bench_cradle.scad` adds a separate external shallow catch tray with three integral raised pads. Two pads support assumed lands on the cassette's left perimeter rail; one supports a near-rail land. The locations and cassette envelope mirror the current example cassette defaults, not a measured PCB or a measured assembly.
+
+Illustrative values: cassette envelope 90.7 × 70.7 × 7.85 mm; 15 mm nominal side clearance; 3 mm tray floor; 2.5 mm wall thickness × 8 mm wall height; three 7 × 8 mm pads; 4 mm pad rise. This leaves a nominal 2 mm gap below the assumed 2 mm retention-clip downstand when K is inverted. These are assumptions/mirrored examples only, not manufacturing dimensions or real hardware clearances.
+
+Handling: rest K on the three pads, lift it entirely out of the tray, manually turn the whole cassette on the bench, then reseat it. There is no hinge, pivot, motor, clamp, captive locator, latch or positive indexing. The sidewalls are only a drip-catching concept; they establish no spill rating or chemical compatibility. No liner or tray material has been selected. This concept is for dry handling/layout review only.
+
+The tray export is classified `PRELIMINARY-CONCEPT`; its preview is `PREVIEW-ONLY`. No printer/vat/build-plate/carriage interface is present. Factory adapter A remains blocked on dimensioned factory geometry.
+
+The implementation and documentation changes were made through the GitHub API; no local clone or working tree was used or modified. PR #1 remains draft/open/unmerged.
+
+
 Review date: 2026-12-11  
 Repository: `HelaFaye/Mars-5-Ultra-PCB-Masking-WIP`  
 Working branch: `review/engineering-baseline`  
