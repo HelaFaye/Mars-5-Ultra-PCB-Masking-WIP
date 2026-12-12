@@ -75,3 +75,86 @@ def test_build_command_repeats_filearray_and_preserves_seed_defaults(tmp_path):
     assert "ExposureTime=7.5" in command
     assert "LayerHeight=" not in " ".join(command)
     assert command[-2:] == ["-o", str(output)]
+
+
+ARCHIVED_FIXTURE = (
+    Path(__file__).resolve().parents[1]
+    / "references"
+    / "prior-art"
+    / "qwicktracepcb"
+    / "snapshot"
+    / "hardware"
+    / "exposure-table"
+    / "gbr"
+)
+
+
+def test_archived_qwicktrace_gerber_and_excellon_fixture_is_accepted(tmp_path):
+    """Exercise the wrapper's real-file path contract without needing a GOO seed."""
+    names = [
+        "Exposure-control-F_Cu.gbr",
+        "Exposure-control-B_Cu.gbr",
+        "Exposure-control-F_Mask.gbr",
+        "Exposure-control-B_Mask.gbr",
+        "Exposure-control-F_SilkS.gbr",
+        "Exposure-control-B_SilkS.gbr",
+        "Exposure-control-F_Paste.gbr",
+        "Exposure-control-B_Paste.gbr",
+        "Exposure-control-Edge_Cuts.gbr",
+        "Exposure-control.drl",
+    ]
+    inputs = [ARCHIVED_FIXTURE / name for name in names]
+    assert all(path.is_file() and path.stat().st_size > 0 for path in inputs)
+
+    seed = make_file(tmp_path / "manufacturer-seed.goo", b"test placeholder; no parser is invoked")
+    seed_before = seed.read_bytes()
+    output = tmp_path / "qwicktrace-fixture-output.goo"
+
+    checked_seed, checked_inputs, checked_output = module.validate_inputs(
+        seed, inputs, output, "TopLeft"
+    )
+    assert checked_seed == seed.resolve()
+    assert checked_inputs == [path.resolve() for path in inputs]
+    assert checked_output == output.resolve()
+    assert module.is_board_outline(inputs[8])
+    assert inputs[-1].suffix.lower() in module.DRILL_EXTENSIONS
+
+    command = module.build_command(
+        "UVtoolsCmd", checked_seed, checked_inputs, checked_output, anchor="TopLeft"
+    )
+    file_array_values = [
+        arg.removeprefix("FileArray=")
+        for arg in command
+        if arg.startswith("FileArray=")
+    ]
+    assert file_array_values == [str(path.resolve()) for path in inputs]
+    assert seed.read_bytes() == seed_before
+    assert not output.exists()
+
+
+def test_archived_qwicktrace_fixture_retains_gerber_x2_and_drill_metadata():
+    expected_markers = {
+        "Exposure-control-F_Cu.gbr": "%TF.FileFunction,Copper,L1,Top*%",
+        "Exposure-control-B_Cu.gbr": "%TF.FileFunction,Copper,L2,Bot*%",
+        "Exposure-control-F_Mask.gbr": "%TF.FileFunction,Soldermask,Top*%",
+        "Exposure-control-B_Mask.gbr": "%TF.FileFunction,Soldermask,Bot*%",
+        "Exposure-control-F_SilkS.gbr": "%TF.FileFunction,Legend,Top*%",
+        "Exposure-control-B_SilkS.gbr": "%TF.FileFunction,Legend,Bot*%",
+        "Exposure-control-Edge_Cuts.gbr": "%TF.FileFunction,Profile,NP*%",
+    }
+    for name, marker in expected_markers.items():
+        assert marker in (ARCHIVED_FIXTURE / name).read_text(encoding="ascii")
+
+    drill = (ARCHIVED_FIXTURE / "Exposure-control.drl").read_text(encoding="ascii")
+    assert drill.startswith("M48")
+    assert "\\nMETRIC\\n" in drill
+    assert "T1C0.762" in drill
+
+
+def test_archived_qwicktrace_job_metadata_is_not_passed_as_artwork(tmp_path):
+    seed = make_file(tmp_path / "seed.goo")
+    outline = ARCHIVED_FIXTURE / "Exposure-control-Edge_Cuts.gbr"
+    copper = ARCHIVED_FIXTURE / "Exposure-control-F_Cu.gbr"
+    job = ARCHIVED_FIXTURE / "Exposure-control-job.gbrjob"
+    with pytest.raises(ValueError, match="Unsupported PCBExposure input extension"):
+        module.validate_inputs(seed, [outline, copper, job], tmp_path / "out.goo", "TopLeft")

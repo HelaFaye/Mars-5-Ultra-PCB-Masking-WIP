@@ -389,3 +389,13 @@ Preserved curated upstream source snapshots under `references/prior-art/`:
 2. Prototype a project-owned Gerber intake/stackup preview, reusing well-supported libraries rather than copying Anycubic file generation.
 3. Define a board-frame/LCD-frame transform and registration data model inspired by Qwicktrace, then test it with asymmetric fiducial fixtures. Keep physical coordinates ASSUMPTION until measured on the Mars 5 Ultra.
 4. Use the UGA manual-flip workflow as a possible double-sided prototype; leave the powered flipper disabled.
+
+
+## Archived Qwicktrace input-fixture regression — 2026-12-11
+
+Added deterministic tests using the preserved Qwicktrace Exposure-control example:
+- The wrapper accepts its eight copper/mask/legend/paste Gerber images, the `Edge_Cuts` profile Gerber, and metric Excellon `.drl` as input paths.
+- Tests assert the real Gerber X2 `TF.FileFunction` metadata (Top/Bottom Copper, Soldermask, Legend and Profile) and Excellon drill header survive the archive.
+- Tests verify the wrapper emits one repeated `FileArray` per selected layer, preserves the seed bytes, and does not create an output itself.
+- The `.gbrjob` file is explicitly excluded from `FileArray` because it is board-job metadata, not a supported image/drill input extension.
+- This is a path/metadata/command-construction regression only. UVtools v7.2.1 is not invoked, no GOO seed is available, and actual Gerber geometry interpretation, Excellon polarity and GOO encoding remain blocked by the manufacturer seed requirement.

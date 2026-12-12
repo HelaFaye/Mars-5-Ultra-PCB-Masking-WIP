@@ -119,3 +119,12 @@ No code from these prior-art repositories has been copied into the project in th
 | Snapshot provenance | VERIFIED | `references/prior-art/ARCHIVE_INDEX.md` maps every mirrored file to the original upstream blob SHA-1; all 106 mirrored file IDs and sizes match their pinned upstream Git trees. |
 | Executable integration | NOT STARTED | Archive only; no upstream controller or file serializer is used in the station at runtime. |
 
+
+
+## Real Gerber fixture contract — 2026-12-11
+
+| Evidence set | Status | Coverage / boundary |
+|---|---|---|
+| Qwicktrace Exposure-control fixture | STATIC-VERIFIED / REGRESSION TESTED | Preserved Gerber X2 top/bottom copper, solder mask, legend, paste and profile; metric Excellon; wrapper path acceptance, repeated FileArray and seed immutability. Does not prove UVtools parses or renders the files. |
+| Qwicktrace `.gbrjob` descriptor | STATIC-VERIFIED / REJECTED AS INPUT | Metadata descriptor is not forwarded as artwork; individual Gerber/Excellon files are passed instead. |
+| UVtools GOO output from real fixture | BLOCKED | Still requires original Mars 5 Ultra seed and UVtools v7.2.1 runtime/round-trip check; Excellon per-file polarity remains unverified. |

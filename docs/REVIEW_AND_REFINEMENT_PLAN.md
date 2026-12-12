@@ -163,3 +163,14 @@ Reuse roadmap:
 - Implement a Mars 5 Ultra-specific board/LCD coordinate transform as a project-owned tested contract, borrowing Qwicktrace's separation of PCB-mm, pixel and display frames. Test mirrored/asymmetric fiducials and dimensional unit conversions.
 - Do not reuse Photonic's Anycubic-specific binary serialization, Qwicktrace's handwritten Gerber rewriting, or its CNC/GPIO/laser controller as production code.
 - Preserve upstream MIT notices; evaluate dependencies independently. Keep UVtools as a CLI process boundary unless AGPL compliance is deliberately addressed.
+
+
+### Archived Gerber/Excellon fixture integration — 2026-12-11
+
+Use the archived QwicktracePCB Exposure-control project as a real external fixture for the native UVtools wrapper. Its X2 Gerbers cover both copper sides, both solder masks, both legends, paste layers and the board profile; the Excellon file is metric. Regression tests now ensure:
+- all supported image/drill paths are accepted and forwarded individually through repeated `FileArray` properties;
+- the `Edge_Cuts` file is identified as the board outline;
+- seed bytes remain unchanged and output is not pre-created by the wrapper;
+- the `.gbrjob` descriptor is not mistaken for a mask image.
+
+Do not describe this as Gerber parser compatibility until UVtools is run against a validated Mars 5 Ultra seed and the resulting .goo is read back and visually inspected.
