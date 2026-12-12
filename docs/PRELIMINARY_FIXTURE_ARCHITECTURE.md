@@ -218,13 +218,14 @@ Coordinate-frame clarification: image raster pixels use frame I (origin at the u
 
 ## 13. Parametric cassette concept CAD
 
-The first geometry study is in `cad/mars5_pcb_carrier_cassette.scad`. It models only cassette K and its removable retention clips:
+The first geometry study is in `cad/mars5_pcb_carrier_cassette.scad`. It models cassette K, removable retention clips, and three separate pusher-shoe profile mockups:
 
 - an open perimeter ring around the example PCB;
 - three underside support shelves intended to form Datum A;
 - two fixed left-edge locator shoulders for Datum B and one near-edge shoulder for Datum C;
 - three separate top-edge retention clips that overlap only the declared edge keepout;
-- two B-edge and one C-edge side-preload bore locations, with visual-only pusher placeholders in the assembly preview;
+- two B-edge and one C-edge side-preload bore locations;
+- three pusher shoe mockups (two B-edge, one C-edge) in export mode 3, displayed exploded clear of K in the assembly preview;
 - a transparent/example board body for visual review.
 
 ### Explicit example inputs
@@ -240,9 +241,11 @@ The first geometry study is in `cad/mars5_pcb_carrier_cassette.scad`. It models 
 | Clip overlap | 1.5 mm | ASSUMPTION; must remain inside a board-defined inactive edge region |
 | Clip hole | 3.2 mm | Placeholder only; no screw, thread, nut, insert or retention load has been selected |
 | Side-pusher bores | 3 × 3.2 mm | Bore placeholders only; no thread/insert/screw has been selected |
-| Pusher contact pads | 4.0 mm visual diameter | Visualization only; no material, compliance or contact force is defined |
+| Pusher shoe face | 6.5 × 0.9 × 0.8 mm | ASSUMPTION; illustrative face length, thickness and height only |
+| Pusher shoe body | 7.5 × 4.6 × 1.2 mm | ASSUMPTION; illustrative slider-body envelope only |
+| Pusher shoe key | 0.65 × 0.25 mm | ASSUMPTION; asymmetric profile placeholder without a matching guide pocket |
 
-These defaults are chosen to make an adjustable concept drawable and testable in CAD. They are not a candidate production board specification and must be replaced from the exact PCB drawing. The three support shelves provide the intended primary plane in the model, but physical board flatness and load distribution remain untested. The fixed B/C shoulders locate in-plane. The concept CAD now has two opposing B-edge pusher bores and one C-edge pusher bore. Their 3.2 mm nominal bores and 4.0 mm visual contact pads are placeholders only: no thread, insert, screw, compliant shoe, installation method, contact material or force has been selected. They are not evidence of a working preload mechanism.
+These defaults are chosen to make an adjustable concept drawable and testable in CAD. They are not a candidate production board specification and must be replaced from the exact PCB drawing. The three support shelves provide the intended primary plane in the model, but physical board flatness and load distribution remain untested. The fixed B/C shoulders locate in-plane. The concept CAD has two B-edge pusher bores, one C-edge bore, and three separate replaceable-shoe profile mockups. The 3.2 mm nominal bores remain generic placeholders; the shoe face/body/key dimensions are illustrative only. Export mode 3 checks the three separate shoe solids, but the shoes are shown exploded from the cassette: no matching guide channel, captured retainer, thread cartridge, screw, adjustment travel, contact material, or force is modeled or selected. They are not evidence of a working preload mechanism.
 
 ### Conceptual lateral pusher and replaceable-shoe architecture
 

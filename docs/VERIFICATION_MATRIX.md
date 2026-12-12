@@ -409,9 +409,10 @@ The preliminary concept does not alter the legacy vat jig, direct-carriage plate
 | Item | Model/CI treatment | Evidence boundary |
 |---|---|---|
 | Cassette K perimeter frame | OpenSCAD export mode 1; expected one connected watertight component | PRELIMINARY-CONCEPT; no fit/strength or print qualification |
+| Replaceable pusher shoe profiles | OpenSCAD export mode 3; expected three disconnected watertight components | PRELIMINARY-CONCEPT; profile mockups only, exploded in assembly preview, no mating guide/channel or preload hardware |
 | Datum A support shelves | Three integrated underside shelves | Concept topology only; contact load distribution and board flatness untested |
 | Datum B/C locator shoulders | Two left-edge B contacts and one near-edge C contact | Fixed-stop concept only |
-| Lateral preload | Two right-edge and one far-edge horizontal pusher bores with visual placeholders; next design direction is a guided replaceable shoe and separate manual adjuster cartridge | Current 3.2 mm bores / 4.0 mm visual pads remain unselected placeholders; no shoe, screw, insert, travel, compliant material or force modeled/selected |
+| Lateral preload | Two right-edge and one far-edge horizontal pusher bores; export mode 3 renders three separate replaceable-shoe profile mockups | Shoe profiles are standalone/exploded only; guide channels, retainers, screw/cartridge, travel, contact material, force and approved board edge zones remain unmodeled/unselected |
 | Edge retention | Three independent top-edge clips; export mode 2; expected three disconnected bodies | PRELIMINARY-CONCEPT; placeholder holes, no selected screw/thread/nut or verified retention load |
 | Board defaults | 70 × 50 × 1.6 mm | Example/illustrative only; not target PCB definition |
 | Clearance/keepout defaults | 0.35 mm XY clearance; 5 mm edge keepout; 1.5 mm clip overlap | Assumptions only; replace with drawing-specific constraints |

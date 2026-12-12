@@ -25,9 +25,9 @@ Sources: [ELEGOO replacement plate](https://us.elegoo.com/products/mars-5-series
 
 ### Replaceable lateral pusher design direction
 
-The next CAD iteration should use two guided B-edge shoes and one guided C-edge shoe, each with a broad rounded replaceable contact face. Each non-rotating shoe is captured in a keyed frame pocket by a removable retainer and driven by an externally accessible manual adjuster screw bearing on the shoe's rear face. The preferred thread architecture is a replaceable cartridge with a captive metal insert or captured nut, avoiding reliance on printed-polymer threads. M3 is only a packaging candidate; the existing Ø3.2 mm bores are still generic placeholders and do not select M3 hardware.
+The pusher concept now has a first profile-only CAD mockup: two B-edge shoes and one C-edge shoe, each with a broad shallow contact face, rectangular slider body and asymmetric key feature. These three pieces are exported separately in `export_part=3` and appear exploded clear of cassette K in the assembly preview. The current model does not include matching guide channels, captured retainers, thread cartridge/insert, adjuster screw, hard travel stop or a mechanically complete installed pusher. The contact-face, body and key dimensions are assumptions for visualization and packaging discussion only.
 
-No shoe dimensions, insert model, screw length/tip, adjustment travel, stop, force, torque, material, chemical compatibility, or board-edge keepout has been established. The shoes must contact only board-drawing-approved edge zones and must not touch the copper/resist faces or flatten the PCB. No pusher shoe has been modeled or tested yet; existing CAD remains PRELIMINARY-CONCEPT.
+No shoe material, chemical compatibility, screw length/tip/pitch, insert model, adjustment travel, stop, force, torque, or board-edge keepout has been established. The shoes must ultimately contact only board-drawing-approved edge zones and must not touch the copper/resist faces or flatten the PCB. Export mode 3 is mesh/geometry CI only; existing CAD remains PRELIMINARY-CONCEPT.
 
 ### Current verification state
 
@@ -40,7 +40,7 @@ No local worktree was used. PR #1 remains draft and unmerged.
 
 ## Handoff summary
 
-The current mechanical workstream remains a parametric cassette-K concept model using illustrative PCB dimensions. The branch now has a documented direction for three guided, replaceable lateral contact shoes driven by separate manually adjusted thread cartridges; this is a design decision for the next CAD iteration, not a modeled or tested mechanism. The bench cradle remains a separate external handling concept.
+The current mechanical workstream remains a parametric cassette-K concept model using illustrative PCB dimensions. The branch now includes three standalone pusher-shoe profile mockups (export mode 3), separate from the frame and shown exploded in the preview. Matching guide channels, capture retainers, adjuster screw/thread cartridge and installed travel remain future design work. The bench cradle remains a separate external handling concept.
 
 A targeted public-source search found ELEGOO product imagery and the V2 manual's build-plate/connecting-block/handle sequence, but no dimensioned factory plate drawing or CAD. A third-party STEP lead is a Mercury X wash-station adapter, login-gated and not factory plate geometry. Adapter A and the printer-side transforms therefore remain abstract and blocked. The cassette frame and clip exports remain PRELIMINARY-CONCEPT, not fabrication-ready. The independent Gerber/Excellon software workstream remains blocked on a provenance-bearing Mars 5 Ultra .goo seed and runtime UVtools v7.2.1 validation.
 
