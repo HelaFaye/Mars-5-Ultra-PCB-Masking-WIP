@@ -657,3 +657,8 @@ Key findings:
 - The official service index and teardown are useful for part hierarchy but not dimensional fit. OEM tilt pivot, angle, linkage, swept volume and external loads remain unknown.
 
 No printer was disassembled or actuated and no physical metrology was performed. Next work: establish independent chassis/LCD/vat/Z-axis/platform/PCB frames; define the physical datum features; obtain repeatable coordinates, dimensions and uncertainty; then implement collision and tolerance checks. Keep the current printer fixture CAD unqualified until those measurements are linked to its parameters.
+
+
+### Existing functional CAD ↔ physical measurement targets — 2026-12-11
+
+The source audit now maps the current CAD assumptions to concrete measurements: vat jig 236 × 166.7 mm envelope and 212 mm slot pitch; carriage platen 110 × 54 mm post pattern, Ø3.4 mm holes, Ø9.5 mm spring pockets and 12 mm lockout sleeve height; inherited flipper interface; and side-enclosure 118 × 82 × 96 mm external volume. Exact source blob IDs, values and required evidence are listed in docs/PRINTER_CONSTRAINT_EVIDENCE.md. None of these nominal printer-interface values has been measured. The immediate measurement order is vat slots + L↔V transform, carriage posts/spring/load path + L↔P transform, then flipper swept envelope and side-enclosure service/clearance volume.

@@ -329,3 +329,15 @@ OpenSCAD's explicit opt-in spring-lockout output is now `NOT-QUALIFIED` (four se
 | Carriage, spring and post mounting coordinates | Service procedure shows topology but no coordinates | NOT MEASURED; no platen/lockout fit approval |
 
 Fit-check acceptance requires source-traceable dimensions, measured coordinate transforms, motion envelopes and worst-case clearance budgets including measurement uncertainty. A CAD export, STL watertightness or nominal printer envelope is not physical fit verification.
+
+
+### Functional CAD parameter traceability — 2026-12-11
+
+| Design | Source CAD values being checked | Required evidence status |
+|---|---|---|
+| Vat registration jig | 236 × 166.7 mm vat envelope; 212 mm slot pitch; Ø6.5 mm slot assumption | NOT MEASURED: actual vat outline/slot geometry and LCD-to-vat transform |
+| Direct carriage platen | 110 × 54 mm four-post pattern; Ø3.4 mm holes; Ø9.5 mm spring seats; 12 mm lockout sleeves | NOT MEASURED: post coordinates, thread/fastener, spring seats, mounting plane and load path |
+| Flipper | Inherits platen pattern and derives pivot/jaw coordinates from nominal PCB dimensions | NOT QUALIFIED: carriage fit, pivot, grip and full swept envelope |
+| Side enclosure | 118 × 82 × 96 mm nominal box | NOT MEASURED: mounting/attachment, outside clearance, access, routing and airflow |
+
+The CAD parameter values are source-derived but remain assumptions about the target printer. They are not promoted to measured or static-verified fit evidence.

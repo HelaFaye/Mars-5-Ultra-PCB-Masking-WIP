@@ -181,3 +181,24 @@ Never promote evidence labels merely because a CAD render or OpenSCAD export suc
 5. Only then update the functional CAD for the PCB jig, platen, enclosure and flipper. Keep the current nominal models explicitly unqualified until those transforms are established.
 
 No physical disassembly or printer actuation is authorized by this document. The official service procedure is evidence about component relationships, not an instruction to perform a teardown.
+
+
+## 7. Existing CAD assumptions to measure before changing mating geometry
+
+The live functional CAD contains the following nominal values. These are not manufacturer dimensions and are not measured on the target printer. Exact source blob IDs are included to keep the audit tied to the inspected source revision.
+
+| CAD source / blob | Current nominal values | Required physical evidence |
+|---|---|---|
+| cad/mars5_ultra_pcb_jig.scad (51d08c0156d0deee490ffcd8a18c1fd164dd06f6) | vat_outer_x=236.0 mm; vat_outer_y=166.7 mm; thumbscrew_dist_x=212.0 mm; thumbscrew_slot_d=6.5 mm | ASSUMPTION: vat outline, slot pitch/shape, slot-to-LCD transform and rim height. |
+| cad/mars5_direct_carriage_platen.scad (5cf6ea8c0c931f252472c9205cf6dcb3efb0a77f) | bolt_span_x=110.0 mm; bolt_span_y=54.0 mm; screw_hole_d=3.4 mm; spring_pocket_d=9.5 mm; lockout_spacer_h=12.0 mm; platen standoff=6.0 mm | ASSUMPTION: four actual carriage centres, hole/thread type, support-plane height, spring seats and preload. |
+| cad/mars5_carriage_flipper.scad (3f902afbb2168e66e9aa98a57494513a0b04bfad) | inherits 110 × 54 mm nominal pattern; PCB nominal 70 × 50 mm; pivot and jaw placement are derived from those assumptions | EXPLORATORY: pivot/drive/mounting and full swept envelope are not qualified. |
+| cad/mars5_side_station_enclosure.scad (b89edf07ab6742c9448bfb72d07ec8a67098f556) | box envelope 118 × 82 × 96 mm; external pod projection and NEMA17 interface are separately parameterized | ASSUMPTION: available exterior volume, service access, attachment and hose/cable routing. |
+
+### Measurement sequence tied to the actual designs
+
+1. **Vat jig first:** measure the factory vat outer bounds, the two mounting-slot centre coordinates and complete slot geometry relative to the vat centre/rim. Then measure the vat rim/FEP plane relative to the LCD active-area centre and plane. The source model's ±106 mm slot coordinates and 236 × 166.7 mm envelope remain assumptions until these are measured.
+2. **Carriage platen second:** measure the four actual post/bolt centres as XY coordinates in a common carriage frame; identify whether each is threaded or clearance, thread/pitch, countersink/counterbore, usable engagement, post height, spring pocket, installed spring height and adjustment range. Then measure the carriage plane and transform it to the LCD frame. Do not infer an M4 interface from the current Ø3.4 mm hole assumption or from the hex-key size in a service guide.
+3. **Flipper only after carriage:** verify that same post pattern and the actual board/fixture envelope. Obtain the complete vat and Z-axis swept volume before checking the gripper. The current flipper inherits the assumed platen pattern and has a previously identified disconnected 39 mm X gap; neither a new pivot nor a guessed bridge is justified by the online sources.
+4. **Side enclosure separately:** measure available side volume, panel clearances, external support/attachment features, access to service screws, airflow, cable exits and hose bend radius. Its current 118 × 82 × 96 mm box is a design envelope, not a demonstrated printer-side mounting location.
+
+A source value is promoted to MEASURED only after the raw physical measurement record is linked. Do not use a community accessory's mounting pattern as a substitute for any of these factory interfaces.
