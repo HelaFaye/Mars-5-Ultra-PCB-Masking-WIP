@@ -15,6 +15,7 @@ from typing import NamedTuple
 ROOT = Path(__file__).resolve().parents[1]
 PREVIEW_EXPORTS = {
     "mars5_pcb_carrier_cassette.scad": 0,
+    "mars5_pcb_bench_cradle.scad": 0,
 }
 
 EXPORTS = {
@@ -26,6 +27,7 @@ EXPORTS = {
     "nema17_peristaltic_pump.scad": (1, 2, 3),
     "mars5_ultra_constraint_reference.scad": (0, 1, 2),
     "mars5_pcb_carrier_cassette.scad": (1, 2, 3),
+    "mars5_pcb_bench_cradle.scad": (1,),
 }
 
 # Multi-component counts are observed from OpenSCAD 2021.01 output. They are
@@ -51,6 +53,11 @@ PRELIMINARY_CONCEPT_NOTICES = {
     "mars5_pcb_carrier_cassette.scad": (
         "PRELIMINARY CONCEPT ONLY / NOT FOR FABRICATION OR PRINTER INSTALLATION: "
         "example PCB, clip, shoe and clearance inputs are unverified; no printer adapter is modelled"
+    ),
+    "mars5_pcb_bench_cradle.scad": (
+        "PRELIMINARY CONCEPT ONLY / NOT FOR FABRICATION OR PROCESS USE: "
+        "cassette envelope, tray clearances, support locations and heights are unmeasured assumptions; "
+        "no chemical liner, retention/indexing or process qualification is provided"
     ),
 }
 REFERENCE_ONLY_NOTICES = {

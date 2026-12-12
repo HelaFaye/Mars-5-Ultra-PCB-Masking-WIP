@@ -181,3 +181,14 @@ def test_preliminary_carrier_assembly_preview_is_compiled_separately():
     assert module.PREVIEW_EXPORTS["mars5_pcb_carrier_cassette.scad"] == 0
     # The preview is not passed through readiness classification as a part.
     assert module.mesh_readiness_status("mars5_pcb_carrier_cassette.scad", 0, 7)[0] == "PRELIMINARY-CONCEPT"
+
+
+def test_preliminary_bench_cradle_is_not_a_fabrication_pass():
+    status, notice = module.mesh_readiness_status(
+        "mars5_pcb_bench_cradle.scad", 1, 1
+    )
+    assert status == "PRELIMINARY-CONCEPT"
+    assert "NOT FOR FABRICATION" in notice
+    assert "no chemical liner" in notice
+    assert module.EXPORTS["mars5_pcb_bench_cradle.scad"] == (1,)
+    assert module.PREVIEW_EXPORTS["mars5_pcb_bench_cradle.scad"] == 0

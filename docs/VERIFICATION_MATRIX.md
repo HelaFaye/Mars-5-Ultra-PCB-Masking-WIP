@@ -382,6 +382,17 @@ The fit-input preflight remains blocked at 15 unresolved requirements. No transf
 Use these part codes to make the future manufacturer drawing request unambiguous. Do not infer cross-model mechanical interchangeability from the shared listing of a build-plate kit or PFA consumable.
 
 
+## External bench cradle concept CAD — 2026-12-11
+
+| Item | CAD/CI treatment | Evidence boundary |
+|---|---|---|
+| Catch tray and perimeter wall | `cad/mars5_pcb_bench_cradle.scad`, export mode 1; expected one connected body | PRELIMINARY-CONCEPT; envelope and all clearances are assumptions; no spill/chemical/material qualification |
+| Three support pads | Integral raised seats on two left-rail and one near-rail cassette lands | Concept topology only; contact footprint and inverted-clip clearance mirrored from the example cassette |
+| Manual orientation change | Remove K, invert it on the bench, and reseat on the same pads | No hinge, capture, positive indexing, clamp or assisted inversion |
+| Assembly preview | `export_part=0` | PREVIEW-ONLY; transparent envelope placeholder, not detailed cassette geometry |
+
+The external cradle remains a dry-handling/layout concept. It must not contact or mount to the printer, vat, build plate or carriage. No resin, solvent, liner or other chemical compatibility is claimed.
+
 ## Preliminary carrier architecture — 2026-12-11
 
 Selected concept: a manually handled PCB-datum cassette K retained with the board from bench loading through exposure; a reversible adapter A docks K to the original removable factory build plate P; a separate bench cradle supports loading/dispensing and cassette inversion. The original vat, FEP, LCD, quick-release, self-levelling interface, factory springs and Z load path remain unmodified.
@@ -394,7 +405,7 @@ Selected concept: a manually handled PCB-datum cassette K retained with the boar
 | Printer interface | Reversible perimeter clamp adapter on the original removable build plate | Exact plate geometry, permissible load and deflection unknown; no installation authorized |
 | Public factory build-plate geometry search | ELEGOO product listing + V2 manual confirm alloy, quick release, self-levelling and insertion into a separate connecting block; Marathon OS STEP result is a Mercury X wash-station adapter | No factory plate dimensions/CAD found; third-party adapter bounds are not P geometry; keep coupling/transform gates blocked |
 | Replaceable lateral pusher shoes | Design direction: two guided B shoes + one C shoe, removable keyed capture, manual screw acting through replaceable thread cartridge | Not yet modeled or tested; shoe/material/thread/travel/preload/force and edge keepouts remain unselected |
-| Handling | Bench cradle; invert entire cassette rather than transfer the wet board | Cradle concept only |
+| Handling | External three-pad passive catch tray; lift K out, manually invert on the bench, and reseat on the same pads | PRELIMINARY-CONCEPT; no positive indexing/retention, liner/chemical compatibility, spill rating, hinge or process qualification |
 | Initial process | One side, manual handling; manual unload/reload for opposite side | No flipper, pump, vacuum, printer connection, motion or exposure |
 | Factory hardware | Preserve original build-plate quick release, self-levelling parts, springs, carriage and vat tilt | Existing factory load path must not be modified |
 

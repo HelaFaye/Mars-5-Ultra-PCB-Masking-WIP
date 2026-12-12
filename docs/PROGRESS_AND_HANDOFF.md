@@ -9,7 +9,7 @@ Draft PR: [#1 — Initial engineering review and safety-first project baseline](
 Baseline archive: `mars5_ultra_pcb_refined.zip`  
 Historical handoff: `mars5_ultra_pcb_handoff.pdf`
 
-## Latest continuation — pusher-shoe profile CAD and clip/pusher layout correction — 2026-12-11
+## Previous continuation — pusher-shoe profile CAD and clip/pusher layout correction — 2026-12-11
 
 Current branch head: `15df1b7f8a854b2a93c6e63eebae168af38d6be5`  
 Key commits after the initial cassette model:

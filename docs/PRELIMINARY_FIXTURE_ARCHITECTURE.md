@@ -102,7 +102,7 @@ If the actual build-plate shape does not permit a secure, non-damaging perimeter
 
 ## 6. Bench cradle and handling sequence
 
-CR supports the cassette independently of the printer. It has two indexed orientations:
+CR supports the cassette independently of the printer. Its support pads accommodate two gravity-supported orientations; they do not positively index or lock the cassette:
 
 - **Loading/dispense orientation:** PCB copper face upward and fully accessible; the cradle supports the cassette frame, not the resist-coated surface.
 - **Printer orientation:** the complete cassette is inverted as one assembly so the copper/resist face points toward the factory FEP. The PCB is not lifted out or re-registered during inversion.
@@ -120,6 +120,27 @@ The first physical sequence is:
 7. Keep top and bottom artwork as separate single-side jobs. A second side requires manual unload, board reversal and a fresh datum check; the powered flipper remains disabled.
 
 No printer power, Z motion, vat movement, UV exposure, pump or vacuum operation is part of this preliminary sequence.
+
+### 6.1 Parametric external bench cradle / catch tray
+
+The first concept is represented by `cad/mars5_pcb_bench_cradle.scad`. It is a **passive, non-hinged tray** that sits on a separate bench and has three raised support pads. The pads contact only selected lands on the cassette's outer perimeter frame: two on the left rail and one on the near rail. These locations are chosen to avoid the current example top-edge clip stations. The same support pattern is intended to accept K either right-side-up or inverted; when inverted, the clips point down but have a nominal floor gap.
+
+The user must lift K clear of the tray, manually turn the entire cassette on the bench, and lower it onto the same three pads. The tray does not rotate, latch, clamp, restrain or positively index K. Its low perimeter wall is only a drip-catching concept and leaves the cassette edges accessible. It does not claim to contain a spill, resist solvent/resin, or replace a chemically compatible removable liner.
+
+#### Example geometry inputs (all ASSUMPTION or mirrored examples)
+
+| Parameter | Default | Evidence / boundary |
+|---|---:|---|
+| Cassette envelope | 90.7 × 70.7 × 7.85 mm | Mirrored from current 70 × 50 × 1.6 mm example cassette, 10 mm frame border and 2 mm clip; not measured |
+| Tray side clearance | 15 mm per side | ASSUMPTION around the envelope only; not verified for future screw heads, tools or fingers |
+| Tray floor | 3 mm | ASSUMPTION |
+| Low perimeter wall | 2.5 mm thick × 8 mm high | ASSUMPTION; leaves the cassette edge exposed above the wall |
+| Support rise | 4 mm above floor | ASSUMPTION; gives a nominal 2 mm gap below the inverted 2 mm clip downstand |
+| Support pads | 7 × 8 mm, three places | ASSUMPTION; two left-rail lands and one near-rail land |
+
+The single-piece catch-tray export is `export_part=1`; `export_part=0` is a visualization-only assembly preview with a transparent example cassette envelope and board. The preview's apparent alignment does not prove support contact, board clearance, tray access or real fit. The CAD validator classifies the exported tray as `PRELIMINARY-CONCEPT` regardless of mesh integrity.
+
+No hinge, pivot, shaft, latch, hold-down, handle, anti-slip foot, drain, absorbent, liner material or process surface is included. The support pads are integral with the tray in this first model. The cradle is for dry handling/layout review only until materials and the applicable process SDS are reviewed. It must remain physically separate from the Mars 5 Ultra; no printer or vat hardware is contacted.
 
 ## 7. Optical and mechanical stack
 
