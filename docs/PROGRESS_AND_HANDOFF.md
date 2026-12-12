@@ -433,3 +433,15 @@ Added safe expansion of one standard KiCad/Gerber `.gbrjob` manifest in `scripts
 ### CI correction note — Gerber Job File input order
 
 The first hosted run after adding `.gbrjob` expansion caught that `validate_inputs()` was still applying its pre-existing extension check to the raw argument list before calling the new expander. Result: the real archived .gbrjob fixture and two path-security tests failed early with “Unsupported PCBExposure input extension”; the helper itself was not reached. The validator now expands manifests before checking the resolved individual Gerber/Excellon extensions. The failed test run is preserved as evidence; verification is pending on the corrected commit.
+
+
+## Gerber Job File layer-selection safety — 2026-12-11
+
+The initial `.gbrjob` expansion implementation selected every `FilesAttributes` entry. Review against UVtools v7.2.1 source showed that its `FileArray` property only constructs `PCBExposureFile(path)`, leaving per-file `InvertPolarity=false`; its Gerber parser handles in-file `%LPD/%LPC` but does not import the job's `FilePolarity` metadata. Qwicktrace's example includes negative-polarity solder-mask files alongside copper, paste and legend, so silently forwarding all entries was unsafe.
+
+Updated design:
+- A job manifest now requires one or more explicit `--job-file-function 'Copper,L1,Top'` arguments; repeat the option to request additional exact FileFunction values.
+- Only requested function entries are added as artwork. `Profile` entries are automatically included as board outline, and UVtools must recognize their filename/extension as an outline.
+- Selected entries declaring a negative/non-positive `FilePolarity` are rejected because the wrapper cannot map that metadata to UVtools' per-file polarity property.
+- Unselected solder-mask, paste and legend artwork is excluded by default. Excellon remains a separately supplied positional input and retains the explicit warning about drill polarity.
+- Added tests for explicit copper selection, automatic profile inclusion, negative layer exclusion, unknown selection, and negative-polarity rejection.

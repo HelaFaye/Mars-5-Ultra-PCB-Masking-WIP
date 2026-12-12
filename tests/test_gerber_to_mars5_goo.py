@@ -151,26 +151,28 @@ def test_archived_qwicktrace_fixture_retains_gerber_x2_and_drill_metadata():
     assert "T1C0.762" in drill
 
 
-def test_archived_qwicktrace_gbrjob_expands_relative_layers_and_optional_drill(tmp_path):
+def test_archived_qwicktrace_gbrjob_selects_only_requested_copper_and_profile(tmp_path):
     seed = make_file(tmp_path / "seed.goo", b"placeholder seed; validation only")
     job = ARCHIVED_FIXTURE / "Exposure-control-job.gbrjob"
     drill = ARCHIVED_FIXTURE / "Exposure-control.drl"
     output = tmp_path / "out.goo"
 
     checked_seed, files, checked_output = module.validate_inputs(
-        seed, [job, drill], output, "TopLeft"
+        seed, [job, drill], output, "TopLeft",
+        job_file_functions=["Copper,L1,Top"],
     )
     expected = [
-        ARCHIVED_FIXTURE / f"Exposure-control-{suffix}.gbr"
-        for suffix in (
-            "F_Cu", "B_Cu", "F_Paste", "B_Paste", "F_SilkS",
-            "B_SilkS", "F_Mask", "B_Mask", "Edge_Cuts",
-        )
-    ] + [drill]
+        ARCHIVED_FIXTURE / "Exposure-control-F_Cu.gbr",
+        ARCHIVED_FIXTURE / "Exposure-control-Edge_Cuts.gbr",
+        drill,
+    ]
     assert checked_seed == seed.resolve()
     assert files == [path.resolve() for path in expected]
     assert checked_output == output.resolve()
     assert job.resolve() not in files
+    assert ARCHIVED_FIXTURE / "Exposure-control-B_Cu.gbr" not in files
+    assert ARCHIVED_FIXTURE / "Exposure-control-F_Mask.gbr" not in files
+    assert ARCHIVED_FIXTURE / "Exposure-control-F_SilkS.gbr" not in files
 
     command = module.build_command("UVtoolsCmd", checked_seed, files, checked_output)
     file_array_values = [
@@ -184,6 +186,44 @@ def test_archived_qwicktrace_gbrjob_expands_relative_layers_and_optional_drill(t
     assert not output.exists()
 
 
+def test_gbrjob_requires_explicit_file_function_selection(tmp_path):
+    seed = make_file(tmp_path / "seed.goo")
+    job = ARCHIVED_FIXTURE / "Exposure-control-job.gbrjob"
+    with pytest.raises(ValueError, match="requires at least one explicit"):
+        module.validate_inputs(\n            seed, [job], tmp_path / "out.goo", "TopLeft",\n            job_file_functions=["Copper,L1,Top"],\n        )
+
+
+def test_gbrjob_rejects_unknown_file_function_selection(tmp_path):
+    seed = make_file(tmp_path / "seed.goo")
+    job = ARCHIVED_FIXTURE / "Exposure-control-job.gbrjob"
+    with pytest.raises(ValueError, match="not found"):
+        module.validate_inputs(
+            seed, [job], tmp_path / "out.goo", "TopLeft",
+            job_file_functions=["Copper,L99,Top"],
+        )
+
+
+def test_gbrjob_rejects_selected_negative_file_polarity(tmp_path):
+    project = tmp_path / "project"
+    project.mkdir()
+    copper = make_file(project / "copper.gbr", b"%MOMM*%")
+    profile = make_file(project / "Edge_Cuts.gbr", b"%MOMM*%")
+    job = project / "negative.gbrjob"
+    job.write_text(
+        '{"FilesAttributes":['
+        '{"Path":"copper.gbr","FileFunction":"Soldermask,Top","FilePolarity":"Negative"},'
+        '{"Path":"Edge_Cuts.gbr","FileFunction":"Profile,NP","FilePolarity":"Positive"}'
+        ']}',
+        encoding="utf-8",
+    )
+    seed = make_file(tmp_path / "seed.goo")
+    with pytest.raises(ValueError, match="does not map this job attribute"):
+        module.validate_inputs(
+            seed, [job], tmp_path / "out.goo", "TopLeft",
+            job_file_functions=["Soldermask,Top"],
+        )
+
+
 def test_gbrjob_rejects_parent_path_traversal(tmp_path):
     project = tmp_path / "project"
     project.mkdir()
@@ -194,7 +234,10 @@ def test_gbrjob_rejects_parent_path_traversal(tmp_path):
     )
     seed = make_file(tmp_path / "seed.goo")
     with pytest.raises(ValueError, match="relative and stay inside"):
-        module.validate_inputs(seed, [job], tmp_path / "out.goo", "TopLeft")
+        module.validate_inputs(
+            seed, [job], tmp_path / "out.goo", "TopLeft",
+            job_file_functions=["Copper,L1,Top"],
+        )
 
 
 def test_gbrjob_rejects_absolute_paths_and_empty_file_lists(tmp_path):
@@ -208,9 +251,15 @@ def test_gbrjob_rejects_absolute_paths_and_empty_file_lists(tmp_path):
         encoding="utf-8",
     )
     with pytest.raises(ValueError, match="relative and stay inside"):
-        module.validate_inputs(seed, [absolute], tmp_path / "out.goo", "TopLeft")
+        module.validate_inputs(
+            seed, [absolute], tmp_path / "out.goo", "TopLeft",
+            job_file_functions=["Copper,L1,Top"],
+        )
 
     empty = project / "empty.gbrjob"
     empty.write_text('{"FilesAttributes":[]}', encoding="utf-8")
     with pytest.raises(ValueError, match="no non-empty FilesAttributes"):
-        module.validate_inputs(seed, [empty], tmp_path / "out.goo", "TopLeft")
+        module.validate_inputs(
+            seed, [empty], tmp_path / "out.goo", "TopLeft",
+            job_file_functions=["Copper,L1,Top"],
+        )

@@ -160,3 +160,13 @@ No code from these prior-art repositories has been copied into the project in th
 | Qwicktrace `.gbrjob` expansion | REGRESSION TEST ADDED | Expands nine relative layer paths and a separately supplied Excellon file into repeated FileArray items; manifest is not forwarded as artwork |
 | Path traversal/absolute path rejection | REGRESSION TEST ADDED | Rejects absolute, drive-qualified and parent-relative paths; resolves symlinks and rechecks project containment |
 | UVtools parsing/GOO generation | BLOCKED | Requires original Mars 5 Ultra seed and v7.2.1 runtime/round-trip validation |
+
+
+## Gerber Job File function selection — 2026-12-11
+
+| Check | Status | Boundary |
+|---|---|---|
+| Explicit artwork layer selection | REGRESSION TEST ADDED | Requires exact `--job-file-function`; test selects only top copper plus auto-added profile and separate drill |
+| Unselected layer exclusion | REGRESSION TEST ADDED | Negative solder mask, bottom copper, paste and legend do not silently become exposure slices |
+| Selected negative job polarity | REGRESSION TEST ADDED | Rejected because UVtools v7.2.1 FileArray doesn't map `.gbrjob` FilePolarity to InvertPolarity |
+| UVtools Gerber render and GOO round-trip | BLOCKED | Requires actual Mars 5 Ultra GOO seed; Excellon polarity unresolved |

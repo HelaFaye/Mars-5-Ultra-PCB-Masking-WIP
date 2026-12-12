@@ -28,15 +28,30 @@ def is_board_outline(path: Path) -> bool:
     return path.stem.lower().endswith(OUTLINE_SUFFIXES)
 
 
-def expand_gbrjob_inputs(inputs: list[Path]) -> list[Path]:
-    """Expand one Gerber Job File into safe, local Gerber paths.
+def expand_gbrjob_inputs(
+    inputs: list[Path],
+    selected_file_functions: list[str] | None = None,
+) -> list[Path]:
+    """Expand one .gbrjob into explicitly selected, safe Gerber paths.
 
-    Paths are resolved relative to the job file and must remain inside its
-    directory tree. A .gbrjob manifest is metadata and is never forwarded as a
-    PCBExposure image input.
+    The caller must select exact FileFunction values (e.g. "Copper,L1,Top").
+    Profile/outline files are included automatically. This deliberately excludes
+    solder-mask, paste, legend, and other artwork unless explicitly selected.
+
+    UVtools v7.2.1's FileArray constructor does not import the .gbrjob
+    FilePolarity attribute, and PCBExposureFile.InvertPolarity defaults false.
+    Selected negative-polarity job layers are therefore rejected.
     """
     expanded: list[Path] = []
     manifest_count = 0
+    requested = {
+        value.strip().casefold()
+        for value in (selected_file_functions or [])
+        if value.strip()
+    }
+    if len(requested) != len(selected_file_functions or []):
+        raise ValueError("FileFunction selections must be non-empty and unique")
+
     for item in inputs:
         if item.suffix.lower() != ".gbrjob":
             expanded.append(item)
@@ -45,6 +60,11 @@ def expand_gbrjob_inputs(inputs: list[Path]) -> list[Path]:
         manifest_count += 1
         if manifest_count > 1:
             raise ValueError("Only one .gbrjob manifest may be supplied")
+        if not requested:
+            raise ValueError(
+                "A .gbrjob manifest requires at least one explicit --job-file-function "
+                "selection (for example: --job-file-function 'Copper,L1,Top')"
+            )
         try:
             manifest = json.loads(item.read_text(encoding="utf-8"))
         except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
@@ -54,10 +74,41 @@ def expand_gbrjob_inputs(inputs: list[Path]) -> list[Path]:
         if not isinstance(attributes, list) or not attributes:
             raise ValueError(f"Gerber Job File has no non-empty FilesAttributes list: {item}")
 
+        available_functions = {
+            attribute.get("FileFunction", "").strip().casefold()
+            for attribute in attributes
+            if isinstance(attribute, dict) and isinstance(attribute.get("FileFunction"), str)
+        }
+        missing_functions = requested - available_functions
+        if missing_functions:
+            raise ValueError(
+                "Requested Gerber Job FileFunction value(s) not found: "
+                + ", ".join(sorted(missing_functions))
+            )
+
         base_dir = item.parent.resolve()
         for index, attribute in enumerate(attributes):
             if not isinstance(attribute, dict):
                 raise ValueError(f"Gerber Job File FilesAttributes[{index}] must be an object: {item}")
+            file_function = attribute.get("FileFunction")
+            if not isinstance(file_function, str) or not file_function.strip():
+                raise ValueError(f"Gerber Job File FilesAttributes[{index}] has no FileFunction: {item}")
+
+            function_parts = [part.strip() for part in file_function.split(",")]
+            is_profile = bool(function_parts and function_parts[0].casefold() == "profile")
+            is_selected = file_function.strip().casefold() in requested
+            if not (is_profile or is_selected):
+                continue
+
+            if is_selected:
+                polarity = attribute.get("FilePolarity")
+                if isinstance(polarity, str) and polarity.strip().casefold() != "positive":
+                    raise ValueError(
+                        f"Selected Gerber layer {file_function!r} has FilePolarity={polarity!r}; "
+                        "UVtools FileArray does not map this job attribute to per-file InvertPolarity. "
+                        "Select a positive-polarity layer or prepare a verified derived Gerber."
+                    )
+
             raw_path = attribute.get("Path")
             if not isinstance(raw_path, str) or not raw_path.strip():
                 raise ValueError(f"Gerber Job File FilesAttributes[{index}] has no Path: {item}")
@@ -74,12 +125,16 @@ def expand_gbrjob_inputs(inputs: list[Path]) -> list[Path]:
             resolved = (base_dir / relative).resolve()
             if not resolved.is_relative_to(base_dir):
                 raise ValueError(f"Gerber Job File path escapes its project directory: {raw_path}")
+            if is_profile and not is_board_outline(resolved):
+                raise ValueError(
+                    f"Profile layer {raw_path!r} is not recognized as a UVtools board outline; "
+                    "use an Edge_Cuts/Outline/Profile filename or .gko extension"
+                )
             expanded.append(resolved)
 
     return expanded
 
-
-def validate_inputs(seed: Path, gerber_files: list[Path], output: Path, anchor: str) -> tuple[Path, list[Path], Path]:
+def validate_inputs(seed: Path, gerber_files: list[Path], output: Path, anchor: str, *, job_file_functions: list[str] | None = None) -> tuple[Path, list[Path], Path]:
     seed = seed.expanduser().resolve()
     raw_files = [item.expanduser().resolve() for item in gerber_files]
     output = output.expanduser().resolve()
@@ -91,7 +146,7 @@ def validate_inputs(seed: Path, gerber_files: list[Path], output: Path, anchor: 
     # Expand the manifest before enforcing PCBExposure's image/drill extensions.
     # This keeps .gbrjob metadata out of the FileArray and validates every
     # resolved referenced path below.
-    files = expand_gbrjob_inputs(raw_files)
+    files = expand_gbrjob_inputs(raw_files, job_file_functions)
     if not files:
         raise ValueError("Gerber Job File did not resolve to any Gerber/Excellon inputs")
     files = [item.resolve() for item in files]
@@ -170,6 +225,10 @@ def main() -> None:
     )
     parser.add_argument("-o", "--output", type=Path, required=True, help="New output .goo path; it must not exist")
     parser.add_argument("--uvtools-cmd", help="UVtoolsCmd executable path (defaults to PATH lookup)")
+    parser.add_argument(
+        "--job-file-function", action="append", default=[],
+        help="Exact .gbrjob FileFunction to include (repeat as needed); profile files are added automatically",
+    )
     parser.add_argument("--anchor", choices=ANCHORS, default="TopLeft")
     parser.add_argument("--layer-height-mm", type=float, help="Optional LayerHeight override; otherwise retain seed setting")
     parser.add_argument("--exposure-time-s", type=float, help="Optional ExposureTime override; otherwise retain seed setting")
@@ -189,7 +248,7 @@ def main() -> None:
     if args.exposure_time_s is not None and (not math.isfinite(args.exposure_time_s) or args.exposure_time_s <= 0):
         parser.error("Exposure time must be finite and positive")
     try:
-        seed, files, output = validate_inputs(args.seed, args.gerber_files, args.output, args.anchor)
+        seed, files, output = validate_inputs(\n            args.seed, args.gerber_files, args.output, args.anchor,\n            job_file_functions=args.job_file_function,\n        )
         executable = find_uvtools(args.uvtools_cmd, dry_run=args.dry_run)
     except (ValueError, FileExistsError, RuntimeError) as exc:
         parser.error(str(exc))

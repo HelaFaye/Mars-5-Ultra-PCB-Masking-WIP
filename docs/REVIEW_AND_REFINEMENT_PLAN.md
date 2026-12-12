@@ -192,3 +192,8 @@ Static OpenSCAD output shows:
 ### Gerber Job File intake
 
 The native UVtools wrapper accepts one `.gbrjob` manifest and expands its `FilesAttributes` into individual Gerber paths. The job descriptor is metadata, not a PCBExposure raster input. Paths must be project-relative and resolve inside the manifest's directory tree. Excellon drill inputs remain explicitly supplied separately when not listed by the job manifest. Regression tests cover the archived Qwicktrace project and malicious path forms.
+
+
+### Gerber Job File layer selection
+
+Never translate all `.gbrjob` entries directly into an exposure. Require explicit FileFunction selection (e.g. `Copper,L1,Top`), add the board profile as a non-exposure bounds input, exclude all unselected layers, and reject selected negative `FilePolarity` because UVtools CLI FileArray doesn't provide per-file polarity mapping. Do not treat FileFunction or FilePolarity metadata as proof that the resulting resist polarity is correct.
