@@ -1,115 +1,236 @@
 # Progress and Handoff
 
 Review date: 2026-12-11  
-Repository: HelaFaye/Mars-5-Ultra-PCB-Masking-WIP  
-Branch: review/engineering-baseline  
-Current reviewed head before this handoff refresh: 72c0bea31a5c53c14fd43109dc44a68afa349bd9  
-Implementation / exposure-pipeline commit: 2b0ef8af34574d7f2fbece1af2612cf871276e4c  
-OEM tilt-release documentation follow-up: 72c0bea31a5c53c14fd43109dc44a68afa349bd9  
-Baseline archive: mars5_ultra_pcb_refined.zip  
-Historical document: mars5_ultra_pcb_handoff.pdf
+Repository: `HelaFaye/Mars-5-Ultra-PCB-Masking-WIP`  
+Working branch: `review/engineering-baseline`  
+Starting commit inspected for this handoff: `2077bb66b9cf840e0496e2a52fedf212682c6cce`  
+Base branch: `main` at `271e4ed0e709669d59f43109dc44a68afa349bd9`  
+Draft PR: [#1 — Initial engineering review and safety-first project baseline](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/pull/1)  
+Baseline archive: `mars5_ultra_pcb_refined.zip`  
+Historical handoff: `mars5_ultra_pcb_handoff.pdf`
 
-## Current status
+## Handoff summary
 
-The project remains **experimental / pre-alpha**. The source baseline has been imported and its unsafe paths disabled. The current engineering work has concentrated on establishing a coherent mechanical/optical coordinate contract and making the image conversion pipeline deterministic.
+The next engineer's highest-priority task is to replace the unsupported PNG-directory-to-GOO conversion call with a reproducible, source-supported UVtools Gerber/Excellon PCB exposure workflow.
 
-No printer command, print-start, motion, UV exposure, pump, vacuum, servo, or physical PCB-process operation was performed. No physical dimensions, fit, loads, board retention, resin process, or printer compatibility have been qualified.
+The existing SVG rasterization and geometry tests are useful and should be retained, but they do **not** prove that a Mars 5 Ultra `.goo` file is generated. Source inspection of the current UVtools release identified a better-supported path: `OperationPCBExposure` accepts Gerber and Excellon inputs and can be run through UVtools' operation/script interfaces. This path is not yet runtime-tested.
 
-The vat-mounted registration/dispense frame and direct-carriage vacuum platen remain separate design concepts. Their nominal origins are not shown to coincide, and no board-transfer interface has been designed. The mechanical/optical contract documents the coordinate frames, inferred stack, candidate 3-2-1 registration scheme, retention failure cases, and required metrology.
+Do not start printer control, UV exposure, motion, vacuum/pump actuation, or resin processing as part of this software milestone.
 
-The Mars 5 Ultra has a **factory tilt-release mechanism**. ELEGOO documents the feature; an independent review describes the vat tilting during layer release. This supersedes the handoff's external left-hinged cradle as the default design direction. Characterize the OEM motion and swept envelope before considering any supplemental vat support. Available public sources do not establish dimensioned pivot kinematics, travel, force, or allowable external loads.
+## Repository state and working-tree caveat
 
-## Changes in this work session
+- Branch: `review/engineering-baseline`.
+- Starting head checked: `2077bb66b9cf840e0496e2a52fedf212682c6cce`.
+- PR #1 is open and draft, targets `main`, and contains 19 commits / 28 changed files at the time checked.
+- GitHub reported `mergeable=false` in the PR snapshot. Do not interpret that field alone as a confirmed conflict; inspect the current compare/status before any merge or rebase.
+- The branch changes in this session were performed through the GitHub repository API. No local clone or working tree was inspected or modified. The next engineer must fetch the branch and inspect their own local status before editing; do not overwrite local work.
+- The handoff is the continuation of `docs/PROGRESS_AND_HANDOFF.md`; do not create a competing handoff tracker.
 
-### Exposure pipeline — commit 2b0ef8a
+Suggested initial local checks:
 
-- Changed SVG rasterization to preserve alpha instead of forcing the renderer background to black.
-- Composited transparent artwork onto an explicit white mask background; current software convention is white = LCD-on and black = LCD-off. This is not a claim about positive/negative resist chemistry or the correct physical mask polarity.
-- Added explicit --board-width-mm and --board-height-mm requirements.
-- Added exact raster-to-board dimension checking at the nominal 0.018 mm/pixel mapping. The converter rejects mismatched raster dimensions; it does not stretch or silently crop registered artwork.
-- Added bounded LCD placement, nearest-pixel half-up coordinate rounding, explicit front-left offset convention, and optional X mirroring for bottom-side experiments.
-- Kept --invert explicit. Both polarity and bottom-side orientation remain physical hypotheses until checked with a known-orientation sacrificial coupon.
-- Added tests for transparency, foreground/background distinction, polarity inversion, X mirror, board origin/offset mapping, dimension mismatch, invalid values, and LCD bounds.
-- Installed librsvg2-bin in the Python CI job so the actual renderer fixture executes rather than being skipped.
-- Added docs/MECHANICAL_OPTICAL_INTERFACE.md and updated AGENTS, README, plan, matrix, and BOM to share the datum/stack contract.
+```sh
+git status --short --branch
+git fetch origin
+git log --oneline --decorate -8 origin/review/engineering-baseline
+git diff --stat main...origin/review/engineering-baseline
+```
 
-### Mechanical priority correction — commit 72c0bea
+Check out or fast-forward the existing branch only after reviewing any local changes.
 
-- Recorded the OEM tilt-release feature and supporting manufacturer / independent review sources.
-- Deferred a separate external vat cradle until OEM motion is characterized and shown insufficient.
-- Added explicit warnings not to restrain, duplicate, or infer mechanical limits from marketing imagery.
-- Kept the flipper as an incomplete, disabled concept.
+## CI evidence on the inspected branch head
 
-### Existing baseline controls retained
+[GitHub Actions run 19](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48790847964), commit `2077bb66b9cf840e0496e2a52fedf212682c6cce`, completed successfully:
 
-- Canonical PlatformIO firmware remains network-free and non-actuating; MARS5_ENABLE_ACTUATORS=0 is a compile-time gate.
-- The historical networked sketch remains archived only. It contains an open fallback AP and unauthenticated actuator routes; do not build or flash it.
-- SDCP uploader remains a local-only metadata preflight. Discovery, upload, print start, and telemetry-driven actuation are not enabled.
-- Fixed-offset binary .goo light-off-delay modification remains removed; non-zero light-off is rejected.
-- Rigid carriage spring/lockout spacers remain unqualified and must not be installed.
-- No custom vat hinge/cradle, flipper, or actuator was added.
-
-## Automated validation
-
-### Full successful run on implementation commit
-
-[GitHub Actions run 17](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48789887603), commit 2b0ef8af34574d7f2fbece1af2612cf871276e4c:
-
-| Job | Result | Evidence boundary |
+| Job | Result | Exact boundary |
 |---|---|---|
-| Python tests | PASS — **31 passed** | Deterministic tests; included an actual rsvg-convert transparent-SVG fixture after CI installed librsvg |
-| OpenSCAD export validation | PASS — **15/15 modes** | OpenSCAD 2021.01; non-empty, structurally parsed STL exports only |
-| ESP32-S3 PlatformIO compile | PASS | Compile only; provisional generic esp32-s3-devkitc-1 platform target, not board upload or bench qualification |
+| Python tests | **31 passed** | Python 3.12; includes an actual `rsvg-convert` alpha-preservation fixture |
+| OpenSCAD | **15/15 export modes passed** | OpenSCAD 2021.01; STL files were structurally inspected for non-empty/finiteness, not watertightness, fit or strength |
+| PlatformIO | **PASS** | PlatformIO 6.2.0 compile using `esp32-s3-devkitc-1`; not a confirmed SuperMini board profile or hardware test |
 
-The test run does not validate UVtools conversion, native .goo parsing, mask polarity at the printer, mechanical fit, watertightness, board retention, peel force, or chemistry.
+Relevant reproducible project commands:
 
-### Documentation follow-up run
+```sh
+python -m compileall -q scripts tests
+python -m pytest -q
+python scripts/validate_cad.py
+pio run -d firmware/platformio
+```
 
-[GitHub Actions run 18](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48790203599), commit 72c0bea31a5c53c14fd43109dc44a68afa349bd9, re-runs the same three CI jobs after the OEM tilt-release documentation correction. All three jobs passed: Python tests, OpenSCAD export validation, and PlatformIO compile. This was a documentation-only follow-up to the already-tested implementation commit.
+CI does not run UVtools, generate or parse a `.goo` file, connect to the printer, flash the ESP32, move actuators, expose resin, or validate PCB chemistry.
 
-## Evidence and limitations
+## Current engineering baseline
 
-| Area | Current evidence | Not established |
-|---|---|---|
-| SVG alpha/mask conversion | STATIC-VERIFIED by 31-test CI run including librsvg | Actual KiCad plot configuration, selected resist polarity, physical mirror convention |
-| LCD coordinate mapping | STATIC-VERIFIED by bounded mapping tests | LCD-to-vat physical registration or board-to-image fiducial error |
-| Mechanical datums | DOCUMENTED design contract | Physical vat/LCD/carriage transforms, board-transfer topology, fixture fit |
-| OEM tilt-release | DOCUMENTED feature and observed independent review description | Dimensioned pivot, travel, force, swept envelope, external load rating, PCB peel suitability |
-| CAD | 15/15 configured export modes pass | Mesh manifoldness, assembly, printability, fit, strength, clearance |
-| Firmware | PlatformIO compile passes | Exact board revision, upload, boot/pin electrical states, E-stop, actuators |
-| Printer transport | Local-only preflight | Mars 5 Ultra SDCP protocol, upload, print-start, motion |
-| Exposure file | Raster PNG can be generated by code path/tests | UVtools runtime, .goo validity, printer interpretation |
-| Materials/process | Manufacturer material information is recorded in prior review | Thin-film cure, adhesion, etch resistance, stripping, yield |
-| Vacuum/peel | Candidate components and failure analysis documented | Hold pressure, leak rate, pressure decay, board movement, peel forces and power-loss behavior |
+### Mechanical and optical architecture
 
-No physical Mars 5 Ultra, ESP32-S3, pump, vacuum, resin, FEP, copper, etchant, fixture, or board was tested.
+- The vat-mounted registration/dispense frame and direct-carriage vacuum platen are separate CAD concepts. No measured transform or board-transfer mechanism joins them.
+- The interface contract is `docs/MECHANICAL_OPTICAL_INTERFACE.md`. It defines proposed LCD, image and board coordinate frames, an inferred exposure stack, a candidate A/B/C 3-2-1 board datum, vacuum failure cases and physical metrology requirements.
+- Nominal LCD geometry used by the software is 8520 × 4320 pixels, 153.36 × 77.76 mm and 0.018 mm nominal pixel pitch. These are sampling/nominal geometry, not proven feature resolution or measured board registration.
+- Mars 5 Ultra factory tilt-release exists. The handoff's separate left-hinged cradle is deferred. Characterize factory motion, swept envelope, clearance and load path before proposing any supplemental support. Do not restrain or duplicate the OEM mechanism.
+- The current vat frame and carriage platen are not an assembled station. Do not design mating features until physical datums and fixture ownership are measured and selected.
+- Flipper CAD remains an incomplete concept. No active flipper, servo, or double-sided motion is permitted.
+- Rigid spring/lockout spacers remain unqualified and must not be installed.
 
-## Safety state
+### Firmware and printer controls
 
-- Printer discovery/write/upload/start/motion: disabled; model-specific protocol is not qualified.
-- Pump/vacuum/servo: disabled in canonical firmware; no qualified electrical power design or physical E-stop exists.
-- Archived legacy firmware: unsafe; do not build or flash.
-- Flipper: incomplete / unqualified; do not operate.
-- Rigid spring replacement: unqualified; do not install.
-- Vat-tilt integration: characterize OEM mechanism first; do not restrain or duplicate it.
-- HCl / hydrogen-peroxide etch recipe: rejected; use a commercial etchant and its current SDS.
-- Resin thermal bake, acetone strip, pigment and cure conditions: unqualified; follow the exact manufacturer's current instructions and characterize on sacrificial coupons.
+- Canonical firmware: `firmware/platformio/src/main.cpp`.
+- PlatformIO config: `firmware/platformio/platformio.ini`; board `esp32-s3-devkitc-1` is a provisional compile target only.
+- Keep `MARS5_ENABLE_ACTUATORS=0`. Firmware is network-free and non-actuating.
+- `firmware/archive/resin_and_vac_webui_legacy.ino` is unsafe historical source with an open fallback AP and unauthenticated actuator routes. Never build or flash it.
+- SDCP utility is local-only file metadata preflight. No printer discovery/upload/start/motion is implemented or approved.
+- Do not use a printer idle/status bit or GPIO state as the sole physical Z/UV safety interlock.
+- No exact ESP32-S3 SuperMini board revision, power topology, USB isolation, fuse, actuator driver, or physical normally-closed E-stop has been verified.
 
-## Next safe tasks
+### Image/raster pipeline
 
-1. **OEM vat motion survey:** use approved, non-invasive observation/documentation to identify moving subassemblies, pivot location, travel direction, normal/release states, swept envelope, return behavior and clearance. Do not force, obstruct, modify, or command the mechanism through an unverified protocol.
-2. **Physical metrology:** measure LCD active-area location, vat footprint/slots/rim/FEP plane, carriage posts/springs/heights, hood/cable clearances, and the transforms between LCD, vat, and carriage frames. Record raw values, instrument, uncertainty, date, operator and photographs.
-3. **Choose fixture ownership:** decide whether the board carrier travels with the carriage through dispense/exposure/peel or remains in a separate measured fixture. Define the board's A/B/C 3-2-1 datums and transfer/retention strategy before mating CAD.
-4. **Validate the optical contract:** create a known-good KiCad plot fixture with fiducials and board outline; pin/document the renderer and UVtools CLI; parse and round-trip a golden .goo fixture; inspect output dimensions and pixel polarity. Only then use a sacrificial coupon to establish the physical resist polarity and dose.
-5. **Bench-qualify retention:** measure vacuum pressure, leak rate, board movement and retention through the OEM peel motion using representative coupons and an independent catch. Test loss of pump power, hose/cup leaks, sensor faults and E-stop behavior before enabling actuators.
-6. **Process characterization:** use exact resin manufacturer guidance, controlled gravimetric dispense trials, measured film thickness, exposure-dose matrix, adhesion, commercial-etchant resistance and stripping tests.
-7. **Only after subsystem qualification:** revisit printer synchronization, actuator state machines, double-sided automation, and any supplemental vat support.
+`scripts/kicad_to_mars5_goo.py` now:
+- preserves SVG alpha during rasterization;
+- composites transparency onto a documented white background;
+- uses the software convention white = LCD-on, black = LCD-off;
+- requires physical board width/height;
+- enforces exact raster dimensions at nominal 18 µm/pixel;
+- rejects off-screen placement and dimension mismatch;
+- exposes inversion and X mirroring explicitly;
+- has deterministic tests for alpha, polarity, mirroring, coordinates and bounds.
+
+This is **raster preparation only**. Resist polarity, real KiCad plotting semantics, board-to-LCD fiducial registration, physical orientation and exposure dose remain unqualified.
+
+## Critical new finding: current GOO conversion calls are unsupported
+
+Both `scripts/kicad_to_mars5_goo.py` and `scripts/generate_native_cal_goo.py` currently create a temporary directory containing `0000.png`, then invoke the equivalent of:
+
+```sh
+UVtoolsCmd convert <temporary-slices-directory> goo <output.goo>
+```
+
+This is not a supported conversion path in the UVtools source inspected below:
+
+1. `UVtools.Cmd/Symbols/ConvertCommand.cs` defines `convert` arguments as one existing `input-file`, a target format/type, and an optional output file.
+2. `UVtools.Core/FileFormats/ImageFile.cs` lists PNG among its image extensions, but its `Convert(Type, ...)` implementation throws `NotSupportedException`.
+3. Therefore the current directory-of-PNG invocation cannot be treated as a working `.goo` encoder. Do not rely on it, add a passing mock around it, or report a generated printer file until a runtime test proves a supported path.
+
+The Python CI tests exercise SVG-to-PNG rasterization and coordinate rules only. They do not exercise UVtools conversion.
+
+## UVtools upstream review
+
+The latest upstream release at review time was **UVtools v7.2.1**, published 2026-12-11.
+
+- Release: https://github.com/sn4k3/UVtools/releases/tag/v7.2.1
+- Source tag: `v7.2.1`
+- Tag target commit: `3cd629d1672aa93ef5fe0c2a0a7bd785264ec4e5`
+- Annotated tag object: `5734ec095136df3f95550fc13ac00aa515d7b562`
+- The GitHub API marks the tag as unsigned / unverified. Treat the release asset digest as integrity metadata, not a publisher signature.
+- For the Linux x64 Arch package asset `UVtools_linux-x64_v7.2.1.pkg.tar.zst`, the release API lists SHA-256 `b95e0ac6ce47d160e676445d046d19b1b81d2e76c09a9d0ab060fb4ce4e34a11`. Verify the downloaded file with `sha256sum` before use. No release binary has yet been installed or runtime-tested for this project.
+
+Relevant pinned source:
+- [OperationPCBExposure.cs](https://github.com/sn4k3/UVtools/blob/v7.2.1/UVtools.Core/Operations/OperationPCBExposure.cs)
+- [RunCommand.cs](https://github.com/sn4k3/UVtools/blob/v7.2.1/UVtools.Cmd/Symbols/RunCommand.cs)
+- [ConvertCommand.cs](https://github.com/sn4k3/UVtools/blob/v7.2.1/UVtools.Cmd/Symbols/ConvertCommand.cs)
+- [ImageFile.cs](https://github.com/sn4k3/UVtools/blob/v7.2.1/UVtools.Core/FileFormats/ImageFile.cs)
+- [GooFile.cs](https://github.com/sn4k3/UVtools/blob/v7.2.1/UVtools.Core/FileFormats/GooFile.cs)
+- [GooV5File.cs](https://github.com/sn4k3/UVtools/blob/v7.2.1/UVtools.Core/FileFormats/GooV5File.cs)
+- [Changelog](https://github.com/sn4k3/UVtools/blob/v7.2.1/CHANGELOG.md)
+
+The v7.2.1 changelog contains a fix for millimetre-to-pixel conversion preserving dimensions that land exactly on a pixel, and a PCB-exposure correction preserving physical Gerber track/aperture widths on non-square-pixel printers. Those are directly relevant to this station's pixel mapping. Keep the version pinned for the first integration proof; do not silently float to later releases.
+
+### Native UVtools PCB exposure API
+
+In the inspected v7.2.1 source, `OperationPCBExposure.ValidExtensions` includes:
+
+- Gerber: `.gbr`, `.gtl`, `.gto`, `.gts`, `.gbl`, `.gbo`, `.gbs`, `.gml`, and `.gko`;
+- Excellon: `.drl` and `.xln`.
+
+A `.gko` file is recognized as a board outline. Common file-name suffixes such as `Edge_Cuts`, `Edge-Cuts`, `Edge.Cuts`, `Outline`, and `Profile` are also detected. When using an anchor other than `None` or `MiddleCenter`, validation requires a board outline/profile to preserve physical margins.
+
+The operation exposes properties for:
+- `Files` / `AddFile` / `AddFiles`;
+- `LayerHeight` and `ExposureTime`;
+- `Anchor`, `OffsetX`, `OffsetY`;
+- `FlipVertically` (defaults true to correct Gerber Y-up versus image-row Y-down);
+- `Mirror` (display-mirror transform);
+- `InvertColor` and `InvertArea`;
+- `EnableAntiAliasing`;
+- `MergeFiles`.
+
+The operation uses the currently opened `SlicerFile` as its target and rebuilds its layer content. Treat the source `.goo` as a disposable template; never overwrite the only copy of a reference file.
+
+UVtools' `run` command source accepts operation classes and `.cs`/`.csx` scripts, and has an `-o/--output` option. Its scripting interface provides `ScriptInit`, `ScriptValidate`, and `ScriptExecute`, plus access to `SlicerFile` and `Progress`. A C# script that instantiates `OperationPCBExposure(SlicerFile)` is a promising automation route, but it has **not** been executed yet. Check actual CLI help and run a disposable fixture before adopting a command line.
+
+### GOO seed is an explicit blocker
+
+No validated Mars 5 Ultra `.goo` golden fixture is currently present in this project tree. UVtools v7.2.1 contains both legacy `GooFile` and `GooV5File` implementations; source recognition of a machine name containing "Mars 5 Ultra" is not proof of the correct version/header/parameters for an output file.
+
+First determine how to obtain or build a valid seed:
+- obtain a known-good, non-production Mars 5 Ultra `.goo` fixture with provenance and permission; or
+- use the documented UVtools API/GUI to create a minimal, valid Mars 5 Ultra file and prove it reopens in UVtools.
+
+Record the exact format version, machine name, resolution, display dimensions, display mirroring, layer height, exposure fields, delay/wait settings, lift/retract parameters, and any model-specific fields. Do not fabricate missing machine parameters or infer file-version compatibility from the `HaveTiltingVat` property.
+
+## Ordered next-engineer task list
+
+### Task 1 — establish a valid UVtools seed and runtime
+1. Install UVtools v7.2.1 in an isolated development environment; verify the release asset checksum.
+2. Record `UVtoolsCmd --core-version`, `UVtoolsCmd --help`, `UVtoolsCmd run --help`, and relevant supported format output.
+3. Establish a valid Mars 5 Ultra GOO seed and document where it came from, format version and metadata.
+4. Open/save/reopen the seed with UVtools v7.2.1 without modifying it; record parser output and SHA before/after. Determine expected metadata changes.
+
+### Task 2 — build a deterministic Gerber fixture
+1. Create a small KiCad test board with a rectangular `Edge_Cuts` outline, asymmetric fiducials, copper pads/tracks, deliberate gaps, drill hits and distinctive top/bottom features.
+2. Export Gerber and Excellon using the KiCad CLI; record KiCad version and exact commands/configuration.
+3. Include known feature coordinates and physical dimensions in millimetres. Make the fixture asymmetric so X/Y mirroring, vertical flip and rotation are unambiguous.
+4. Preserve original KiCad project and all raw Gerber/Excellon files as test inputs; do not retain only screenshots or rendered findings.
+
+### Task 3 — execute UVtools PCB Exposure on a disposable seed
+1. Test the operation in UVtools GUI first, or create a reviewed C# script using the v7.2.1 scripting API.
+2. Add board outline and artwork together; set an explicit anchor and measured/declared offsets. Check the operation's `FlipVertically` default and the seed's `DisplayMirror` before applying any mirror. Avoid double-flipping.
+3. Decide whether copper and drill artwork should be separate layers or merged. Set per-file `InvertPolarity` intentionally for Excellon subtraction; test with known drill hits.
+4. Keep polarity, anti-aliasing and all exposure times explicit. Do not infer a chemistry cure polarity from software conventions.
+5. Save to a new output path. Do not add printer upload/start or connect to a live printer.
+
+### Task 4 — validate the generated GOO
+Check all of the following using UVtools reopen/parse and exported layer images:
+- correct GOO format/version and Mars 5 Ultra machine profile;
+- 8520 × 4320 resolution and 153.36 × 77.76 mm display geometry;
+- expected layer count and exact image dimensions;
+- layer pixel features at analytically predicted coordinates;
+- outline, fiducials, pads, traces, clearances and drill subtraction;
+- X/Y transforms, display mirror and vertical flip applied exactly once;
+- black/white values, inversion scope and background exposure;
+- layer height, bottom layer count, bottom exposure, normal exposure, light-off/delay/wait settings and lift/retract fields;
+- reopen/save/reopen success, with any expected metadata differences documented.
+
+Compare the Gerber-generated mask to an independently generated reference raster. The existing SVG renderer is a comparison path, not a truth oracle; resolve differences from source coordinates and aperture definitions.
+
+### Task 5 — automate only after the manual/API path is proven
+1. Replace the unsupported directory-to-`convert` invocations in both Python generators with a tested native operation/script workflow or a separate supported encoder.
+2. Add deterministic regression tests for the exact CLI/API invocation, error handling, output existence, parser reopen and raster comparisons. Mock external calls in fast CI only where genuine runtime installation is not practical.
+3. Add a pinned UVtools CI job only after its Linux runtime, assets, licensing and run time are assessed. CI must use a local fixture and must never contact or control a printer.
+4. Keep `--light-off` non-zero settings disabled until verified through supported native properties or a round-trip test. Never edit undocumented binary offsets.
+
+### Parallel work after optical file generation is understood
+- Continue physical metrology planning for LCD/vat/carriage transforms and factory tilt-release swept envelope.
+- Obtain actual printer measurements before modifying mating CAD.
+- Keep vacuum retention as an isolated bench test with pressure/leak/hold measurements and a passive catch.
+- Resolve board fixture ownership and a 3-2-1 board datum before CAD integration.
+- Retain the non-actuating firmware baseline; identify exact SuperMini board and power architecture before hardware work.
+
+## Evidence and safety limits
+
+- Project maturity remains **experimental / pre-alpha**.
+- No physical Mars 5 Ultra test, vat-motion survey, UV exposure, resin/copper/etch experiment, vacuum retention test, board registration test, ESP32 board upload or actuator bench test has been performed.
+- The 18 µm pitch is nominal sampling geometry, not PCB feature resolution.
+- CAD success does not prove watertightness, fit, strength, clearance or assembly.
+- PlatformIO success is a compile result against a provisional generic ESP32-S3 target.
+- The current SVG mask convention (white = LCD-on, black = LCD-off) is a software contract only, not a qualified process polarity.
+- Keep printer network access and all actuation disabled.
+- Do not install spring-lockout spacers or operate the incomplete flipper.
+- Do not add a second vat hinge/cradle before characterizing the OEM mechanism.
+- Use commercial etchant and its current SDS; do not restore the HCl/hydrogen-peroxide recipe.
+- Resin wash, cure, bake, pigment, etch resistance and strip conditions remain unqualified.
 
 ## Pull request
 
-Draft PR: https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/pull/1  
-Keep the PR in draft until the remaining source review and evidence gaps are resolved. No merge or hardware qualification is implied by CI success.
+PR #1 remains open and draft. Do not merge merely because the source CI passes. Reconcile the current base diff, keep the main branch's `AGENTS.md` authoritative, and request/perform review of the complete diff before removing draft status.
 
 ## Handoff rule
 
-At every subsequent session close, record the branch and exact commit, files changed, exact commands and CI links, evidence level achieved, unresolved risks, and next safe steps. Do not call a software result a physical qualification.
+Every substantial next session must update this file, the refinement plan and verification matrix with exact branch/commit, changes, commands, CI run, evidence level, blockers and the next safe actions. Never equate raster-generation tests, CI, or a GOO parser pass with physical exposure or PCB-process qualification.

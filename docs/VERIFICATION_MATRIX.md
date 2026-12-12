@@ -22,7 +22,9 @@ This document separates source inspection and simulations from bench and printer
 | Active firmware network surface | Canonical firmware contains no Wi-Fi or web server initialization; archived legacy sketch is unsafe and not built | STATIC-VERIFIED (source review) | Verify deployed binary/source identity when hardware is used |
 | Actuator default state | `MARS5_ENABLE_ACTUATORS=0`, compile-time assertion requires 0; safe outputs forced in setup/loop | STATIC-VERIFIED | Electrical bench validation of polarity, reset behavior and downstream power stage |
 | USB / external 5 V isolation | BOM diode claim only; board power path not established | UNKNOWN | Exact board schematic and powered/unpowered back-feed test |
-| KiCad-to-GOO conversion | Alpha-preserving SVG rendering, white=LCD-on / black=LCD-off convention, required board dimensions, bounded placement and optional X mirror/inversion implemented; Python CI run 17 passed | STATIC-VERIFIED (31-test CI run) | Known-good KiCad plot fixture, pinned UVtools version, .goo parser/round-trip, physical polarity/mirror and exposure coupon |
+| SVG-to-raster preparation | Alpha-preserving SVG rendering, white=LCD-on / black=LCD-off convention, required board dimensions, bounded placement and optional X mirror/inversion implemented; 31-test CI run exercises librsvg | STATIC-VERIFIED (raster only) | Known-good KiCad SVG plot, registration/polarity correlation with Gerber output and physical coupon |
+| UVtools Gerber/Excellon PCB Exposure operation | Source-inspected in upstream v7.2.1; accepts Gerber/Excellon and has CLI C# script/operation runner | SOURCE-REVIEWED / NOT RUNTIME-VERIFIED | Validate supported GOO seed and file version, run operation on a disposable seed, verify saved GOO metadata/layers and reopen/round-trip |
+| Current PNG-directory-to-GOO calls | Both Python generators pass a temporary directory to `UVtoolsCmd convert`; v7.2.1 CLI takes a single input file and ImageFile.Convert is unsupported | KNOWN INVALID PATH / DO NOT CLAIM GOO OUTPUT | Replace with native OperationPCBExposure workflow or another supported encoder; add a test that rejects the old invocation |
 | GOO light-off delay | Fixed-offset mutation removed; non-zero values rejected | STATIC-VERIFIED | Supported native file-format/API implementation and golden-file verification |
 | KiCad SVG transparency and LCD placement | Synthetic alpha fixture, polarity inversion, X mirror, pixel-size match, active-area bounds and coordinate placement covered by Python CI run 17; librsvg integration fixture executed | STATIC-VERIFIED (31-test CI run) | Validate actual KiCad plot settings and physical board-to-LCD fiducial registration |
 | Common mechanical / optical datums | Coordinate frames and inferred stack documented; vat-frame and carriage-platen origins remain unrelated assumptions | DOCUMENTED / NOT MEASURED | Measure vat-to-LCD and carriage-to-LCD transforms; select board-transfer topology and verify clearances |
@@ -37,7 +39,9 @@ This document separates source inspection and simulations from bench and printer
 
 ## Automated checks
 
-[GitHub Actions run 17](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48789887603), implementation commit 2b0ef8af34574d7f2fbece1af2612cf871276e4c:
+[Latest branch-head CI run 19](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48790847964) on commit `2077bb66b9cf840e0496e2a52fedf212682c6cce` passed all three jobs. Python: 31 passed; OpenSCAD 2021.01: 15/15; PlatformIO compile: passed for provisional generic ESP32-S3 target.
+
+Earlier implementation run: [CI run 17](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48789887603), implementation commit 2b0ef8af34574d7f2fbece1af2612cf871276e4c:
 
 | Job | Result | Boundary |
 |---|---|---|

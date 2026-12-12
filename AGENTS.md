@@ -135,6 +135,7 @@ Never promote a claim without new evidence. A generated STL is not a fit test. A
 - The KiCad converter's actual plot polarity and SVG background behavior require a known-good KiCad fixture; do not assume the .goo output is correct merely because the script exits successfully.
 - The current scripts reject non-zero light-off delay because the former fixed-offset .goo mutation was not format-verified. Do not reintroduce binary offset writes.
 - Pin and document the UVtools CLI version and verify output with a parser/round-trip fixture before claiming .goo compatibility.
+- Do not pass a directory of PNG slices to `UVtoolsCmd convert` as a GOO-generation path. In inspected UVtools v7.2.1 source, `convert` accepts one existing input file and `ImageFile.Convert` throws `NotSupportedException`. Prefer the native `OperationPCBExposure` Gerber/Excellon operation against a validated Mars 5 Ultra GOO seed, or another source-inspected and runtime-tested encoder path.
 
 ### Printer protocol and network
 

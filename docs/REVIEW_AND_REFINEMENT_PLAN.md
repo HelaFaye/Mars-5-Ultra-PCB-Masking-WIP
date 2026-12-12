@@ -38,7 +38,7 @@ The vat-mounted registration frame and direct-carriage vacuum platen are separat
 1. **Lid grommet geometry repaired.** The original offset collapsed the thin L profile. The revised rounded-square difference produces non-empty output in both export modes under local OpenSCAD 2021.01. Physical acrylic fit remains unverified.
 2. **Lockout spacer pattern corrected in CAD.** The four sleeves now sit at nominal ±55 × ±27 mm post coordinates. Dimensions remain assumptions; the rigid spring replacement remains disabled by default and must not be installed before load-path and tramming review.
 3. **Side enclosure includes disconnected bodies.** Decide whether each body is separately printed/fastened or add an explicit attachment interface. Do not call the STL a complete one-piece assembly until the joining method is explicit.
-4. **Exposure-file conversion is partially hardened.** The scripts use UVtools CLI lookup and input/range checks. Fixed-offset binary `.goo` mutation has been removed; non-zero light-off delay is rejected pending a supported format/API path. Actual UVtools invocation and .goo validity remain unverified.
+4. **Exposure-file generation is not yet functional end-to-end.** SVG raster generation has deterministic tests, but both current generators pass a temporary PNG directory to `UVtoolsCmd convert`. UVtools v7.2.1's CLI accepts a single input file, and `ImageFile.Convert` throws `NotSupportedException`; do not claim or use this as a valid GOO encoder. Replace the conversion stage with UVtools' native `OperationPCBExposure` Gerber/Excellon workflow against a validated Mars 5 Ultra GOO seed, or prove a separate supported encoder path. Fixed-offset binary `.goo` mutation remains removed.
 5. **Calibration coupon has geometry tests.** Tests cover 4/6/8 zones, image size, coupon bounds and invalid Y offsets. Verify all internal feature bounds and exposure polarity during a subsequent metrology pass.
 6. **Firmware was reduced to a non-actuating baseline.** No Wi-Fi, web UI, pump, vacuum or servo actuation is enabled; a compile-time assertion prevents turning actuators on in this revision. A future controller requires exact board identification, physical E-stop, power isolation, driver sizing, fault states, watchdogs, debounce and a reviewable state machine.
 7. **WebUI claims removed.** The PlatformIO implementation does not contain the promised functional WebUI. The legacy sketch is archived; do not describe a working network UI until it is actually implemented and qualified.
@@ -89,7 +89,8 @@ The vat-mounted registration frame and direct-carriage vacuum platen are separat
 - [x] Remove undocumented binary .goo mutation.
 - [x] Add coupon geometry tests.
 - [ ] Establish KiCad plot settings and known-good artwork.
-- [ ] Pin UVtools and renderer versions; parse/round-trip a golden .goo fixture.
+- [ ] Replace unsupported PNG-directory `UVtoolsCmd convert` calls with a runtime-verified native Gerber/Excellon `OperationPCBExposure` workflow or another source-supported encoder.
+- [ ] Pin UVtools and renderer versions; obtain or generate a Mars 5 Ultra-compatible native GOO seed; parse/round-trip a golden .goo fixture.
 - [x] Define the software coordinate convention, alpha-correct SVG mask rasterization, and board-bounded LCD placement tests.
 - [ ] Verify board datum, physical exposure-stack orientation, polarity, mirroring and exposure on a sacrificial coupon.
 - [x] Add a synthetic transparent-SVG fixture for foreground/background contrast.

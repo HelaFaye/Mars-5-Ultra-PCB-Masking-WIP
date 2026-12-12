@@ -14,6 +14,7 @@ The supplied refined archive is the implementation baseline. It is not a validat
 - The vat-mounted registration frame and carriage platen are not a unified assembly; board-transfer datums remain unimplemented. Characterize the Mars 5 Ultra's factory tilt-release before considering any additional vat mechanism.
 - Canonical firmware is a non-actuating, network-free compile baseline. The original firmware is archived and unsafe; do not build or flash it.
 - The SDCP utility is local-only metadata preflight. It does not contact, upload to, start, or monitor a printer.
+- The SVG raster path is unit-tested, but no valid `.goo` output has been demonstrated. The current scripts' folder-to-`UVtoolsCmd convert` invocation is not supported by inspected UVtools v7.2.1; see the progress/handoff for the native Gerber route.
 - Automated tests and GitHub Actions cover Python checks, CAD export generation, and PlatformIO compilation; the exact SuperMini board and physical behavior remain unqualified.
 
 See the [refinement plan](docs/REVIEW_AND_REFINEMENT_PLAN.md), [verification matrix](docs/VERIFICATION_MATRIX.md), and [progress/handoff](docs/PROGRESS_AND_HANDOFF.md).
@@ -37,7 +38,7 @@ See the [refinement plan](docs/REVIEW_AND_REFINEMENT_PLAN.md), [verification mat
 
 ## Tooling
 
-Python scripts use Pillow. Image conversion also expects an SVG renderer (`rsvg-convert`) and a compatible UVtools CLI. CAD validation uses OpenSCAD. Firmware compilation uses PlatformIO. The current generic ESP32-S3 board setting is provisional and must be reconciled with the exact SuperMini board revision before hardware use.
+Python raster tests use Pillow and `rsvg-convert`. UVtools v7.2.1 has been source-reviewed for its native Gerber/Excellon PCB Exposure operation, but runtime installation, `.goo` seed creation, operation scripting and round-trip validation remain outstanding. Do not treat the present PNG-to-GOO invocation as functional. CAD validation uses OpenSCAD. Firmware compilation uses PlatformIO. The current generic ESP32-S3 board setting is provisional and must be reconciled with the exact SuperMini board revision before hardware use.
 
 Record exact tool versions and commands in CI and handoff notes. A tool being available in a developer environment is not evidence that the target hardware works.
 
