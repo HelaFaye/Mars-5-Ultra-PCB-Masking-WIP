@@ -282,3 +282,15 @@ Branch head 1fc4893b240c478895092671e11adc61d1b6971e:
 PlatformIO environment: esp32s3_supermini; board definition: esp32-s3-devkitc-1; compiler size report: 22,864 / 327,680 RAM bytes and 305,169 / 3,342,336 flash bytes. This is a generic compile only; exact SuperMini board revision and physical hardware remain unqualified.
 
 The standalone pump report emitted by CI: rotor axial candidate approximately 0.15–1.10 mm, midpoint 0.625 mm, minimum cover-stop standoff approximately 0.15 mm, and explicit NOT QUALIFIED notice. It does not constitute full 3D assembly or mechanical retention validation.
+
+
+
+## CAD readiness reporting — 2026-12-11
+
+| Validator output | Meaning | Current examples |
+|---|---|---|
+| `PASS` | Structurally valid single-body STL only; not a fit, strength, printability, or installation qualification | Normal one-component exports |
+| `KNOWN-ISSUE` | Expected mesh is watertight but a documented design/assembly defect remains | Flipper yoke/combined export; side-station main enclosure |
+| `NOT-QUALIFIED` | Accepted multi-body export has no assembly or installation qualification; review notice is mandatory | Four independent spring-lockout sleeves, even with explicit CAD opt-in |
+
+The validator rejects unexpected component counts, boundary edges, non-manifold edges, inconsistent shared-edge orientation, and degenerate triangles. A future multi-body export cannot silently receive `PASS`: absent a specific known-issue notice it is reported as `NOT-QUALIFIED`. These STL checks do not detect all possible defects (including self-intersection, dimensional tolerance stack-up, mechanical loading, or print process behavior).

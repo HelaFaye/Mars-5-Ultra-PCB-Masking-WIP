@@ -39,6 +39,11 @@ KNOWN_COMPONENT_NOTICES = {
     ("mars5_side_station_enclosure.scad", 1):
         "UNQUALIFIED ASSEMBLY: pump pod and two internal supports are separate bodies with no verified fastening",
 }
+UNQUALIFIED_MULTI_BODY_NOTICES = {
+    ("mars5_direct_carriage_platen.scad", 2):
+        "EXPLICIT OPT-IN ONLY / NOT FOR INSTALLATION: four independent rigid spring-lockout sleeves; "
+        "dimensions and carriage load-path/tramming compatibility remain unmeasured and unqualified",
+}
 VERTEX_TOLERANCE_MM = 1e-5
 DEGENERATE_CROSS_SQUARED_LIMIT = 1e-24
 
@@ -265,6 +270,55 @@ def topology_defects(stats: MeshStats, expected_components: int) -> list[str]:
     return defects
 
 
+def mesh_readiness_status(
+    filename: str, mode: int, connected_components: int
+) -> tuple[str, str | None]:
+    """Separate mesh integrity from readiness of multi-body exports.
+
+    PASS means only that the export is a structurally valid single-body mesh.
+    It is not a physical fit, strength, printability, or installation approval.
+    """
+    key = (filename, mode)
+    known_issue = KNOWN_COMPONENT_NOTICES.get(key)
+    if known_issue:
+        return "KNOWN-ISSUE", known_issue
+    if connected_components > 1:
+        notice = UNQUALIFIED_MULTI_BODY_NOTICES.get(key)
+        if notice is None:
+            notice = (
+                "UNQUALIFIED MULTI-BODY EXPORT: disconnected bodies require an "
+                "explicit assembly/part-boundary review"
+            )
+        return "NOT-QUALIFIED", notice
+    return "PASS", None
+
+
+def report_mesh(filename: str, mode: int, stats: MeshStats) -> None:
+    """Print one consistent mesh/readiness record for every accepted export."""
+    status, notice = mesh_readiness_status(
+        filename, mode, stats.connected_components
+    )
+    component_detail = ""
+    if stats.connected_components > 1:
+        component_detail = "; component bounds=" + repr([
+            {
+                "triangles": component.triangles,
+                "min": component.bounds_min,
+                "max": component.bounds_max,
+            }
+            for component in stats.components
+        ])
+    print(
+        f"{status} {filename} export_part={mode}: {stats.triangles} triangles; "
+        f"{stats.connected_components} component(s); watertight; "
+        f"orientation conflicts={stats.orientation_conflicts}; "
+        f"bounds min={stats.bounds_min}, max={stats.bounds_max}"
+        f"{component_detail}"
+    )
+    if notice:
+        print(f"  REVIEW REQUIRED: {notice}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--openscad", default=shutil.which("openscad"), help="OpenSCAD executable")
@@ -299,27 +353,7 @@ def main() -> int:
                 if defects:
                     failures.append(f"{filename} export_part={mode}: " + "; ".join(defects))
                     continue
-                component_detail = ""
-                if stats.connected_components > 1:
-                    component_detail = "; component bounds=" + repr([
-                        {
-                            "triangles": component.triangles,
-                            "min": component.bounds_min,
-                            "max": component.bounds_max,
-                        }
-                        for component in stats.components
-                    ])
-                notice = KNOWN_COMPONENT_NOTICES.get((filename, mode))
-                status = "KNOWN-ISSUE" if notice else "PASS"
-                print(
-                    f"{status} {filename} export_part={mode}: {stats.triangles} triangles; "
-                    f"{stats.connected_components} component(s); watertight; "
-                    f"orientation conflicts={stats.orientation_conflicts}; "
-                    f"bounds min={stats.bounds_min}, max={stats.bounds_max}"
-                    f"{component_detail}"
-                )
-                if notice:
-                    print(f"  REVIEW REQUIRED: {notice}")
+                report_mesh(filename, mode, stats)
 
         # Rigid spring-replacement spacers must fail closed by default.
         guarded_source = ROOT / "cad" / "mars5_direct_carriage_platen.scad"
@@ -365,11 +399,7 @@ def main() -> int:
                         + "; ".join(defects)
                     )
                 else:
-                    print(
-                        "PASS mars5_direct_carriage_platen.scad export_part=2 "
-                        f"with explicit opt-in: {stats.triangles} triangles; "
-                        f"{stats.connected_components} watertight spacers"
-                    )
+                    report_mesh(guarded_source.name, 2, stats)
 
         # Every CAD part selector must reject unknown modes rather than silently exporting a default.
         for filename in EXPORTS:

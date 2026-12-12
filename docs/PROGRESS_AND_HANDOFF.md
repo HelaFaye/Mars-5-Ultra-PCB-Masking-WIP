@@ -544,13 +544,14 @@ Static arithmetic review of `cad/nema17_peristaltic_pump.scad` (no geometry modi
 
 ## CAD status labels — avoid false release signal
 
-The STL validator now distinguishes mesh integrity from assembly readiness in its log:
-- Normal single-body, watertight exports report `PASS`.
-- The flipper yoke and combined export report `KNOWN-ISSUE` with an explicit “NOT FOR FABRICATION” notice. Their exported triangles are watertight, but the mounting plate is not connected to the pivot/arm block.
-- The side-station main enclosure reports `KNOWN-ISSUE` / unqualified assembly because the pod and two supports are separate bodies with no verified fastening.
-- The optional four-spacer platen mode remains a separate explicit opt-in and is not promoted to the default export set.
+The STL validator separates mesh integrity from assembly readiness:
+- `PASS` is reserved for a structurally valid single-body export. It is a mesh/topology result only—not physical fit, strength, printability, or installation approval.
+- The flipper yoke and combined export report `KNOWN-ISSUE` with explicit “NOT FOR FABRICATION” notices. Their meshes are individually watertight, but the carriage plate remains disconnected from the pivot/arm block by a 39 mm X gap.
+- The side-station main enclosure reports `KNOWN-ISSUE` / unqualified assembly because the pump pod and two supports are separate bodies with no verified fastening.
+- The four-spacer spring-lockout export is an explicit CAD opt-in and now reports `NOT-QUALIFIED`, not `PASS`: it is four independent sleeves with unmeasured dimensions and no verified carriage load-path/tramming compatibility. The default export remains fail-closed.
+- Any future accepted multi-body export without a specific release note falls back to `NOT-QUALIFIED`; unexpected component counts and mesh defects still fail CI.
 
-This is a reporting distinction only; it does not alter CAD geometry or make CI fail on documented unresolved states.
+This is a reporting and regression-test correction only; it does not alter CAD geometry, authorize installation, or make CI fail on the documented exploratory states.
 
 
 ## Peristaltic pump axial-envelope candidate — 2026-12-11

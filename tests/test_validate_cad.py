@@ -118,3 +118,32 @@ def test_expected_multi_component_exports_are_explicitly_documented():
     assert "KNOWN DEFECT / NOT FOR FABRICATION" in module.KNOWN_COMPONENT_NOTICES[("mars5_carriage_flipper.scad", 1)]
     assert "KNOWN DEFECT / NOT FOR FABRICATION" in module.KNOWN_COMPONENT_NOTICES[("mars5_carriage_flipper.scad", 3)]
     assert "UNQUALIFIED ASSEMBLY" in module.KNOWN_COMPONENT_NOTICES[("mars5_side_station_enclosure.scad", 1)]
+
+
+
+def test_multi_body_readiness_labels_cannot_be_mistaken_for_single_body_pass():
+    known_status, known_notice = module.mesh_readiness_status(
+        "mars5_carriage_flipper.scad", 1, 2
+    )
+    assert known_status == "KNOWN-ISSUE"
+    assert "NOT FOR FABRICATION" in known_notice
+
+    lockout_status, lockout_notice = module.mesh_readiness_status(
+        "mars5_direct_carriage_platen.scad", 2, 4
+    )
+    assert lockout_status == "NOT-QUALIFIED"
+    assert "NOT FOR INSTALLATION" in lockout_notice
+    assert "four independent" in lockout_notice
+
+    # Future expected multi-body exports must not silently fall back to PASS.
+    unlisted_status, unlisted_notice = module.mesh_readiness_status(
+        "future-assembly.scad", 1, 2
+    )
+    assert unlisted_status == "NOT-QUALIFIED"
+    assert "disconnected bodies" in unlisted_notice
+
+    single_body_status, single_body_notice = module.mesh_readiness_status(
+        "mars5_direct_carriage_platen.scad", 1, 1
+    )
+    assert single_body_status == "PASS"
+    assert single_body_notice is None
