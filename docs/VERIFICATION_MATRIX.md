@@ -183,3 +183,6 @@ No code from these prior-art repositories has been copied into the project in th
 
 
 | .gbrjob symlink escape | REGRESSION TEST ADDED | Resolves project-relative symlinks and rejects a target outside the manifest directory |
+
+
+| Disconnected-body diagnostics | REGRESSION TEST ADDED | STL report includes triangle count and min/max bounds per component, sorted deterministically; helps diagnose detached CAD islands without changing geometry |

@@ -47,6 +47,11 @@ def test_two_closed_tetrahedra_are_counted_as_two_components(tmp_path):
     write_binary_stl(path, tetrahedron() + tetrahedron((3.0, 0.0, 0.0)))
     stats = module.analyze_stl(path)
     assert stats.connected_components == 2
+    assert [component.triangles for component in stats.components] == [4, 4]
+    assert stats.components[0].bounds_min == (0.0, 0.0, 0.0)
+    assert stats.components[0].bounds_max == (1.0, 1.0, 1.0)
+    assert stats.components[1].bounds_min == (3.0, 0.0, 0.0)
+    assert stats.components[1].bounds_max == (4.0, 1.0, 1.0)
     assert stats.boundary_edges == 0
     assert stats.nonmanifold_edges == 0
     assert stats.degenerate_triangles == 0

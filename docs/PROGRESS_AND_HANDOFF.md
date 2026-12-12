@@ -460,3 +460,8 @@ Source review of pinned UVtools v7.2.1 `OperationPCBExposure`, `GerberFormat`, a
 ### Path containment regression — symlink escape
 
 Added a .gbrjob security test where a project-relative layer path is a symlink to a file outside the job directory. The wrapper resolves symlinks and rejects the escaped target before checking the file extension or passing it to UVtools.
+
+
+### CAD disconnected-body diagnostics
+
+The STL analyser now records the triangle count and 3D bounds of each connected component, not only the total component count. CI logs will identify the specific spatial extents of detached bodies in the flipper and side-station enclosure. The synthetic two-tetrahedron fixture verifies stable component ordering and each component's individual bounds.

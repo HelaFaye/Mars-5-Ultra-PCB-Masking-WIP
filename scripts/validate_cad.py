@@ -35,6 +35,12 @@ VERTEX_TOLERANCE_MM = 1e-5
 DEGENERATE_CROSS_SQUARED_LIMIT = 1e-24
 
 
+class ComponentStats(NamedTuple):
+    triangles: int
+    bounds_min: tuple[float, float, float]
+    bounds_max: tuple[float, float, float]
+
+
 class MeshStats(NamedTuple):
     triangles: int
     connected_components: int
@@ -43,6 +49,7 @@ class MeshStats(NamedTuple):
     degenerate_triangles: int
     bounds_min: tuple[float, float, float]
     bounds_max: tuple[float, float, float]
+    components: tuple[ComponentStats, ...]
 
 
 def _read_stl_triangles(path: Path) -> list[tuple[tuple[float, float, float], ...]]:
@@ -172,17 +179,49 @@ def analyze_stl(path: Path) -> MeshStats:
             else:
                 union(triangle_index, previous_face)
 
-    components = len({find(index) for index in range(len(triangles))})
+    grouped_triangles = defaultdict(list)
+    for index, triangle in enumerate(triangles):
+        grouped_triangles[find(index)].append(triangle)
+
+    component_stats = []
+    for component_triangles in grouped_triangles.values():
+        component_vertices = [
+            vertex
+            for triangle in component_triangles
+            for vertex in triangle
+        ]
+        component_min = tuple(
+            min(vertex[axis] for vertex in component_vertices)
+            for axis in range(3)
+        )
+        component_max = tuple(
+            max(vertex[axis] for vertex in component_vertices)
+            for axis in range(3)
+        )
+        component_stats.append(
+            ComponentStats(
+                triangles=len(component_triangles),
+                bounds_min=component_min,
+                bounds_max=component_max,
+            )
+        )
+    component_stats.sort(key=lambda component: (
+        component.bounds_min,
+        component.bounds_max,
+        component.triangles,
+    ))
+
     boundary_edges = sum(count == 1 for count in edge_counts.values())
     nonmanifold_edges = sum(count > 2 for count in edge_counts.values())
     return MeshStats(
         triangles=len(triangles),
-        connected_components=components,
+        connected_components=len(component_stats),
         boundary_edges=boundary_edges,
         nonmanifold_edges=nonmanifold_edges,
         degenerate_triangles=degenerate,
         bounds_min=bounds_min,
         bounds_max=bounds_max,
+        components=tuple(component_stats),
     )
 
 
@@ -240,10 +279,21 @@ def main() -> int:
                 if defects:
                     failures.append(f"{filename} export_part={mode}: " + "; ".join(defects))
                     continue
+                component_detail = ""
+                if stats.connected_components > 1:
+                    component_detail = "; component bounds=" + repr([
+                        {
+                            "triangles": component.triangles,
+                            "min": component.bounds_min,
+                            "max": component.bounds_max,
+                        }
+                        for component in stats.components
+                    ])
                 print(
                     f"PASS {filename} export_part={mode}: {stats.triangles} triangles; "
                     f"{stats.connected_components} component(s); watertight; "
                     f"bounds min={stats.bounds_min}, max={stats.bounds_max}"
+                    f"{component_detail}"
                 )
 
         # Rigid spring-replacement spacers must fail closed by default.
