@@ -211,7 +211,7 @@ Record the exact format version, machine name, resolution, display dimensions, d
 2. Record `UVtoolsCmd --core-version`, `UVtoolsCmd --help`, `UVtoolsCmd run --help`, and relevant supported format output. Confirm the `PCBExposure` operation name and repeated `-p FileArray=...` syntax.
 3. First seek the manufacturer-supplied `printing test` `.goo` on the original USB; preserve the original and record SHA-256/provenance. If unavailable, obtain a known-good non-production Mars 5 Ultra seed with provenance and permission, or investigate a reproducible slicer-generated seed.
 4. Open/save/reopen the seed with UVtools v7.2.1 without modifying it; record parser output and SHA before/after. Determine expected metadata changes.
-5. Run the `PCBExposure` operation on a disposable copy using the `FileArray` command shape above. Verify output parser reopen and layer images. Test Excellon polarity separately; `FileArray` creates entries with `InvertPolarity=false`.
+5. Run the `PCBExposure` operation on a disposable copy using the `FileArray` command shape above. Verify output parser reopen and inspect the merged Gerber/Excellon mask. `MergeFiles=true` is mandatory for drill subtraction in the wrapper; verify known drill hits and final resist polarity on an independently reviewed sacrificial coupon.
 
 ### Task 2 — build a deterministic Gerber fixture
 1. Create a small KiCad test board with a rectangular `Edge_Cuts` outline, asymmetric fiducials, copper pads/tracks, deliberate gaps, drill hits and distinctive top/bottom features.
@@ -220,9 +220,9 @@ Record the exact format version, machine name, resolution, display dimensions, d
 4. Preserve original KiCad project and all raw Gerber/Excellon files as test inputs; do not retain only screenshots or rendered findings.
 
 ### Task 3 — execute UVtools PCB Exposure on a disposable seed
-1. Prefer the source-supported `UVtoolsCmd run <seed> PCBExposure -p FileArray=...` route for ordinary file lists. Use the GUI or a reviewed `.csx` script when per-file settings such as Excellon `InvertPolarity` are required.
+1. Prefer the source-supported `UVtoolsCmd run <seed> PCBExposure -p FileArray=...` route. The wrapper rejects unsupported negative FilePolarity rather than assuming per-file polarity overrides. Supply Excellon separately and use the enforced merged-raster operation.
 2. Add board outline and artwork together; set an explicit anchor and measured/declared offsets. Check the operation's `FlipVertically` default and the seed's `DisplayMirror` before applying any mirror. Avoid double-flipping.
-3. Decide whether copper and drill artwork should be separate layers or merged. Set per-file `InvertPolarity` intentionally for Excellon subtraction; test with known drill hits.
+3. Use `MergeFiles=true` whenever Excellon is supplied: UVtools draws drill holes as black subtractive geometry after artwork in the shared mask. Verify known drill hits in the generated layer image; final resist cure polarity remains an independent physical coupon check.
 4. Keep polarity, anti-aliasing and all exposure times explicit. Do not infer a chemistry cure polarity from software conventions.
 5. Save to a new output path. Do not add printer upload/start or connect to a live printer.
 
@@ -573,3 +573,14 @@ The pump audit additionally reports the nominal radial clearance around the Ø15
 
 
 The candidate axial fit window is 0.15–1.10 mm. A cover stop at the unmodified z=0 open-face plane would allow the rotor to travel below the lower bound; this risks partial loss of bearing/channel axial coverage. The candidate would require at least 0.15 mm cover standoff or a different positive axial locator. This is a derived requirement for the hypothesis, not a designed part.
+
+
+### Verified implementation baseline — 2026-12-12
+
+At branch head 1fc4893b240c478895092671e11adc61d1b6971e, hosted push and PR CI both passed:
+- 65 Python tests;
+- OpenSCAD 2021.01 export/topology validation, with unresolved multi-body CAD components explicitly shown as KNOWN-ISSUE;
+- PlatformIO build for esp32s3_supermini using the provisional esp32-s3-devkitc-1 board definition (compile only, not hardware qualification).
+- The standalone pump axial-envelope report runs after pytest and prints the candidate interval, minimum stop standoff, radial clearances and NOT QUALIFIED label.
+
+PR #1 remains open and draft. Keep the GOO seed runtime-validation gate, pump assembly gate, flipper/enclosure repair gates and exact board-revision identification open.

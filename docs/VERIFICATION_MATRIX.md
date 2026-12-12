@@ -38,7 +38,7 @@ The vat-mounted registration frame and direct-carriage vacuum platen are separat
 1. **Lid grommet geometry repaired.** The original offset collapsed the thin L profile. The revised rounded-square difference produces non-empty output in both export modes under local OpenSCAD 2021.01. Physical acrylic fit remains unverified.
 2. **Lockout spacer export safety-gated.** The four sleeves sit at nominal ±55 × ±27 mm post coordinates, but `spring_lockout` was previously unused and the generic fallback exported these spacers. The CAD now asserts unless `spring_lockout=true` is explicitly supplied and rejects unknown export modes. CI checks default rejection and explicit render. Dimensions remain assumptions; the rigid spring replacement must not be installed before measured load-path, spring, and tramming review.
 3. **Side enclosure includes disconnected bodies.** Decide whether each body is separately printed/fastened or add an explicit attachment interface. Do not call the STL a complete one-piece assembly until the joining method is explicit.
-4. **Exposure-file generation is not yet runtime-qualified.** The SVG and calibration scripts now generate PNG reference rasters only; they do not attempt unsupported PNG-directory conversion. The new `scripts/gerber_to_mars5_goo.py` constructs the source-reviewed native route `UVtoolsCmd run <Mars-5-Ultra-seed.goo> PCBExposure -p FileArray=<outline.gko> -p FileArray=<artwork.gbr> ... -o <output.goo>`. The repeated-property route is confirmed by UVtools v7.2.1 `RunCommand`, `ReflectionPropertyValue`, and `OperationPCBExposure.FileArray` source and by the maintainer's [UVtools issue #1127](https://github.com/sn4k3/UVtools/issues/1127). The wrapper has structural tests but remains **not runtime-verified**. `FileArray` creates `PCBExposureFile` entries with `InvertPolarity=false`, so per-file Excellon polarity still needs an explicit test and possibly a reviewed script/GUI path. Obtain the manufacturer-supplied `printing test` `.goo` from the included USB, record its provenance and SHA-256, and use only a disposable copy for parser/round-trip and operation testing. The [ELEGOO first-print guide](https://wiki.elegoo.com/en/mars/startprinting) references the USB file but does not host the binary. Fixed-offset binary `.goo` mutation remains removed.
+4. **Exposure-file generation is not yet runtime-qualified.** The SVG and calibration scripts now generate PNG reference rasters only; they do not attempt unsupported PNG-directory conversion. The new `scripts/gerber_to_mars5_goo.py` constructs the source-reviewed native route `UVtoolsCmd run <Mars-5-Ultra-seed.goo> PCBExposure -p FileArray=<outline.gko> -p FileArray=<artwork.gbr> ... -o <output.goo>`. The repeated-property route is confirmed by UVtools v7.2.1 `RunCommand`, `ReflectionPropertyValue`, and `OperationPCBExposure.FileArray` source and by the maintainer's [UVtools issue #1127](https://github.com/sn4k3/UVtools/issues/1127). The wrapper has structural tests but remains **not runtime-verified**. Because `FileArray` creates `PCBExposureFile` entries with `InvertPolarity=false`, the wrapper rejects negative-polarity X2/job artwork and requires `MergeFiles=true` for Excellon, which is drawn as black subtractive geometry after the Gerbers. The generated drill overlay and effective resist-cure polarity still need inspection using a valid seed and sacrificial coupon. Obtain the manufacturer-supplied `printing test` `.goo` from the included USB, record its provenance and SHA-256, and use only a disposable copy for parser/round-trip and operation testing. The [ELEGOO first-print guide](https://wiki.elegoo.com/en/mars/startprinting) references the USB file but does not host the binary. Fixed-offset binary `.goo` mutation remains removed.
 5. **Calibration coupon has geometry tests.** Tests cover 4/6/8 zones, image size, coupon bounds and invalid Y offsets. Verify all internal feature bounds and exposure polarity during a subsequent metrology pass.
 6. **Firmware was reduced to a non-actuating baseline.** No Wi-Fi, web UI, pump, vacuum or servo actuation is enabled; a compile-time assertion prevents turning actuators on in this revision. A future controller requires exact board identification, physical E-stop, power isolation, driver sizing, fault states, watchdogs, debounce and a reviewable state machine.
 7. **WebUI claims removed.** The PlatformIO implementation does not contain the promised functional WebUI. The legacy sketch is archived; do not describe a working network UI until it is actually implemented and qualified.
@@ -81,7 +81,7 @@ The vat-mounted registration frame and direct-carriage vacuum platen are separat
 - [ ] Select one board-support topology and define the datum/transfer interface between the vat-mounted frame and carriage platen.
 - [ ] Inspect and characterize the Mars 5 Ultra OEM tilt-release motion and full swept envelope before designing additional vat hardware.
 - [ ] Only consider a supplemental external cradle if the OEM mechanism is inadequate and the design preserves factory movement, load path, containment and recovery.
-- [ ] Add connected-component and true mesh/watertightness validation.
+- [x] Add connected-component, per-component bounds, edge-manifold, winding and degenerate-facet validation; retain the flipper and enclosure as explicit KNOWN-ISSUE states.
 
 ### Milestone C — process image pipeline
 
@@ -89,7 +89,7 @@ The vat-mounted registration frame and direct-carriage vacuum platen are separat
 - [x] Remove undocumented binary .goo mutation.
 - [x] Add coupon geometry tests.
 - [ ] Establish KiCad plot settings and known-good artwork.
-- [ ] Runtime-verify `scripts/gerber_to_mars5_goo.py` against a validated Mars 5 Ultra seed using the native `UVtoolsCmd run <seed> PCBExposure -p FileArray=...` operation; validate per-file Excellon polarity separately. The SVG and calibration scripts now emit PNG reference rasters only, not `.goo` files.
+- [ ] Runtime-verify `scripts/gerber_to_mars5_goo.py` against a validated Mars 5 Ultra seed using the native `UVtoolsCmd run <seed> PCBExposure -p FileArray=...` operation; inspect the merged Excellon drill overlay against known drill hits and qualify effective resist-cure polarity on a sacrificial coupon. The SVG and calibration scripts emit PNG reference rasters only, not `.goo` files.
 - [ ] Pin UVtools and renderer versions; obtain or generate a Mars 5 Ultra-compatible native GOO seed; parse/round-trip a golden .goo fixture.
 - [x] Define the software coordinate convention, alpha-correct SVG mask rasterization, and board-bounded LCD placement tests.
 - [ ] Verify board datum, physical exposure-stack orientation, polarity, mirroring and exposure on a sacrificial coupon.
@@ -268,3 +268,17 @@ The current stator, rotor and cover are independent exports with no documented a
 
 
 | Minimum cover-stop standoff | REGRESSION TEST ADDED | Confirms the source-derived 0.15 mm lower-bound requirement; still not a designed/qualified locator |
+
+
+## Current hosted verification — 2026-12-12
+
+Branch head 1fc4893b240c478895092671e11adc61d1b6971e:
+
+| Workflow | Python | OpenSCAD | PlatformIO |
+|---|---|---|---|
+| Push [48919326937](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48919326937) | PASS — 65 | PASS — export/topology checks | PASS — 92.72 s |
+| PR [48919330898](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48919330898) | PASS — 65 | PASS — export/topology checks | PASS — 91.23 s |
+
+PlatformIO environment: esp32s3_supermini; board definition: esp32-s3-devkitc-1; compiler size report: 22,864 / 327,680 RAM bytes and 305,169 / 3,342,336 flash bytes. This is a generic compile only; exact SuperMini board revision and physical hardware remain unqualified.
+
+The standalone pump report emitted by CI: rotor axial candidate approximately 0.15–1.10 mm, midpoint 0.625 mm, minimum cover-stop standoff approximately 0.15 mm, and explicit NOT QUALIFIED notice. It does not constitute full 3D assembly or mechanical retention validation.

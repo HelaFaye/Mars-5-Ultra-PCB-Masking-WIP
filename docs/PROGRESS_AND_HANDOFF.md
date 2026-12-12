@@ -211,7 +211,7 @@ Record the exact format version, machine name, resolution, display dimensions, d
 2. Record `UVtoolsCmd --core-version`, `UVtoolsCmd --help`, `UVtoolsCmd run --help`, and relevant supported format output. Confirm the `PCBExposure` operation name and repeated `-p FileArray=...` syntax.
 3. First seek the manufacturer-supplied `printing test` `.goo` on the original USB; preserve the original and record SHA-256/provenance. If unavailable, obtain a known-good non-production Mars 5 Ultra seed with provenance and permission, or investigate a reproducible slicer-generated seed.
 4. Open/save/reopen the seed with UVtools v7.2.1 without modifying it; record parser output and SHA before/after. Determine expected metadata changes.
-5. Run the `PCBExposure` operation on a disposable copy using the `FileArray` command shape above. Verify output parser reopen and layer images. Test Excellon polarity separately; `FileArray` creates entries with `InvertPolarity=false`.
+5. Run the `PCBExposure` operation on a disposable copy using the `FileArray` command shape above. Verify output parser reopen and inspect the merged artwork/drill raster. The wrapper requires `MergeFiles=true` whenever Excellon is supplied, because UVtools draws drills as black subtractive geometry after the Gerber artwork. Verify known drill hits in the rendered image and then confirm effective resist-cure polarity on a sacrificial coupon; the source-level raster convention alone is not a chemistry qualification.
 
 ### Task 2 — build a deterministic Gerber fixture
 1. Create a small KiCad test board with a rectangular `Edge_Cuts` outline, asymmetric fiducials, copper pads/tracks, deliberate gaps, drill hits and distinctive top/bottom features.
@@ -220,9 +220,9 @@ Record the exact format version, machine name, resolution, display dimensions, d
 4. Preserve original KiCad project and all raw Gerber/Excellon files as test inputs; do not retain only screenshots or rendered findings.
 
 ### Task 3 — execute UVtools PCB Exposure on a disposable seed
-1. Prefer the source-supported `UVtoolsCmd run <seed> PCBExposure -p FileArray=...` route for ordinary file lists. Use the GUI or a reviewed `.csx` script when per-file settings such as Excellon `InvertPolarity` are required.
+1. Prefer the source-supported `UVtoolsCmd run <seed> PCBExposure -p FileArray=...` route for ordinary file lists. The current wrapper rejects unsupported negative Gerber X2/job polarity rather than assuming a per-file override. Excellon drill files are supplied separately and composed through the mandatory merged-raster path.
 2. Add board outline and artwork together; set an explicit anchor and measured/declared offsets. Check the operation's `FlipVertically` default and the seed's `DisplayMirror` before applying any mirror. Avoid double-flipping.
-3. Decide whether copper and drill artwork should be separate layers or merged. Set per-file `InvertPolarity` intentionally for Excellon subtraction; test with known drill hits.
+3. The current wrapper enforces `MergeFiles=true` whenever Excellon is supplied: UVtools draws black drill geometry after Gerber artwork in the shared mask. Verify the known drill hits in the generated raster; the separate drill-only layer path is not suitable for subtraction. Final resist polarity remains a separate physical coupon gate.
 4. Keep polarity, anti-aliasing and all exposure times explicit. Do not infer a chemistry cure polarity from software conventions.
 5. Save to a new output path. Do not add printer upload/start or connect to a live printer.
 
@@ -241,7 +241,7 @@ Check all of the following using UVtools reopen/parse and exported layer images:
 Compare the Gerber-generated mask to an independently generated reference raster. The existing SVG renderer is a comparison path, not a truth oracle; resolve differences from source coordinates and aperture definitions.
 
 ### Task 5 — automate only after the manual/API path is proven
-1. Replace the unsupported directory-to-`convert` invocations in both Python generators with the runtime-tested `UVtoolsCmd run ... PCBExposure -p FileArray=...` workflow; use a script only where per-file configuration is needed.
+1. The unsupported directory-to-`convert` invocations in both Python generators have been removed; those scripts emit PNG reference rasters only. The source-reviewed native UVtools wrapper and its structural tests are in place, but actual invocation, seed round-trip and rendered image validation remain blocked by the missing Mars 5 Ultra `.goo` seed.
 2. Add deterministic regression tests for the exact CLI/API invocation, error handling, output existence, parser reopen and raster comparisons. Mock external calls in fast CI only where genuine runtime installation is not practical.
 3. Add a pinned UVtools CI job only after its Linux runtime, assets, licensing and run time are assessed. CI must use a local fixture and must never contact or control a printer.
 4. Keep `--light-off` non-zero settings disabled until verified through supported native properties or a round-trip test. Never edit undocumented binary offsets.
@@ -398,7 +398,7 @@ Added deterministic tests using the preserved Qwicktrace Exposure-control exampl
 - Tests assert the real Gerber X2 `TF.FileFunction` metadata (Top/Bottom Copper, Soldermask, Legend and Profile) and Excellon drill header survive the archive.
 - Tests verify the wrapper emits one repeated `FileArray` per selected layer, preserves the seed bytes, and does not create an output itself.
 - The `.gbrjob` file is explicitly excluded from `FileArray` because it is board-job metadata, not a supported image/drill input extension.
-- This is a path/metadata/command-construction regression only. UVtools v7.2.1 is not invoked, no GOO seed is available, and actual Gerber geometry interpretation, Excellon polarity and GOO encoding remain blocked by the manufacturer seed requirement.
+- This is a path/metadata/command-construction regression only. UVtools v7.2.1 is not invoked and no GOO seed is available; actual Gerber parsing/rendering, drill-hole overlay in a generated GOO, output encoding, and effective resist-cure polarity remain blocked by the manufacturer seed requirement.
 
 
 ## CAD mesh-topology validation — 2026-12-11
@@ -443,7 +443,7 @@ Updated design:
 - A job manifest now requires one or more explicit `--job-file-function 'Copper,L1,Top'` arguments; repeat the option to request additional exact FileFunction values.
 - Only requested function entries are added as artwork. `Profile` entries are automatically included as board outline, and UVtools must recognize their filename/extension as an outline.
 - Selected entries declaring a negative/non-positive `FilePolarity` are rejected because the wrapper cannot map that metadata to UVtools' per-file polarity property.
-- Unselected solder-mask, paste and legend artwork is excluded by default. Excellon remains a separately supplied positional input and retains the explicit warning about drill polarity.
+- Unselected solder-mask, paste and legend artwork is excluded by default. Excellon remains a separately supplied positional input and requires merged raster composition; generated drill-hole placement/polarity still requires image inspection against known hits.
 - Added tests for explicit copper selection, automatic profile inclusion, negative layer exclusion, unknown selection, and negative-polarity rejection.
 
 
@@ -602,3 +602,28 @@ The calculated 0.15–1.10 mm rotor-position window has a practical assembly imp
 ### Pump axial-stop bound is directly tested
 
 Added an explicit tolerance-based assertion that `minimum_cover_stop_standoff_mm` is 0.15 mm for the current source parameter set. CI's standalone audit step also prints this value and the `NOT QUALIFIED` banner, so the candidate doesn't silently become a recommended assembly.
+
+
+## Verified branch milestone — 2026-12-12
+
+**Branch:** review/engineering-baseline
+**Head at verification:** 1fc4893b240c478895092671e11adc61d1b6971e
+**PR:** #1, open, draft; mergeable at last GitHub status check.
+**CI push:** https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48919326937 — all three jobs passed.
+**CI PR:** https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/48919330898 — all three jobs passed.
+
+### Results on this exact head
+
+- Python: **65 passed**. The suite covers the archived Qwicktrace Gerber X2/Excellon fixture, .gbrjob selection and path-security rules, one-side-per-output guard, negative polarity rejection, merged-drill requirement, CAD STL parsing/topology and pump-audit source arithmetic.
+- OpenSCAD 2021.01: **passed**. All configured export modes passed structural mesh checks or were explicitly classified as KNOWN-ISSUE; invalid selectors rejected; the optional platen lockout remained rejected by default and passed only under explicit opt-in.
+- PlatformIO: **passed** for environment esp32s3_supermini using board=esp32-s3-devkitc-1. Build reported 22,864 / 327,680 bytes RAM (7.0%) and 305,169 / 3,342,336 bytes flash (9.1%). This is a compile result only—not a hardware upload, and not confirmation of the exact SuperMini PCB revision.
+- Pump audit CLI ran after pytest. It reported a candidate stator-inverted rotor Z window of approximately **0.15–1.10 mm**, midpoint **0.625 mm**, minimum cover-stop standoff **0.15 mm**, stator-bore/hub radial clearance **4.1 mm**, cover-aperture/hub clearance **1.5 mm**, and potential arm/cover radial overlap **12.5 mm**. It ends with [NOT QUALIFIED]. This is parameter arithmetic, not a complete 3D collision test or a released pump assembly.
+- CAD output continues to report the flipper yoke/combined export and side-station enclosure main export as KNOWN-ISSUE: the flipper mounting plate remains disconnected from the pivot block; the enclosure contains separate pod/support bodies without a verified fastening scheme.
+
+### Current blockers and boundaries
+
+- The original Mars 5 Ultra USB printing test .goo seed has not been supplied. No UVtools command has been executed; no generated GOO, parser round-trip, or layer image is verified.
+- The merged Excellon rule is source-reviewed and wrapper-enforced, but actual drill-hole rendering must still be inspected with the seed and known-hit fixture. Effective resist-cure polarity needs a sacrificial coupon.
+- The pump offset is only a bounded assembly hypothesis. It omits a positive axial locator, verified cover retention, actual motor shaft projection, actual bearing/tube product dimensions and tolerances, full 3D interference, torque, flow, fatigue and fluid compatibility. Do not print or drive the candidate.
+- No printer, vat, carriage, UV, pump, vacuum, motor or servo operation was performed.
+- AGENTS.md remains byte-for-byte identical to main. Keep PR #1 draft; do not merge/rebase.
