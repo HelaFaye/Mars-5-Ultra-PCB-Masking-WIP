@@ -1,5 +1,6 @@
 from __future__ import annotations
 import importlib.util
+import math
 import sys
 from pathlib import Path
 
@@ -19,8 +20,8 @@ def test_committed_constraint_manifest_is_structurally_valid():
 def test_published_lcd_area_is_derived_from_pixel_count_and_pitch():
     model = module.load_model()
     lcd = model["manufacturer_parameters"]["lcd"]
-    assert lcd["resolution_px"]["x"] * lcd["nominal_pixel_pitch_mm"]["x"] == 153.36
-    assert lcd["resolution_px"]["y"] * lcd["nominal_pixel_pitch_mm"]["y"] == 77.76
+    assert math.isclose(lcd["resolution_px"]["x"] * lcd["nominal_pixel_pitch_mm"]["x"], 153.36, rel_tol=0.0, abs_tol=1e-9)
+    assert math.isclose(lcd["resolution_px"]["y"] * lcd["nominal_pixel_pitch_mm"]["y"], 77.76, rel_tol=0.0, abs_tol=1e-9)
     assert lcd["nominal_active_area_mm"] == {"x": 153.36, "y": 77.76}
 
 

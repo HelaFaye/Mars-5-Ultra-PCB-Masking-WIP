@@ -689,3 +689,13 @@ Important service/warranty boundary: the V4 manual warns against user disassembl
 The manifest audit checks source data consistency, not physical fit. The check-fit-inputs command exits 2 while transforms, OEM geometry or motion data are missing. A completed input manifest will still not calculate interference because the collision solver is explicitly NOT_IMPLEMENTED. The three OpenSCAD exports are separate local-coordinate reference markers. No printer-relative transform is inferred from their matching dimensions.
 
 No physical measurement, printer disassembly, motion, UV exposure, pump/vacuum actuation or fabrication was performed. Functional CAD values remain ASSUMPTION; all required fit gates remain blocked.
+
+
+### First hosted CI result for constraint-reference skeleton — 2026-12-12
+
+Implementation commit: 72c3397b76070b4101f899d985207ebe16c3b300
+
+- OpenSCAD export validation passed. The new external-envelope, nominal LCD-area and build-volume exports were each one connected watertight component and printed with REFERENCE-ONLY status. Their bounds were (0,0,0)–(260,268,451.5), (-76.68,-38.88,0)–(76.68,38.88,0.6), and (-76.68,-38.88,0)–(76.68,38.88,165) mm respectively.
+- Python compileall passed. Pytest reported 75 tests total: 74 passed, one failed because the new LCD derived-area test compared a binary floating-point product with an exact decimal literal. The production manifest validator already uses tolerance-based arithmetic. The regression now uses math.isclose with zero relative tolerance and 1e-9 mm absolute tolerance. This is a test-only correction; no published values or validator tolerance was weakened.
+- PlatformIO was still running at the time this note was written. Recheck hosted job before reporting final run status.
+- No PR merge, printer operation, physical measurement, geometry fitting or fabrication was performed.
