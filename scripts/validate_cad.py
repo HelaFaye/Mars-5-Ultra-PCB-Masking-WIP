@@ -13,6 +13,10 @@ from pathlib import Path
 from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
+PREVIEW_EXPORTS = {
+    "mars5_pcb_carrier_cassette.scad": 0,
+}
+
 EXPORTS = {
     "mars5_ultra_pcb_jig.scad": (0, 1, 2),
     "mars5_direct_carriage_platen.scad": (1,),
@@ -373,6 +377,29 @@ def main() -> int:
                     failures.append(f"{filename} export_part={mode}: " + "; ".join(defects))
                     continue
                 report_mesh(filename, mode, stats)
+
+        # Assembly previews are compiled for syntax/geometry coverage but are
+        # never treated as fabrication exports or given topology approval.
+        for filename, mode in PREVIEW_EXPORTS.items():
+            source = ROOT / "cad" / filename
+            output = temp / f"{source.stem}-preview.stl"
+            command = [args.openscad, "-D", f"export_part={mode}", "-o", str(output), str(source)]
+            result = subprocess.run(command, text=True, capture_output=True)
+            if result.returncode != 0:
+                failures.append(
+                    f"{filename} preview export_part={mode}: OpenSCAD exited {result.returncode}\\n{result.stderr}"
+                )
+                continue
+            try:
+                stats = analyze_stl(output)
+            except (OSError, ValueError) as exc:
+                failures.append(f"{filename} preview export_part={mode}: {exc}\\n{result.stderr}")
+                continue
+            print(
+                f"PREVIEW-ONLY {filename} export_part={mode}: {stats.triangles} triangles; "
+                f"{stats.connected_components} mesh component(s); no topology/fabrication approval; "
+                f"bounds min={stats.bounds_min}, max={stats.bounds_max}"
+            )
 
         # Rigid spring-replacement spacers must fail closed by default.
         guarded_source = ROOT / "cad" / "mars5_direct_carriage_platen.scad"

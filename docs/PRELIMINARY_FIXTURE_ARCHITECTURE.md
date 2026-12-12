@@ -251,6 +251,6 @@ openscad -D export_part=1 -o carrier-frame-concept.stl cad/mars5_pcb_carrier_cas
 openscad -D export_part=2 -o carrier-clips-concept.stl cad/mars5_pcb_carrier_cassette.scad
 ```
 
-The existing `scripts/validate_cad.py` CI matrix exports the cassette frame and the three separate clips. Both are reported as **PRELIMINARY-CONCEPT**, even when their meshes are watertight. This status prevents a generic STL `PASS` from being mistaken for a fabrication pass; it is not an approval to print. The assembly preview is `export_part=0` and includes a non-manufacturing PCB visualization.
+The existing `scripts/validate_cad.py` CI matrix exports the cassette frame and the three separate clips. Both are reported as **PRELIMINARY-CONCEPT**, even when their meshes are watertight. This status prevents a generic STL `PASS` from being mistaken for a fabrication pass; it is not an approval to print. The assembly preview is `export_part=0` and includes a non-manufacturing PCB visualization plus visual pusher rods. CI compiles this preview separately and reports its mesh bounds/components as PREVIEW-ONLY; it does not certify its topology or support fabrication.
 
 The model contains no printer-side adapter and cannot be used for build-plate fit, vat/FEP clearance, Z travel, tilt motion or load evaluation. The manifest continues to mark `preliminary_carrier_and_docking_adapter` as missing for fit purposes.

@@ -173,3 +173,10 @@ def test_preliminary_carrier_exports_are_never_fabrication_passes():
 
 def test_preliminary_carrier_is_in_existing_cad_ci_matrix():
     assert module.EXPORTS["mars5_pcb_carrier_cassette.scad"] == (1, 2)
+
+
+
+def test_preliminary_carrier_assembly_preview_is_compiled_separately():
+    assert module.PREVIEW_EXPORTS["mars5_pcb_carrier_cassette.scad"] == 0
+    # The preview is not passed through readiness classification as a part.
+    assert module.mesh_readiness_status("mars5_pcb_carrier_cassette.scad", 0, 7)[0] == "PRELIMINARY-CONCEPT"
