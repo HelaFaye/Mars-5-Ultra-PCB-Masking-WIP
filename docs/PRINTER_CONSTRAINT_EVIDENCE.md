@@ -2,9 +2,9 @@
 
 **Purpose:** establish evidence sufficient to verify the physical constraints of the PCB masking station against the actual ELEGOO Mars 5 Ultra. This is not a visual recreation project and is not a printer-qualified CAD model.
 
-**Review date:** 2026-12-11  
+**Review date:** 2026-12-12  
 **Target identity:** ELEGOO Mars 5 Ultra (do not silently substitute Mars 5, Mars 4 Ultra, or Saturn 4 Ultra geometry).  
-**Current evidence state:** public specification and service-source review only. No printer disassembly, physical measurements, downloaded third-party CAD import, or fit test was performed for this survey.
+**Current evidence state:** public specification/service-source review plus inspection of a user-supplied third-party accessory STEP file. No printer disassembly, physical measurements, or fit test was performed.
 
 ## 1. What the available sources actually establish
 
@@ -120,9 +120,13 @@ The manual states that the build plate is inserted into the connecting block and
 **Third-party CAD lead — wash-station adapter, not printer geometry**  
 https://marathon-os.com/library/adapter-for-elegoo-mars-5-ultra-build-pl-698b29c699a90c39ea555637
 
-The listing describes a STEP assembly intended to hold the Mars 5 Ultra build plate in an Elegoo Mercury X washing machine. Its reported model bounding box is 53.34 × 26.50 × 68.58 mm, with 101 solids. These values describe that adapter model, not the factory build plate. The listing warns that the files may not be accurate or production-ready. A live browser check found that the nominally free STEP download opens a login/signup gate; no unrestricted download URL was exposed and no STEP file was acquired or inspected. The public drawing schedule is a derivative of the wash-adapter CAD and does not change that scope.
+The listing describes a STEP assembly intended to hold the Mars 5 Ultra build plate in an Elegoo Mercury X washing machine. Its reported model bounding box is 53.34 × 26.50 × 68.58 mm, with 101 solids. These values describe that adapter model, not the factory build plate. The listing warns that the files may not be accurate or production-ready. A live browser check found that the nominally free STEP download opens a login/signup gate and did not expose an unrestricted URL.
 
-**Disposition:** no factory plate outline, plate thickness, underside contact map, insertion profile, connecting-block geometry, handle/latch dimensions, self-levelling mechanism geometry, or tolerance data were found. Do not use product images as scaled drawings or the wash-adapter envelope as a plate dimension. Keep factory_build_plate_coupling and preliminary_carrier_and_docking_adapter blocked, keep P_from_K unset, and request a controlled, dimensioned drawing/native CAD from ELEGOO using the exact model identity and the existing BUILD PLATE KIT 001502 catalogue cross-reference. This search gap does not prove that ELEGOO has no private service CAD package.
+**User-supplied STEP import inspection — 2026-12-12:** the user subsequently supplied `698b29c699a90c39ea555637.step`, which was imported locally and inspected; it is not committed to this repository. SHA-256: `93e12751b74b814f10358b9772f7429dca492fa9196021df7e1557057774357f` (5,935,936 bytes). The STEP header identifies a FreeCAD model written by Open CASCADE 7.6, but its product label is the generic `Open CASCADE STEP translator 7.6 1`, not a controlled part number or factory drawing identifier. The imported shape is valid and contains 101 solids, 3,605 faces, 8,901 edges and 5,600 vertices; its imported X/Y/Z extents are 53.34 × 26.50 × 68.58 mm. The extents and solid count agree with the listing metadata. This corroborates the advertised wash-station accessory assembly geometry—not the OEM build plate, connector block, or a printer-side interface. The file is not stored in the repository; its hash is retained for provenance.
+
+The public drawing schedule is a derivative of the wash-adapter CAD and does not change that scope.
+
+**Disposition:** no factory plate outline, plate thickness, underside contact map, insertion profile, connecting-block geometry, handle/latch dimensions, self-levelling mechanism geometry, or tolerance data were found. Do not use product images as scaled drawings, the wash-adapter envelope, or the imported wash-adapter STEP features as factory-plate dimensions. Keep factory_build_plate_coupling and preliminary_carrier_and_docking_adapter blocked, keep P_from_K unset, and request a controlled, dimensioned drawing/native CAD from ELEGOO using the exact model identity and the existing BUILD PLATE KIT 001502 catalogue cross-reference. This search gap does not prove that ELEGOO has no private service CAD package.
 
 ## 3. The constraint-grade reference assembly we need
 

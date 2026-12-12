@@ -32,16 +32,20 @@ datum_contact_width_mm = 5.0; // CONCEPT PARAMETER; B/B/C fixed stop blocks
 clip_lip_mm = 1.5;             // ASSUMPTION; clip overlap into edge keepout
 clip_width_mm = 10.0;
 clip_fastener_hole_d_mm = 3.2; // PLACEHOLDER ONLY; no fastener/thread selected
-pusher_bore_d_mm = 3.2; // PLACEHOLDER ONLY; generic bore, not a thread/insert selection
-// Replaceable shoe profile mockups; all dimensions are ASSUMPTIONS, not fit dimensions.
+pusher_bore_d_mm = 3.2; // PLACEHOLDER ONLY; unthreaded coaxial adjuster-access bore
+// Guideway clearances are ASSUMPTIONS, not tolerance specifications.
+pusher_guide_clearance_mm = 0.20;
+pusher_keyway_clearance_mm = 0.15;
+pusher_face_aperture_clearance_mm = 0.20;
+// Replaceable shoe profile dimensions are ASSUMPTIONS, not fit dimensions.
 pusher_shoe_face_length_mm = 6.5;
 pusher_shoe_face_thickness_mm = 0.9;
 pusher_shoe_face_height_mm = 0.8;
 pusher_shoe_body_length_mm = 7.5;
 pusher_shoe_body_width_mm = 4.6;
 pusher_shoe_body_height_mm = 1.2;
-pusher_shoe_key_width_mm = 0.65;
-pusher_shoe_key_height_mm = 0.25;
+pusher_shoe_key_width_mm = 0.65;  // key rib height along Z
+pusher_shoe_key_height_mm = 0.25; // projection beyond the +Y body side
 pusher_shoe_body_overlap_mm = 0.2;
 // Keep clip fastener stations away from the lateral pusher axes.
 // Fractions are layout assumptions, checked below against the pusher bore envelope.
@@ -61,6 +65,9 @@ outer_y = inner_opening_y + 2 * frame_border_mm;
 board_support_z = frame_base_thickness_mm;
 board_top_z = board_support_z + board_thickness_mm;
 rail_top_z = board_top_z + clip_vertical_gap_mm;
+// Blind guide-end wall reserved for the unthreaded adjuster-access placeholder.
+pusher_guide_rear_wall_mm = frame_border_mm + pusher_shoe_body_overlap_mm
+                            - pusher_shoe_body_length_mm - pusher_guide_clearance_mm;
 rail_height = rail_top_z;
 
 assert(board_width_mm > 2 * edge_keepout_mm,
@@ -88,8 +95,17 @@ assert(pusher_shoe_body_length_mm > 0 && pusher_shoe_body_width_mm > 0
        "pusher shoe body dimensions must be positive");
 assert(pusher_shoe_key_width_mm > 0 && pusher_shoe_key_height_mm > 0,
        "pusher shoe key dimensions must be positive");
-assert(pusher_shoe_body_overlap_mm > 0,
-       "pusher shoe body/face overlap must be positive");
+assert(pusher_guide_clearance_mm > 0 && pusher_keyway_clearance_mm > 0
+       && pusher_face_aperture_clearance_mm > 0,
+       "guide, keyway and face-aperture clearances must be positive assumptions");
+assert(pusher_guide_rear_wall_mm > 0,
+       "pusher guide must leave a positive rear wall for the unthreaded access bore");
+assert(pusher_shoe_key_width_mm + 2 * pusher_keyway_clearance_mm
+       <= pusher_shoe_body_height_mm + 2 * pusher_guide_clearance_mm,
+       "lateral keyway must fit within the guided shoe body's vertical envelope");
+assert(pusher_shoe_body_overlap_mm > 0
+       && pusher_shoe_body_overlap_mm < pusher_shoe_body_length_mm,
+       "pusher shoe body overlap must be positive and shorter than the body");
 assert(abs(right_clip_station_y_mm - board_height_mm / 4)
        > clip_width_mm / 2 + pusher_bore_d_mm / 2,
        "right-edge clip footprint overlaps a B-edge pusher axis");
@@ -102,6 +118,59 @@ assert(clip_thickness_mm > 0, "clip_thickness_mm must be positive");
 module rounded_rectangle_2d(width, depth, radius) {
   offset(r = radius)
     square([width - 2 * radius, depth - 2 * radius], center = true);
+}
+
+module pusher_guide_axis_x(edge_coordinate, edge_centre) {
+  // Open-entry slider path in the cassette rail; it does not axially retain the shoe.
+  z_mid = board_support_z + board_thickness_mm / 2;
+  body_start_x = edge_coordinate + board_xy_clearance_mm
+                 - pusher_shoe_body_overlap_mm;
+  body_end_x = body_start_x + pusher_shoe_body_length_mm;
+  guide_start_x = body_start_x - pusher_guide_clearance_mm;
+  guide_end_x = body_end_x + pusher_guide_clearance_mm;
+  wall_outer_x = edge_coordinate + board_xy_clearance_mm + frame_border_mm;
+  guide_length_x = guide_end_x - guide_start_x;
+
+  union() {
+    // Main rectangular slider passage.
+    translate([guide_start_x,
+               edge_centre - pusher_shoe_body_width_mm / 2
+               - pusher_guide_clearance_mm,
+               z_mid - pusher_shoe_body_height_mm / 2
+               - pusher_guide_clearance_mm])
+      cube([guide_length_x,
+            pusher_shoe_body_width_mm + 2 * pusher_guide_clearance_mm,
+            pusher_shoe_body_height_mm + 2 * pusher_guide_clearance_mm]);
+
+    // Asymmetric lateral keyway, matching the shoe rib on its +Y side.
+    translate([guide_start_x,
+               edge_centre + pusher_shoe_body_width_mm / 2
+               - pusher_keyway_clearance_mm,
+               z_mid - pusher_shoe_key_width_mm / 2
+               - pusher_keyway_clearance_mm])
+      cube([guide_length_x,
+            pusher_shoe_key_height_mm + 2 * pusher_keyway_clearance_mm,
+            pusher_shoe_key_width_mm + 2 * pusher_keyway_clearance_mm]);
+
+    // Wider opening at the board edge for the shallow contact face.
+    translate([edge_coordinate + board_xy_clearance_mm - 0.1,
+               edge_centre - pusher_shoe_face_length_mm / 2
+               - pusher_face_aperture_clearance_mm,
+               z_mid - pusher_shoe_face_height_mm / 2
+               - pusher_face_aperture_clearance_mm])
+      cube([pusher_shoe_face_thickness_mm
+            + pusher_face_aperture_clearance_mm + 0.2,
+            pusher_shoe_face_length_mm
+            + 2 * pusher_face_aperture_clearance_mm,
+            pusher_shoe_face_height_mm
+            + 2 * pusher_face_aperture_clearance_mm]);
+
+    // Unthreaded access through the blind end wall; 3.2 mm is a placeholder.
+    translate([guide_end_x - 0.1, edge_centre, z_mid])
+      rotate([0, 90, 0])
+        cylinder(d = pusher_bore_d_mm,
+                 h = wall_outer_x - guide_end_x + 0.2);
+  }
 }
 
 module frame_ring() {
@@ -126,21 +195,13 @@ module frame_ring() {
                + frame_border_mm * 0.65, -0.1])
       cylinder(d = clip_fastener_hole_d_mm, h = rail_height + 0.2);
 
-    // Two B-preload bores face the left datum edge from the right rail.
+    // Two guided B shoes push toward the left datum from the right rail.
     for (y_pos = [-board_height_mm / 4, board_height_mm / 4])
-      translate([board_width_mm / 2 + board_xy_clearance_mm
-                 + frame_border_mm / 2,
-                 y_pos, board_support_z + board_thickness_mm / 2])
-        rotate([0, 90, 0])
-          cylinder(d = pusher_bore_d_mm, h = frame_border_mm + 1.0, center = true);
+      pusher_guide_axis_x(board_width_mm / 2, y_pos);
 
-    // One C-preload bore faces the near datum from the far rail.
-    translate([0,
-               board_height_mm / 2 + board_xy_clearance_mm
-               + frame_border_mm / 2,
-               board_support_z + board_thickness_mm / 2])
-      rotate([90, 0, 0])
-        cylinder(d = pusher_bore_d_mm, h = frame_border_mm + 1.0, center = true);
+    // One guided C shoe pushes toward the near datum from the far rail.
+    rotate([0, 0, 90])
+      pusher_guide_axis_x(board_height_mm / 2, 0);
   }
 }
 
@@ -240,8 +301,9 @@ module retention_clip_set() {
 }
 
 module pusher_shoe_axis_x(edge_coordinate, edge_centre) {
-  // Standalone mockup profile. The matching frame guide channel and captured
-  // retainer are deliberately not modeled; this part is shown exploded from K.
+  // Replaceable body/key profile matched to the frame open-entry guideway.
+  // No adjuster screw or axial capture/retainer is modeled, so this part
+  // remains exploded from K in the assembly preview.
   z_mid = board_support_z + board_thickness_mm / 2;
   body_start_x = edge_coordinate + board_xy_clearance_mm - pusher_shoe_body_overlap_mm;
 
@@ -254,12 +316,13 @@ module pusher_shoe_axis_x(edge_coordinate, edge_centre) {
             pusher_shoe_body_width_mm,
             pusher_shoe_body_height_mm]);
 
+    // Side key rib controls rotation while preserving vertical roof clearance.
     translate([body_start_x + 0.4,
-               edge_centre + pusher_shoe_body_width_mm / 2 - pusher_shoe_key_width_mm,
-               z_mid + pusher_shoe_body_height_mm / 2])
+               edge_centre + pusher_shoe_body_width_mm / 2,
+               z_mid - pusher_shoe_key_width_mm / 2])
       cube([pusher_shoe_body_length_mm - 0.8,
-            pusher_shoe_key_width_mm,
-            pusher_shoe_key_height_mm]);
+            pusher_shoe_key_height_mm,
+            pusher_shoe_key_width_mm]);
 
     // Broad, shallow board-edge face: no material/contact-force model.
     translate([edge_coordinate + pusher_shoe_face_thickness_mm / 2,

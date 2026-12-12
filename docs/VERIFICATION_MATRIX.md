@@ -1,6 +1,6 @@
 # Engineering Review and Refinement Plan
 
-Date: 2026-12-11  
+Date: 2026-12-12  
 Baseline: `mars5_ultra_pcb_refined.zip` and `mars5_ultra_pcb_handoff.pdf` supplied for review  
 Current project status: experimental / pre-alpha
 
@@ -417,7 +417,7 @@ Selected concept: a manually handled PCB-datum cassette K retained with the boar
 | Cassette dock | 3-2-1 seat with positive mechanical latch and asymmetric key | Dock geometry and repeatability not measured |
 | Printer interface | Reversible perimeter clamp adapter on the original removable build plate | Exact plate geometry, permissible load and deflection unknown; no installation authorized |
 | Public factory build-plate geometry search | ELEGOO product listing + V2 manual confirm alloy, quick release, self-levelling and insertion into a separate connecting block; Marathon OS STEP result is a Mercury X wash-station adapter | No factory plate dimensions/CAD found; third-party adapter bounds are not P geometry; keep coupling/transform gates blocked |
-| Replaceable lateral pusher shoes | Design direction: two guided B shoes + one C shoe, removable keyed capture, manual screw acting through replaceable thread cartridge | Not yet modeled or tested; shoe/material/thread/travel/preload/force and edge keepouts remain unselected |
+| Replaceable lateral pusher shoes | Two B shoes and one C shoe now have matched open-entry body guides, lateral keyways and widened face apertures in frame export mode 1; shoe profiles remain export mode 3 | Geometry/clearances are assumptions; no axial capture, screw, replaceable thread cartridge, travel, contact material, force or approved edge keepout selected |
 | Handling | External three-pad passive catch tray; lift K out, manually invert on the bench, and reseat on the same pads | PRELIMINARY-CONCEPT; no positive indexing/retention, liner/chemical compatibility, spill rating, hinge or process qualification |
 | Initial process | One side, manual handling; manual unload/reload for opposite side | No flipper, pump, vacuum, printer connection, motion or exposure |
 | Factory hardware | Preserve original build-plate quick release, self-levelling parts, springs, carriage and vat tilt | Existing factory load path must not be modified |
@@ -433,11 +433,11 @@ The preliminary concept does not alter the legacy vat jig, direct-carriage plate
 | Item | Model/CI treatment | Evidence boundary |
 |---|---|---|
 | Cassette K perimeter frame | OpenSCAD export mode 1; expected one connected watertight component | PRELIMINARY-CONCEPT; no fit/strength or print qualification |
-| Replaceable pusher shoe profiles | OpenSCAD export mode 3; expected three disconnected watertight components | PRELIMINARY-CONCEPT; profile mockups only, exploded in assembly preview, no mating guide/channel or preload hardware |
+| Replaceable pusher shoe profiles and guideways | OpenSCAD frame export mode 1 includes three open-entry body channels, lateral keyways and widened face apertures; shoe export mode 3 contains three disconnected profiles | PRELIMINARY-CONCEPT; nominal guide clearances are assumptions; no axial retention or preload hardware |
 | Clip-to-pusher station spacing | OpenSCAD assertions compare clip-body footprints with the B/C pusher axes | STATIC-VERIFIED nominal spacing only; does not check tolerances, actual PCB edge keepouts, clip strength or installed motion |
 | Datum A support shelves | Three integrated underside shelves | Concept topology only; contact load distribution and board flatness untested |
 | Datum B/C locator shoulders | Two left-edge B contacts and one near-edge C contact | Fixed-stop concept only |
-| Lateral preload | Two right-edge and one far-edge horizontal pusher bores; export mode 3 renders three separate replaceable-shoe profile mockups | Shoe profiles are standalone/exploded only; guide channels, retainers, screw/cartridge, travel, contact material, force and approved board edge zones remain unmodeled/unselected |
+| Lateral preload / adjuster reservation | Three open-entry guideways align the replaceable shoe profiles; each blind end has a coaxial unthreaded adjuster-access bore placeholder | No screw, insert, captured-thread cartridge, captive nut, axial retainer, hard stop, travel, torque, preload or force selected; shoes remain exploded in preview |
 | Edge retention | Three independent top-edge clips; export mode 2; expected three disconnected bodies | PRELIMINARY-CONCEPT; placeholder holes, no selected screw/thread/nut or verified retention load |
 | Board defaults | 70 × 50 × 1.6 mm | Example/illustrative only; not target PCB definition |
 | Clearance/keepout defaults | 0.35 mm XY clearance; 5 mm edge keepout; 1.5 mm clip overlap | Assumptions only; replace with drawing-specific constraints |
@@ -472,3 +472,19 @@ Run: [48942337450](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/acti
 | PlatformIO | PASS | Generic ESP32-S3 compile only; no physical board qualification |
 
 The frame and clip exports are reported `PRELIMINARY-CONCEPT`; the full preview is `PREVIEW-ONLY`. Watertightness and preview rendering are not fit, strength, retention, material, printability or installation qualification. No factory plate adapter or printer-relative geometry is included.
+
+
+## Guided lateral pusher/contact-shoe interface — 2026-12-12
+
+| Interface element | Current CAD representation | Evidence / boundary |
+|---|---|---|
+| B-edge shoes | Two keyed slider bodies and shallow broad faces, each aligned to an open-entry guideway in the right rail | 70 × 50 × 1.6 mm board and all shoe dimensions remain illustrative assumptions |
+| C-edge shoe | One matching keyed slider body and face in the far rail, using the rotated local guide profile | Same assumption boundary; no selected board or contact band |
+| Body guideway | Frame export mode 1 subtracts a rectangular open-entry slider passage through each rail, leaving a blind rear guide termination | 0.20 mm nominal running clearance is ASSUMPTION, not a tolerance stack or print-fit result |
+| Anti-rotation keyway | Side rib on each shoe matches a lateral keyway in the guide passage | 0.15 mm nominal keyway clearance is ASSUMPTION |
+| Contact-face window | A widened shallow aperture provides clearance around the longer face profile at the board edge | 0.20 mm nominal aperture clearance is ASSUMPTION; no approved edge band or copper keepout has been supplied |
+| Rear adjuster access | Coaxial unthreaded access passage through each blind guide-end wall | 3.2 mm is a placeholder only; the calculated 2.5 mm rear wall belongs to the illustrative parameter set and is not a selected insert envelope |
+| Threaded cartridge / retention | Not modeled | No screw, insert, captured-thread cartridge, captive nut, positive axial retainer, travel stop, material, torque, preload or allowable edge force selected |
+| Preview and export status | Frame mode 1, clip mode 2, shoe mode 3; shoes remain exploded in preview | All cassette exports remain PRELIMINARY-CONCEPT / NOT FOR FABRICATION OR PRINTER INSTALLATION |
+
+The guideways add a geometric mating concept to the former detached shoe profiles, but they do not close the pusher mechanism. The open-entry path is intended to make shoes replaceable; a future hardware review must still decide how to retain and actuate each shoe without loading the PCB edge beyond a measured limit. Do not fabricate or install these parts from the current example values.

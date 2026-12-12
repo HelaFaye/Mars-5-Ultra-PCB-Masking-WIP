@@ -1,5 +1,33 @@
 # Progress and Handoff
 
+## Current continuation — guided lateral pusher interface and supplied STEP audit — 2026-12-12
+
+**Repository:** `HelaFaye/Mars-5-Ultra-PCB-Masking-WIP`  
+**Branch:** `review/engineering-baseline`  
+**PR:** [#1 — open, draft, targets main](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/pull/1)  
+**Starting head:** `51220530dcca944c72d44cab83ff1a0cdd758787`  
+**Worktree:** changes are being made through the GitHub Git Data API; no local clone or working tree was modified.
+
+### Uploaded wash-adapter STEP audit
+
+The supplied `698b29c699a90c39ea555637.step` imports as a valid 101-solid compound. Its 53.34 × 26.50 × 68.58 mm XYZ extents and 101-solid count match the Marathon OS Mercury X wash-station adapter listing. The STEP header provides generic Open CASCADE translator metadata, not an OEM part identifier. SHA-256: `93e12751b74b814f10358b9772f7429dca492fa9196021df7e1557057774357f`. The file is not committed. This is accessory-model corroboration only; it must not supply a Mars 5 Ultra factory plate, connecting-block or adapter-A dimension.
+
+### Guided replaceable pusher/contact-shoe concept
+
+- The cassette frame now includes three open-entry guide passages: two B-axis body channels and one C-axis body channel, each with a matching lateral anti-rotation keyway and a wider shallow contact-face aperture.
+- The three shoe profiles in export mode 3 now use the same lateral-key orientation. The corresponding guideways are part of frame export mode 1. The default model retains the illustrative 70 × 50 × 1.6 mm board, original shoe profile sizes and new 0.20 mm body / 0.15 mm keyway / 0.20 mm face-aperture clearances; all remain **ASSUMPTION** values, not tolerance specifications.
+- The blind guide ends leave a calculated 2.5 mm nominal rear wall in the current example. A coaxial 3.2 mm passage is reserved through each rear wall as an **unthreaded adjuster-access placeholder**. This does not select a screw, insert, captive-thread cartridge, nut, thread size, torque, preload, travel or material.
+- The shoes remain exploded in the assembly preview. There is no modeled axial retention, captive screw/cartridge or hard stop; the guideway is a design study, not a complete pusher assembly. The frame and shoe exports remain `PRELIMINARY-CONCEPT`.
+- Existing clip/pusher station assertions are retained. They test only the nominal layout envelope; they do not prove board-edge keepout, full tolerance clearance, strength or real fastener fit.
+
+### Verification boundaries
+
+- Keep the 18 printer/fixture fit-input gaps and all unset transforms. The cassette-to-board and build-plate docking transforms remain unknown; adapter A remains blocked.
+- No controlled PCB drawing, actual edge-contact zone, copper/edge plating map, board flatness or thickness has been supplied.
+- No screw/insert/captured-thread cartridge, positive shoe retainer or adjustment stop has been selected. No contact material, resin/solvent/etchant compatibility, force or board-deflection limit is established.
+- No printer, vat, carriage, quick-release, UV, pump, vacuum, motion or actuator operation was performed. Do not fabricate or install the cassette.
+- The existing CI workflow is the validation path for Python, OpenSCAD export/topology and provisional PlatformIO compile. Record the exact-head CI run after it completes.
+
 ## Latest continuation — passive external bench cradle / catch tray concept — 2026-12-11
 
 Implementation commit: `19d3e315337ba046c250ddd10ae677f7c540084a`  

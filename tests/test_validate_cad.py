@@ -192,3 +192,13 @@ def test_preliminary_bench_cradle_is_not_a_fabrication_pass():
     assert "no chemical liner" in notice
     assert module.EXPORTS["mars5_pcb_bench_cradle.scad"] == (1,)
     assert module.PREVIEW_EXPORTS["mars5_pcb_bench_cradle.scad"] == 0
+
+
+def test_preliminary_carrier_has_matching_guides_and_unthreaded_adjuster_access():
+    source = (Path(__file__).resolve().parents[1] / "cad" / "mars5_pcb_carrier_cassette.scad").read_text()
+    assert "module pusher_guide_axis_x" in source
+    assert "pusher_guide_rear_wall_mm > 0" in source
+    assert "pusher_keyway_clearance_mm" in source
+    assert "unthreaded" in source.lower()
+    assert "no adjuster screw" in source.lower()
+    assert module.EXPORTS["mars5_pcb_carrier_cassette.scad"] == (1, 2, 3)
