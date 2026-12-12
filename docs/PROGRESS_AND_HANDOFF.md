@@ -580,3 +580,10 @@ After registering the dataclass module correctly and moving source parameters to
 ### Pump source parser scope
 
 The SCAD parameter reader now matches only unindented top-level declarations. Module-local convenience variables are not imported into the audit parameter namespace. A regression ensures an indented local assignment cannot shadow or replace a top-level parameter.
+
+
+### Pump concentric fit and retention audit extension
+
+The source-driven candidate now also calculates the centre-bore/hub and cover-aperture/hub radial clearances, the rotor-arm radial extent against the cover aperture, and the width of the feasible axial-position window. Current nominal results: 4.1 mm stator-bore/hub radial clearance, 1.5 mm cover-aperture/hub radial clearance, 12.5 mm potential arm-to-cover capture overlap, and a 0.95 mm axial window.
+
+Crucial boundary: no positive axial locating or bearing-retaining feature is represented in CAD. The cover geometry may block the arms from passing through its aperture, but no bolt/fastener or preload/load path is qualified. Treat this as an interface to design, not a completed retention system.

@@ -6,6 +6,9 @@ bearing_od = 22.0;
 bearing_id = 8.0;
 bearing_h = 7.0;
 rotor_orbit_r = 15.5;
+rotor_hub_d = 15.0;
+rotor_arm_center_d = 14.0;
+rotor_bearing_pad_extra_d = 4.0;
 stator_floor_h = 3.0;
 stator_center_bore_d = 23.2;
 tube_channel_clearance = 0.3;
@@ -62,11 +65,11 @@ module rotor_carrier() {
   plate_h = rotor_plate_h;
   difference() {
     union() {
-      cylinder(d = 15.0, h = hub_h);
+      cylinder(d = rotor_hub_d, h = hub_h);
       for (i = [0 : 2]) {
         rotate([0, 0, i * 120]) hull() {
-          cylinder(d = 14.0, h = plate_h);
-          translate([rotor_orbit_r, 0, 0]) cylinder(d = bearing_id + 4.0, h = plate_h);
+          cylinder(d = rotor_arm_center_d, h = plate_h);
+          translate([rotor_orbit_r, 0, 0]) cylinder(d = bearing_id + rotor_bearing_pad_extra_d, h = plate_h);
         }
         rotate([0, 0, i * 120]) translate([rotor_orbit_r, 0, plate_h])
           cylinder(d = bearing_id - bearing_pin_diametral_clearance, h = bearing_h + rotor_pin_extra_h);

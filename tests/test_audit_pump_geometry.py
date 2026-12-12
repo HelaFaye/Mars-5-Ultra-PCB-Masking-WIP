@@ -39,6 +39,17 @@ def test_pump_radial_occlusion_and_bearing_clearance_are_explicitly_derived():
     assert_close(audit.bearing_pin_diametral_clearance_mm, 0.15)
 
 
+def test_pump_candidate_reports_concentric_clearances_and_axial_retention_window():
+    audit = module.audit_pump()
+    assert_close(audit.stator_bore_to_hub_radial_clearance_mm, 4.1)
+    assert_close(audit.cover_aperture_to_hub_radial_clearance_mm, 1.5)
+    assert_close(audit.rotor_arm_extent_radius_mm, 21.5)
+    assert_close(audit.cover_aperture_radius_mm, 9.0)
+    assert_close(audit.potential_plate_to_cover_capture_overlap_mm, 12.5)
+    assert_close(audit.axial_position_window_width_mm, 0.95)
+    assert "no positive axial locating/retaining feature is modeled" in audit.assumptions
+
+
 def test_assignment_reader_ignores_indented_module_local_assignments():
     assert module.ASSIGNMENT.match("top_level = 3;")
     assert module.ASSIGNMENT.match("  local_value = 4;") is None

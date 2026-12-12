@@ -256,3 +256,6 @@ The current stator, rotor and cover are independent exports with no documented a
 
 
 | Pump audit parameter traceability | REGRESSION TEST ADDED | Axial audit reads bearing-pin clearance and other key dimensions from named SCAD assignments, not duplicated Python literals |
+
+
+| Pump concentric clearances / axial window | REGRESSION TEST ADDED | Reads hub/cover diameters from SCAD, reports 4.1 mm stator-bore clearance, 1.5 mm cover-aperture clearance, 12.5 mm potential arm capture overlap and 0.95 mm axial positioning window. Retention itself remains NOT QUALIFIED. |

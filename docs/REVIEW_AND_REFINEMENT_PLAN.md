@@ -565,3 +565,8 @@ Current source parameters permit an axial offset interval 0.15–1.10 mm; midpoi
 
 
 The pump audit must parse the named bearing-pin diametral clearance from the SCAD parameter block; do not duplicate the nominal 0.15 mm in Python. Keep the cover-height and all axial dimensions as source-owned parameters.
+
+
+#### Concentric clearances and axial retention
+
+The pump audit additionally reports the nominal radial clearance around the Ø15 mm hub, potential arm-to-cover capture overlap, and the 0.95 mm feasible axial-position window. Do not interpret the 12.5 mm arm/cover radial overlap as a retention mechanism; no fasteners, preload, bearing clips or axial locating feature are modeled or qualified.

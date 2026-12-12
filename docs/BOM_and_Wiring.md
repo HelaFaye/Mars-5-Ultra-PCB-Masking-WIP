@@ -111,3 +111,14 @@ For the present nominal geometry, the axial constraints produce a candidate roto
 - 0.875 mm bearing/channel centre misalignment.
 
 This is an arithmetic axial-envelope candidate, not a validated pump assembly. It omits full 3D solid interference, actual bearing/tube bodies and their tolerances, shaft engagement, cover fastening/retention, motor clearance, tube routing, torque, occlusion, flow, fatigue and chemical compatibility. Do not print or drive this candidate. It identifies measurements and CAD work needed before a real assembly can be released.
+
+
+### Candidate concentric fit and retention checks
+
+The source-driven axial candidate also reports:
+- Ø23.2 mm stator center bore around Ø15 mm rotor hub: 4.1 mm nominal radial clearance.
+- Ø18 mm front-cover aperture around Ø15 mm rotor hub: 1.5 mm nominal radial clearance.
+- Rotor arm-pad extent radius: 21.5 mm versus 9 mm cover-aperture radius, giving 12.5 mm of potential radial capture overlap.
+- The calculated axial placement window is 0.95 mm wide; the candidate midpoint sits 0.475 mm from either limiting boundary.
+
+The arm/cover overlap is only a geometric capture possibility. Cover bolt strength, screw length, axial preload, rotor end-play, bearing retention and the actual stator/cover interface remain unverified. The CAD does not currently define a positive rotor axial locator; do not infer safe retention from these clearances.

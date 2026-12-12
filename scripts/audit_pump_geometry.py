@@ -69,7 +69,8 @@ def read_scad_parameters(path: Path) -> dict[str, float]:
             ) from exc
     required = {
         "tube_id", "tube_od", "bearing_od", "bearing_id", "bearing_h",
-        "rotor_orbit_r", "stator_floor_h", "stator_center_bore_d",
+        "rotor_orbit_r", "rotor_hub_d", "rotor_arm_center_d",
+        "rotor_bearing_pad_extra_d", "stator_floor_h", "stator_center_bore_d",
         "tube_channel_clearance", "rotor_plate_h", "rotor_pin_extra_h",
         "bearing_pin_diametral_clearance", "front_cover_h", "front_cover_center_bore_d", "housing_outer_w",
         "housing_h", "tube_channel_center_z", "rotor_hub_h",
@@ -96,6 +97,12 @@ class PumpAxialAudit:
     roller_to_stator_radial_gap_mm: float
     tube_od_minus_radial_gap_mm: float
     bearing_pin_diametral_clearance_mm: float
+    stator_bore_to_hub_radial_clearance_mm: float
+    cover_aperture_to_hub_radial_clearance_mm: float
+    rotor_arm_extent_radius_mm: float
+    cover_aperture_radius_mm: float
+    potential_plate_to_cover_capture_overlap_mm: float
+    axial_position_window_width_mm: float
     hub_reach_from_motor_mount_to_hub_bottom_mm: float
     assumptions: tuple[str, ...]
 
@@ -143,7 +150,15 @@ def audit_pump(path: Path = DEFAULT_CAD) -> PumpAxialAudit:
     pin_web_clearance = pin_web_upper_bound - offset
     radial_gap = p["stator_inner_r"] - (p["rotor_orbit_r"] + p["bearing_od"] / 2.0)
     pin_diametral = p["bearing_pin_diametral_clearance"]
-    hub_reach = p["housing_h"] - (offset + p["rotor_hub_h"]) + p["rotor_hub_h"]
+    stator_bore_to_hub_radial = (p["stator_center_bore_d"] - p["rotor_hub_d"]) / 2.0
+    cover_aperture_to_hub_radial = (p["front_cover_center_bore_d"] - p["rotor_hub_d"]) / 2.0
+    rotor_arm_extent = p["rotor_orbit_r"] + (
+        p["bearing_id"] + p["rotor_bearing_pad_extra_d"]
+    ) / 2.0
+    cover_aperture_radius = p["front_cover_center_bore_d"] / 2.0
+    potential_capture_overlap = rotor_arm_extent - cover_aperture_radius
+    axial_window_width = offset_max - offset_min
+    hub_reach = p["housing_h"] - offset
 
     return PumpAxialAudit(
         stator_orientation="inverted 180 degrees about the XY plane (candidate only)",
@@ -159,12 +174,20 @@ def audit_pump(path: Path = DEFAULT_CAD) -> PumpAxialAudit:
         roller_to_stator_radial_gap_mm=radial_gap,
         tube_od_minus_radial_gap_mm=p["tube_od"] - radial_gap,
         bearing_pin_diametral_clearance_mm=pin_diametral,
+        stator_bore_to_hub_radial_clearance_mm=stator_bore_to_hub_radial,
+        cover_aperture_to_hub_radial_clearance_mm=cover_aperture_to_hub_radial,
+        rotor_arm_extent_radius_mm=rotor_arm_extent,
+        cover_aperture_radius_mm=cover_aperture_radius,
+        potential_plate_to_cover_capture_overlap_mm=potential_capture_overlap,
+        axial_position_window_width_mm=axial_window_width,
         hub_reach_from_motor_mount_to_hub_bottom_mm=hub_reach,
         assumptions=(
             "stator is inverted; the original floor web is at the motor-mount end",
             "front cover is outside the stator open face at the z=0 datum",
             "rotor bearing pins point toward the stator web",
             "only axial channel coverage and pin/web clearance are considered",
+            "no positive axial locating/retaining feature is modeled; the rotor may move within the calculated axial window",
+            "cover/arm overlap is only geometric capture potential, not verified fastening or retention",
             "the model omits actual bearing bodies, tube path, shaft length, fasteners, fits, tolerances and load",
         ),
     )
