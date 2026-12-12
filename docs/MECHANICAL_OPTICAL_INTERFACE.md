@@ -12,7 +12,7 @@ The design intent is to expose a copper-clad board with its copper face toward t
 
 ## 2. Coordinate frames
 
-All mechanical dimensions are millimetres. These are proposed common conventions; relationships to printer hardware must be measured before fitting parts are released.
+All mechanical dimensions are millimetres. These are proposed common conventions; relationships to printer hardware must be measured before fitting parts are released. The image/raster pixel frame is **I**; physical build-platform/carriage frame **P** is reserved for the mechanical constraint model. Earlier drafts used P ambiguously for both.
 
 ### LCD active-area frame (L)
 
@@ -25,7 +25,7 @@ All mechanical dimensions are millimetres. These are proposed common conventions
 
 The physical transform between the active LCD rectangle and the vat rim is undocumented. The current vat-jig CAD assumes a centred relationship; measure it rather than inheriting it as fact.
 
-### Image frame (P)
+### Image frame (I)
 
 - Origin: upper-left pixel corner of the raster.
 - U+: right; V+: down.

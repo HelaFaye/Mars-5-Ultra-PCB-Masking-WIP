@@ -96,6 +96,8 @@ def test_local_reference_frames_are_not_physical_printer_transforms():
     model = module.load_model()
     frames = model["reference_frames"]
     assert frames["C"]["evidence_status"] == "UNSET"
+    assert frames["I"]["evidence_status"] == "SOFTWARE_CONVENTION"
+    assert "I" not in model["transforms"]
     assert frames["L"]["evidence_status"] == "PROPOSED_NOT_MEASURED"
     assert frames["E"]["evidence_status"] == "PUBLISHED_DIMENSIONS_LOCAL_ONLY"
     assert frames["L0"]["evidence_status"] == "CALCULATED_LOCAL_ONLY"

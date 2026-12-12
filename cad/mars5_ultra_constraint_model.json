@@ -131,6 +131,12 @@
       "origin_definition": "PROPOSED: theoretical intersection of the carrier's Datum A support plane, Datum B locator plane and Datum C locator plane; exact physical origin follows the measured cassette geometry.",
       "axes_definition": "PROPOSED: +X right along the PCB, +Y away from the operator, +Z from the FR4 support plane toward the copper face; registration and orientation relative to P are not measured.",
       "evidence_status": "PRELIMINARY_NOT_MEASURED"
+    },
+    "I": {
+      "name": "Image raster pixel coordinates",
+      "origin_definition": "SOFTWARE CONVENTION: upper-left outer corner of the raster; this is not a physical printer datum.",
+      "axes_definition": "+U right, +V down; pixel centres map to L0 by nominal 0.018 mm pitch and the documented row inversion. No physical transform to L or C is implied.",
+      "evidence_status": "SOFTWARE_CONVENTION"
     }
   },
   "transforms": {

@@ -209,3 +209,6 @@ If a gate fails, revise or reject the concept; do not compensate by guessing a p
 **Selected preliminary architecture:** bench-loaded, board-datum cassette K; reversible adapter A on the original removable build plate P; factory printer interfaces retained.
 
 **Design maturity:** architecture only. No new mating dimensions, tolerances, fasteners, materials, loads, printer-relative coordinates or fabrication-ready parts have been defined. The constraint validator must continue to report the physical fit as not testable. The architecture is not a fit claim or an instruction to install a prototype.
+
+
+Coordinate-frame clarification: image raster pixels use frame I (origin at the upper-left raster corner, +U right, +V down). Physical build platform/carriage uses frame P. This explicitly resolves the earlier P/P symbol collision; I is a software convention and has no inferred physical transform.
