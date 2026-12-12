@@ -9,7 +9,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MODEL = ROOT / "cad" / "mars5_ultra_constraint_model.json"
-REQUIRED_FRAMES = {"C", "L", "V", "Z", "P", "B", "E", "L0", "BV"}
+REQUIRED_FRAMES = {"C", "L", "V", "Z", "P", "B", "K", "E", "L0", "BV"}
 
 
 def load_model(path: Path = DEFAULT_MODEL) -> dict[str, Any]:

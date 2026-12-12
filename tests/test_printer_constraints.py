@@ -27,7 +27,7 @@ def test_published_lcd_area_is_derived_from_pixel_count_and_pitch():
 
 def test_all_printer_relative_transforms_are_explicitly_unset():
     model = module.load_model()
-    assert set(model["transforms"]) == {"C_from_L", "C_from_V", "C_from_Z", "Z_from_P", "P_from_B"}
+    assert set(model["transforms"]) == {"C_from_L", "C_from_V", "C_from_Z", "Z_from_P", "P_from_B", "K_from_B", "P_from_K"}
     assert all(item["matrix_4x4_mm"] is None for item in model["transforms"].values())
     gaps = module.fit_input_gaps(model)
     assert any("C_from_L" in gap for gap in gaps)
@@ -117,7 +117,7 @@ def test_service_observations_are_source_linked_and_do_not_satisfy_fit_inputs():
     assert all(item["status"] == "MISSING" for item in model["geometry_inputs"].values())
     assert all(item["matrix_4x4_mm"] is None for item in model["transforms"].values())
     assert model["motion_inputs"]["vat_tilt_sweep"]["status"] == "UNKNOWN"
-    assert len(module.fit_input_gaps(model)) == 15
+    assert len(module.fit_input_gaps(model)) == 18
     assert model["service_observations"]["x_axis_crank_and_limit_switch"]["linkage_to_vat_tilt_status"] == "UNVERIFIED"
 
 
@@ -126,3 +126,18 @@ def test_service_observation_rejects_unregistered_source():
     model["service_observations"]["vat_tank_and_release_film"]["source_ids"].append("not_in_source_register")
     errors = module.validate_service_observations(model)
     assert any("unregistered source_id" in error for error in errors)
+
+
+def test_preliminary_carrier_frame_and_dock_remain_unmeasured():
+    model = module.load_model()
+    frame = model["reference_frames"]["K"]
+    assert frame["name"] == "PCB carrier cassette"
+    assert frame["evidence_status"] == "PRELIMINARY_NOT_MEASURED"
+    for transform_id in ("K_from_B", "P_from_K"):
+        transform = model["transforms"][transform_id]
+        assert transform["matrix_4x4_mm"] is None
+        assert transform["status"] == "UNSET"
+    geometry = model["geometry_inputs"]["preliminary_carrier_and_docking_adapter"]
+    assert geometry["status"] == "MISSING"
+    assert geometry["model_path"] is None
+    assert len(module.fit_input_gaps(model)) == 18

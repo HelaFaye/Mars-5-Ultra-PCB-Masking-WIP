@@ -125,6 +125,12 @@
       "origin_definition": "Centre of the nominal 153.36 × 77.76 mm build-volume XY envelope at its base for local plotting only.",
       "axes_definition": "Local X/Y/Z follow the published build-volume dimensions; no transform to E, C, L, V or P is implied.",
       "evidence_status": "MANUFACTURER_DIMENSIONS_LOCAL_ONLY"
+    },
+    "K": {
+      "name": "PCB carrier cassette",
+      "origin_definition": "PROPOSED: theoretical intersection of the carrier's Datum A support plane, Datum B locator plane and Datum C locator plane; exact physical origin follows the measured cassette geometry.",
+      "axes_definition": "PROPOSED: +X right along the PCB, +Y away from the operator, +Z from the FR4 support plane toward the copper face; registration and orientation relative to P are not measured.",
+      "evidence_status": "PRELIMINARY_NOT_MEASURED"
     }
   },
   "transforms": {
@@ -171,7 +177,28 @@
       "status": "UNSET",
       "measurement_record": null,
       "position_uncertainty_mm": null,
-      "angular_uncertainty_deg": null
+      "angular_uncertainty_deg": null,
+      "note": "Composite PCB-to-build-plate transform; compare against P_from_K × K_from_B after both component transforms are measured."
+    },
+    "K_from_B": {
+      "from": "B",
+      "to": "K",
+      "matrix_4x4_mm": null,
+      "status": "UNSET",
+      "measurement_record": null,
+      "position_uncertainty_mm": null,
+      "angular_uncertainty_deg": null,
+      "note": "PCB-to-cassette A/B/C location; measure actual board seating and repeatability."
+    },
+    "P_from_K": {
+      "from": "K",
+      "to": "P",
+      "matrix_4x4_mm": null,
+      "status": "UNSET",
+      "measurement_record": null,
+      "position_uncertainty_mm": null,
+      "angular_uncertainty_deg": null,
+      "note": "Cassette-to-original-build-plate transform through the reversible adapter and 3-2-1 dock."
     }
   },
   "motion_inputs": {
@@ -227,6 +254,12 @@
       "status": "MISSING",
       "model_path": null,
       "evidence_record": null
+    },
+    "preliminary_carrier_and_docking_adapter": {
+      "status": "MISSING",
+      "model_path": null,
+      "evidence_record": null,
+      "note": "Selected preliminary architecture only; no dimensioned cassette, dock or reversible build-plate adapter geometry exists."
     }
   },
   "current_design_assumptions": [
@@ -357,7 +390,9 @@
       "C_from_V",
       "C_from_Z",
       "Z_from_P",
-      "P_from_B"
+      "P_from_B",
+      "K_from_B",
+      "P_from_K"
     ],
     "required_geometry": [
       "factory_vat_and_fep",
@@ -365,7 +400,8 @@
       "factory_z_rail_lead_screw_and_carriage",
       "factory_build_plate_coupling",
       "factory_tilt_linkage_and_sweep",
-      "external_chassis_and_service_keepouts"
+      "external_chassis_and_service_keepouts",
+      "preliminary_carrier_and_docking_adapter"
     ],
     "required_motion_inputs": [
       "vat_tilt_sweep",

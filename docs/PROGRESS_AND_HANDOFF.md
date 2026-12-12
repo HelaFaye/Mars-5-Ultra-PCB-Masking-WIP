@@ -730,3 +730,33 @@ The service-topology changes are source/documentation/validator/test changes onl
 A public support article from Electus Distribution and a matching Jaycar NZ support article identify Mars 5 Ultra as model code TL4832 (Mars 5 is TL4830) and list replacement parts including VAT KIT 001492, SCREEN KIT 001493, BUILD PLATE KIT 001502, T-TYPE SCREW MOTOR 001489 and X-axis limit-switch wire 001662. The two distributor pages carry substantially matching catalogue content; they are not two independent manufacturer engineering sources. TL4832 is a sales/model code, not a hardware revision.
 
 The drawing-request list should now reference the exact TL4832 service parts, particularly VAT KIT 001492, SCREEN KIT 001493 and BUILD PLATE KIT 001502. Ask ELEGOO for the actual unit's hardware/firmware revision before requesting drawings. These catalogue entries contain no dimensions or tolerances and do not satisfy any of the 15 physical fit-input gaps.
+
+
+## Preliminary fixture architecture — 2026-12-11
+
+The preferred first demonstrator is now a board-datum cassette K that remains attached to the PCB during bench loading, dispensing, inversion and printer exposure. K has a 3-2-1 board datum; it docks through a separate 3-2-1 joint to a reversible clamp adapter A on the original removable build plate P. A non-printer bench cradle supports loading and inversion. The complete concept, assembly hierarchy, proposed load path, optical stack hypothesis and prototype gates are documented in `docs/PRELIMINARY_FIXTURE_ARCHITECTURE.md`.
+
+Key design boundaries:
+- The vat-rim jig and direct-carriage platen remain legacy unqualified concepts; they are not joined or re-dimensioned.
+- Do not mount to assumed carriage-post coordinates or replace/bypass factory springs, leveling hardware, the quick-release interface or self-levelling behavior.
+- Do not attach a frame to the moving vat, add a second vat hinge, or assume the X-axis crank is the vat pivot.
+- No vacuum, pump, servo/flipper, printer connection, Z motion, vat motion or UV exposure is part of this preliminary design.
+- The build-plate adapter is a reversible clamp concept only. Its geometry, contact pressure, allowable load and deflection are unknown; it must not be installed until the actual plate is measured and a non-damaging bench fit is demonstrated.
+- The board example dimensions previously used by the exploratory flipper are not an approved PCB target. Obtain the exact board outline, thickness, edge plating, component protrusions and clamp/exposure keepouts.
+
+Constraint manifest changes:
+- Added proposed, unmeasured cassette frame K.
+- Added unset `K_from_B` and `P_from_K` transforms.
+- Added a missing geometry gate for the carrier and docking adapter.
+- Fit-input preflight is expected to report **18 gaps** instead of 15. This is a deliberate accounting increase, not a loss of evidence or a fit result.
+
+Ordered next work:
+1. Obtain the controlled PCB outline/stackup and define safe edge-capture keepouts.
+2. Measure an actual spare/removable OEM build plate and the connecting-block interface non-destructively; record raw readings, uncertainty and photos.
+3. Prototype K and the bench cradle independently of the printer; measure board reseating and inversion retention.
+4. Develop A only if a reversible, non-damaging clamp can preserve OEM quick-release/levelling and acceptable plate flatness.
+5. Bench-fit K/A to the removed factory plate, then plan separately authorized static printer clearance and motion-envelope work.
+6. Continue the independent UVtools seed/GOO runtime-validation track; do not conflate it with mechanical fit.
+
+No new fabrication geometry, printer measurements, hardware tests or process qualification are claimed by this design turn. Keep PR #1 draft.
+

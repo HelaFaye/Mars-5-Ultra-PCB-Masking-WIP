@@ -380,3 +380,23 @@ The fit-input preflight remains blocked at 15 unresolved requirements. No transf
 | Electus Distribution and Jaycar NZ parts-support articles | Mars 5 Ultra TL4832 vs Mars 5 TL4830; VAT KIT 001492; SCREEN KIT 001493; BUILD PLATE KIT 001502; T-TYPE SCREW MOTOR 001489; X-axis switch wire 001662 | Distributor catalogue references, not controlled dimensions, tolerances, drawings or proof of a hardware revision |
 
 Use these part codes to make the future manufacturer drawing request unambiguous. Do not infer cross-model mechanical interchangeability from the shared listing of a build-plate kit or PFA consumable.
+
+
+## Preliminary carrier architecture — 2026-12-11
+
+Selected concept: a manually handled PCB-datum cassette K retained with the board from bench loading through exposure; a reversible adapter A docks K to the original removable factory build plate P; a separate bench cradle supports loading/dispensing and cassette inversion. The original vat, FEP, LCD, quick-release, self-levelling interface, factory springs and Z load path remain unmodified.
+
+| Design item | Preliminary decision | Evidence / verification boundary |
+|---|---|---|
+| Board-to-cassette registration | 3 hard FR4-side Datum A supports, 2 Datum B edge contacts, 1 Datum C edge contact | Design topology only; exact PCB, thickness, edge plating and clamp keepout missing |
+| Board retention | Low-force orthogonal preload plus positive removable edge-capture clips | Retention and flex not tested; no vacuum in first prototype |
+| Cassette dock | 3-2-1 seat with positive mechanical latch and asymmetric key | Dock geometry and repeatability not measured |
+| Printer interface | Reversible perimeter clamp adapter on the original removable build plate | Exact plate geometry, permissible load and deflection unknown; no installation authorized |
+| Handling | Bench cradle; invert entire cassette rather than transfer the wet board | Cradle concept only |
+| Initial process | One side, manual handling; manual unload/reload for opposite side | No flipper, pump, vacuum, printer connection, motion or exposure |
+| Factory hardware | Preserve original build-plate quick release, self-levelling parts, springs, carriage and vat tilt | Existing factory load path must not be modified |
+
+The new carrier frame K is represented in `cad/mars5_ultra_constraint_model.json`. Two additional transforms (`K_from_B`, `P_from_K`) and one carrier/dock geometry input are explicitly unset/missing. Fit-input gaps therefore increase from 15 to 18; no unknown has been filled to make the concept appear to fit.
+
+The preliminary concept does not alter the legacy vat jig, direct-carriage platen, flipper or side enclosure. Those exports retain their previous readiness classifications. Detailed adapter geometry, tolerances, materials, loads and printer-relative clearances remain blocked pending the actual PCB and factory build-plate measurements.
+

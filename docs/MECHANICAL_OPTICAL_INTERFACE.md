@@ -98,6 +98,16 @@ Choose and document one topology before detailed mating CAD:
 
 A hybrid is acceptable only when its board-transfer mechanism and datum preservation are explicitly drawn and verified. The current CAD implements neither complete topology.
 
+### Preliminary fixture topology selection
+
+The preliminary design now selects a board-datum cassette K that remains attached to the PCB from bench loading through exposure. K docks to a reversible adapter A on the original removable build plate P. A bench cradle supports loading, dispensing and inversion; it is not mounted to the vat. The original build-plate handle/connecting-block interface, self-levelling features, carriage springs and factory vat tilt remain unmodified.
+
+This replaces the earlier open choice between a vat-mounted board frame and a direct-carriage platen as the preferred direction for the first manual, single-side demonstrator. It does **not** qualify either old CAD concept or establish the new adapter's fit. The actual build-plate envelope and allowable load remain unknown; A must not be dimensioned or installed until those are measured. The detailed concept and prototype gates are in [Preliminary Fixture Architecture](PRELIMINARY_FIXTURE_ARCHITECTURE.md).
+
+The cassette uses three FR4-side support contacts (Datum A), two contacts on one board edge (Datum B), one contact on the adjacent edge (Datum C), low-force orthogonal preload and positive edge retention in a board-defined keepout. The cassette-to-adapter dock uses its own 3-2-1 interface and positive latch. No vacuum or powered flip mechanism is included in the first prototype.
+
+The constraint manifest adds frame K and leaves both `K_from_B` and `P_from_K` unset. The composite `P_from_B` relationship is to be checked against their measured composition; the added architecture does not reduce the physical-fit evidence gaps.
+
 ## 5. Factory tilt-release mechanism: characterize before adding hardware
 
 The Mars 5 Ultra already has a factory tilt-release mechanism. ELEGOO's product page identifies tilt-release as a model-specific feature and describes it as the mechanism that peels a layer from the release film. An independent review describes the vat tilting after each layer and shows normal/tilted positions; it also notes clearance around the tank for articulation.

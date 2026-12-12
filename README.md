@@ -12,7 +12,7 @@ The supplied refined archive is the implementation baseline. It is not a validat
 - Lockout spacer positions are corrected to the nominal four-post coordinates. Their CAD export is now blocked by default and requires an explicit `-D spring_lockout=true` review override; that override does not authorize installation. All physical dimensions remain assumptions.
 - The flipper is an incomplete mechanical concept; keep it disabled.
 - The three-part peristaltic pump CAD is not a verified assembly. Its assumed tube squeeze, rotor/stator Z registration and bearing retention/shaft interfaces need an explicit assembly model and tubing datasheet review before printing or motor tests.
-- The vat-mounted registration frame and carriage platen are not a unified assembly; board-transfer datums remain unimplemented. Characterize the Mars 5 Ultra's factory tilt-release before considering any additional vat mechanism.
+- The vat-rim jig and direct-carriage platen remain unqualified legacy concepts, not an assembled station. The preliminary direction is a board-datum cassette that stays with the PCB and docks through a reversible adapter on the original removable build plate. Its printer interface is not dimensioned; no factory geometry or load capacity is assumed. The OEM tilt-release remains unmodified.
 - Canonical firmware is a non-actuating, network-free compile baseline. The original firmware is archived and unsafe; do not build or flash it.
 - The SDCP utility is local-only metadata preflight. It does not contact, upload to, start, or monitor a printer.
 - `scripts/kicad_to_mars5_goo.py` and `scripts/generate_native_cal_goo.py` now produce PNG reference rasters only; they do not claim to encode `.goo`. `scripts/gerber_to_mars5_goo.py` wraps the source-reviewed UVtools v7.2.1 `UVtoolsCmd run <seed> PCBExposure -p FileArray=...` path for Gerber/Excellon inputs. It expands one `.gbrjob` only after explicit `--job-file-function` selections, auto-includes the profile as a board-bounds reference, rejects unsupported negative-polarity X2 layers, and requires `--merge-files` when Excellon is supplied so drill holes are composed into the Gerber raster. UVtools treats the profile as a board-bounds reference, not an exposure slice. The wrapper has fixture/regression tests but no runtime-verified output exists until a valid Mars 5 Ultra seed is supplied. The manufacturer first-print guide references a `printing test` GOO file on the supplied USB as a candidate seed source.
@@ -53,7 +53,7 @@ Record exact tool versions and commands in CI and handoff notes. A tool being av
 
 ## Project records
 
-- [Mechanical and optical interface contract](docs/MECHANICAL_OPTICAL_INTERFACE.md)
+- [Preliminary fixture architecture](docs/PRELIMINARY_FIXTURE_ARCHITECTURE.md)\n- [Mechanical and optical interface contract](docs/MECHANICAL_OPTICAL_INTERFACE.md)
 - [Engineering refinement plan](docs/REVIEW_AND_REFINEMENT_PLAN.md)
 - [Verification matrix](docs/VERIFICATION_MATRIX.md)
 - [Progress and handoff](docs/PROGRESS_AND_HANDOFF.md)
