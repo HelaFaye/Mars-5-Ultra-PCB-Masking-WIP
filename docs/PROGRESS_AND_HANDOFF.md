@@ -504,3 +504,8 @@ The .gbrjob parser now compares each selected/profile entry's declared FileFunct
 ### X2 Function matching correction
 
 The first CI run with the real Qwicktrace job caught a valid KiCad shorthand: the .gbrjob entry declares `Profile`, while the corresponding Gerber's X2 header says `Profile,NP`. The strict equality check was too strong. It now permits exactly this standard profile shorthand and still requires exact matches for copper layer/side functions. A dedicated regression covers both the permitted shorthand and mismatched copper sides.
+
+
+## STL triangle-orientation validation — 2026-12-11
+
+The CAD mesh analyser now records oriented edge traversal in addition to edge incidence. A closed mesh edge must be used by exactly two faces in opposite directions; if both adjacent faces traverse the shared edge the same way, CI reports an orientation conflict. Added a reversed-tetrahedron regression alongside the valid closed tetrahedron, open triangle, disconnected solids and degenerate-facet fixtures.

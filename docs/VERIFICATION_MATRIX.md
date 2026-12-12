@@ -206,3 +206,6 @@ Bounds are model-space millimetres. Component counts, watertightness and bounds 
 
 
 | KiCad Profile shorthand | REGRESSION TEST ADDED | Accepts job FileFunction `Profile` ↔ Gerber X2 `Profile,NP`; copper FileFunction mismatches remain rejected |
+
+
+| Triangle winding consistency | REGRESSION TEST ADDED | Closed STL edges must be used by adjacent faces in opposite directions; reversed-face fixture detects inconsistent winding |

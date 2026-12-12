@@ -46,6 +46,7 @@ class MeshStats(NamedTuple):
     connected_components: int
     boundary_edges: int
     nonmanifold_edges: int
+    orientation_conflicts: int
     degenerate_triangles: int
     bounds_min: tuple[float, float, float]
     bounds_max: tuple[float, float, float]
@@ -155,6 +156,7 @@ def analyze_stl(path: Path) -> MeshStats:
 
     edge_faces = {}
     edge_counts = defaultdict(int)
+    edge_orientation_sums = defaultdict(int)
     degenerate = 0
 
     for triangle_index, triangle in enumerate(triangles):
@@ -171,8 +173,11 @@ def analyze_stl(path: Path) -> MeshStats:
 
         keys = [vertex_key(vertex) for vertex in triangle]
         for index in range(3):
-            edge = tuple(sorted((keys[index], keys[(index + 1) % 3])))
+            edge_start = keys[index]
+            edge_end = keys[(index + 1) % 3]
+            edge = tuple(sorted((edge_start, edge_end)))
             edge_counts[edge] += 1
+            edge_orientation_sums[edge] += 1 if (edge_start, edge_end) == edge else -1
             previous_face = edge_faces.get(edge)
             if previous_face is None:
                 edge_faces[edge] = triangle_index
@@ -213,11 +218,16 @@ def analyze_stl(path: Path) -> MeshStats:
 
     boundary_edges = sum(count == 1 for count in edge_counts.values())
     nonmanifold_edges = sum(count > 2 for count in edge_counts.values())
+    orientation_conflicts = sum(
+        count == 2 and edge_orientation_sums[edge] != 0
+        for edge, count in edge_counts.items()
+    )
     return MeshStats(
         triangles=len(triangles),
         connected_components=len(component_stats),
         boundary_edges=boundary_edges,
         nonmanifold_edges=nonmanifold_edges,
+        orientation_conflicts=orientation_conflicts,
         degenerate_triangles=degenerate,
         bounds_min=bounds_min,
         bounds_max=bounds_max,
@@ -240,6 +250,8 @@ def topology_defects(stats: MeshStats, expected_components: int) -> list[str]:
         defects.append(f"{stats.boundary_edges} boundary edge(s)")
     if stats.nonmanifold_edges:
         defects.append(f"{stats.nonmanifold_edges} non-manifold edge(s)")
+    if stats.orientation_conflicts:
+        defects.append(f"{stats.orientation_conflicts} inconsistent edge orientation(s)")
     if stats.degenerate_triangles:
         defects.append(f"{stats.degenerate_triangles} degenerate triangle(s)")
     return defects
@@ -292,6 +304,7 @@ def main() -> int:
                 print(
                     f"PASS {filename} export_part={mode}: {stats.triangles} triangles; "
                     f"{stats.connected_components} component(s); watertight; "
+                    f"orientation conflicts={stats.orientation_conflicts}; "
                     f"bounds min={stats.bounds_min}, max={stats.bounds_max}"
                     f"{component_detail}"
                 )

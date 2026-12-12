@@ -37,6 +37,7 @@ def test_closed_binary_tetrahedron_is_watertight_and_one_component(tmp_path):
     assert stats.connected_components == 1
     assert stats.boundary_edges == 0
     assert stats.nonmanifold_edges == 0
+    assert stats.orientation_conflicts == 0
     assert stats.degenerate_triangles == 0
     assert stats.bounds_min == (0.0, 0.0, 0.0)
     assert stats.bounds_max == (1.0, 1.0, 1.0)
@@ -54,6 +55,7 @@ def test_two_closed_tetrahedra_are_counted_as_two_components(tmp_path):
     assert stats.components[1].bounds_max == (4.0, 1.0, 1.0)
     assert stats.boundary_edges == 0
     assert stats.nonmanifold_edges == 0
+    assert stats.orientation_conflicts == 0
     assert stats.degenerate_triangles == 0
     assert stats.bounds_max == (4.0, 1.0, 1.0)
 
@@ -65,6 +67,20 @@ def test_open_triangle_reports_boundary_edges(tmp_path):
     assert stats.connected_components == 1
     assert stats.boundary_edges == 3
     assert stats.nonmanifold_edges == 0
+
+
+def test_reversed_tetrahedron_face_reports_orientation_conflicts(tmp_path):
+    triangles = tetrahedron()
+    first = triangles[0]
+    triangles[0] = (first[0], first[2], first[1])
+    path = tmp_path / "reversed-tetra.stl"
+    write_binary_stl(path, triangles)
+    stats = module.analyze_stl(path)
+    assert stats.connected_components == 1
+    assert stats.boundary_edges == 0
+    assert stats.nonmanifold_edges == 0
+    assert stats.orientation_conflicts > 0
+    assert stats.degenerate_triangles == 0
 
 
 def test_collinear_triangle_is_reported_as_degenerate(tmp_path):
