@@ -126,7 +126,9 @@ def expand_gbrjob_inputs(
             if not resolved.is_relative_to(base_dir):
                 raise ValueError(f"Gerber Job File path escapes its project directory: {raw_path}")
             actual_function = gerber_file_function(resolved)
-            if actual_function is not None and actual_function.casefold() != file_function.strip().casefold():
+            if actual_function is not None and not job_file_function_matches_header(
+                file_function, actual_function
+            ):
                 raise ValueError(
                     f"Gerber Job FileFunction {file_function!r} does not match "
                     f"the referenced Gerber X2 header {actual_function!r}: {resolved}"
@@ -159,6 +161,20 @@ def gerber_x2_attribute(path: Path, attribute: str) -> str | None:
 def gerber_file_function(path: Path) -> str | None:
     """Read the Gerber X2 FileFunction attribute, when provided."""
     return gerber_x2_attribute(path, "FileFunction")
+
+
+def job_file_function_matches_header(job_function: str, gerber_function: str) -> bool:
+    """Compare job/RS-274X FileFunction labels, including KiCad Profile shorthand.
+
+    Some KiCad job files declare "Profile" while the corresponding Gerber X2
+    header declares "Profile,NP". This is the only accepted shorthand; copper
+    layer and side labels must match exactly.
+    """
+    job_value = tuple(part.strip().casefold() for part in job_function.split(","))
+    gerber_value = tuple(part.strip().casefold() for part in gerber_function.split(","))
+    if job_value == gerber_value:
+        return True
+    return job_value == ("profile",) and gerber_value == ("profile", "np")
 
 
 def gerber_file_polarity(path: Path) -> str | None:

@@ -229,6 +229,13 @@ def test_gbrjob_rejects_unknown_file_function_selection(tmp_path):
         )
 
 
+def test_kicad_profile_job_shorthand_matches_profile_np_header():
+    assert module.job_file_function_matches_header("Profile", "Profile,NP")
+    assert module.job_file_function_matches_header("Copper,L1,Top", "Copper,L1,Top")
+    assert not module.job_file_function_matches_header("Copper,L1,Top", "Copper,L2,Top")
+    assert not module.job_file_function_matches_header("Profile", "Copper,L1,Top")
+
+
 def test_gbrjob_rejects_manifest_filefunction_mismatch(tmp_path):
     project = tmp_path / "project"
     project.mkdir()

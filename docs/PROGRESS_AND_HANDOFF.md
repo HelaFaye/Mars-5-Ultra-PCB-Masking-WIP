@@ -499,3 +499,8 @@ The pump pod meets the main shell at the nominal X=0 plane; the two internal sup
 ## Gerber Job metadata/header consistency check — 2026-12-11
 
 The .gbrjob parser now compares each selected/profile entry's declared FileFunction with the referenced Gerber's actual X2 TF.FileFunction header when present. A stale manifest can no longer silently relabel (for example) top copper as bottom copper. A mismatch is rejected before UVtools is invoked. The real Qwicktrace top copper and profile files are used to assert the expected X2 function strings; a synthetic top/bottom mismatch is a negative regression test.
+
+
+### X2 Function matching correction
+
+The first CI run with the real Qwicktrace job caught a valid KiCad shorthand: the .gbrjob entry declares `Profile`, while the corresponding Gerber's X2 header says `Profile,NP`. The strict equality check was too strong. It now permits exactly this standard profile shorthand and still requires exact matches for copper layer/side functions. A dedicated regression covers both the permitted shorthand and mismatched copper sides.

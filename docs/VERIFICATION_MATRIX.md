@@ -203,3 +203,6 @@ Bounds are model-space millimetres. Component counts, watertightness and bounds 
 
 
 | Job FileFunction vs Gerber X2 header | REGRESSION TEST ADDED | Cross-checks selected/profile manifest classification against the actual referenced Gerber header; mismatched top/bottom or layer-function labels are rejected |
+
+
+| KiCad Profile shorthand | REGRESSION TEST ADDED | Accepts job FileFunction `Profile` ↔ Gerber X2 `Profile,NP`; copper FileFunction mismatches remain rejected |

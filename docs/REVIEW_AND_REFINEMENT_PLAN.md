@@ -216,3 +216,6 @@ Never translate all `.gbrjob` entries directly into an exposure. Require explici
 ### Gerber Job manifest/header consistency
 
 For every selected artwork or auto-included profile, compare the .gbrjob FilesAttributes FileFunction with the referenced Gerber X2 TF.FileFunction header when the latter exists. Reject mismatches rather than trusting a stale job manifest. Keep FilePolarity verification separate; neither the manifest nor Gerber header by itself qualifies the final exposure polarity.
+
+
+Gerber Job FileFunction matching allows the known KiCad shorthand `Profile` in the job manifest to match `Profile,NP` in the Gerber X2 header. Copper layer/side labels remain exact and mismatches are rejected.
