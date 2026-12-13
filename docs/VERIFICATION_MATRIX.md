@@ -2,8 +2,8 @@
 
 **Updated:** 2026-12-12  
 **Repository:** `HelaFaye/Mars-5-Ultra-PCB-Masking-WIP`  
-**Verification baseline:** `main` at `340955063da785a3462ff69c17d340b7e098475b` before this documentation correction.  
-**Latest completed CI on that baseline:** [run 49012005285](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49012005285) — Python, OpenSCAD and PlatformIO jobs passed. The documentation-structure regression tests added with this correction are not included in that earlier run; this commit must receive its own CI result.
+**Verification baseline:** `main` at `20abdb759e8bc66919c777bf7555097da16cffa2`, including the corrected document ownership and documentation-structure regression tests.  
+**Exact-head CI:** [run 49013152888](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49013152888) completed successfully on that commit: Python **88 passed**, OpenSCAD export validation passed, and PlatformIO compile passed.
 
 This matrix reports what the repository and its automated checks actually establish. A passing test is limited to the tested source, fixture, CAD mesh or compile target; it does not qualify the complete physical machine or PCB process.
 
@@ -25,7 +25,7 @@ Evidence labels follow `AGENTS.md`: **ASSUMPTION**, **DOCUMENTED**, **STATIC-VER
 
 | Verification item | CI / static result | Qualification state | Remaining gate |
 |---|---|---|---|
-| Python source and regression suite | **PASS** — `python -m compileall -q scripts tests` and `python -m pytest -q`; 86 tests passed on the pre-correction baseline. | STATIC-VERIFIED for covered code and fixtures only. | Run the new documentation-structure tests on this commit; retain regression coverage for parsing, bounds, polarity/orientation, path containment, CAD validation, pump audit and disabled printer operations. |
+| Python source and regression suite | **PASS** — `python -m compileall -q scripts tests` and `python -m pytest -q`; 88 tests passed on exact head `20abdb759e8bc66919c777bf7555097da16cffa2` in CI run [49013152888](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49013152888). | STATIC-VERIFIED for covered code and fixtures only. | Run the new documentation-structure tests on this commit; retain regression coverage for parsing, bounds, polarity/orientation, path containment, CAD validation, pump audit and disabled printer operations. |
 | OpenSCAD exports and mesh diagnostics | **PASS** — `python scripts/validate_cad.py` compiles the configured export modes, checks non-empty output, bounds, connected-component counts, watertightness and triangle orientation where supported. | STATIC-VERIFIED for emitted meshes; no physical fit, strength, printability or tolerance evidence. | Resolve documented multi-body defects and measure interfaces before promoting any fixture. |
 | Printer constraint manifest | **PASS** — `python scripts/validate_printer_constraints.py` validates manifest structure and reports source-linked service observations. | **PHYSICAL FIT STATUS: NOT TESTABLE.** The run reports **18 fit-input gaps**. Collision solving is not implemented. | Obtain measured datums, controlled OEM geometry, defined motion and dated measurement records. |
 | Gerber / Excellon intake and command construction | **PASS — tests only** in `tests/test_gerber_to_mars5_goo.py`; the wrapper validates input paths, job-file selections, X2 FileFunction/polarity consistency and command construction. | STATIC-VERIFIED wrapper behavior; **UVtools runtime and GOO output are not verified**. | Obtain a provenance-bearing Mars 5 Ultra `.goo` seed; run the pinned/source-reviewed operation on a disposable copy; inspect output layers and prove parser round-trip. |

@@ -25,6 +25,9 @@ The project records had drifted out of alignment: `docs/REVIEW_AND_REFINEMENT_PL
 
 This documentation-only correction changes no CAD, firmware, printer-control, exposure-generation or process behavior. The matrix explicitly avoids treating CI passes as physical qualification.
 
+**Exact-head CI:** [run 49013152888](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49013152888) passed on commit `20abdb759e8bc66919c777bf7555097da16cffa2`: Python **88 passed**, OpenSCAD export validation passed, and the PlatformIO compile passed. The constraint checker still reports **18 fit-input gaps / PHYSICAL FIT STATUS: NOT TESTABLE**. PlatformIO used the generic `esp32-s3-devkitc-1` board definition (22,864 bytes RAM / 305,169 bytes flash in the reported build); it is compile-only evidence, not exact SuperMini hardware qualification.
+
+
 ## Current continuation — pusher guide-section refinement and supplied accessory STEP audit — 2026-12-12
 
 **Repository:** `HelaFaye/Mars-5-Ultra-PCB-Masking-WIP`  
