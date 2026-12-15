@@ -1,5 +1,80 @@
 # Progress and Handoff
 
+## Full project audit and first qemu_esp32 firmware emulation — 2026-12-15
+
+**Branch:** `ccr-42773056-olmqr7`, started from `main` at `2f313ce31a78406c4f0366b88882304b221d0e5b` (clean tree; `origin/ccr-42773056-olmqr7` was at the same commit). This session used a real local clone and working tree, unlike the earlier API-only sessions.
+**Scope:** read `AGENTS.md`, README, this record, the refinement plan, the verification matrix, the BOM/wiring notes, all scripts, firmware, CI and CAD validation output. Re-ran every repository check. Ran the canonical firmware in qemu_esp32 for the first time.
+**Emulator:** [HelaFaye/qemu_esp32](https://github.com/HelaFaye/qemu_esp32) `master` at `28de0a40a0aa0ddcdc314c435323cc5a87193764`. Its patch series was built locally on Espressif QEMU `7411393a2f61e6f0b05af00276d30780769e0839` (`patches/espressif-qemu/build.sh`).
+
+### Baseline re-run (before changes)
+
+| Command | Result |
+|---|---|
+| `python -m compileall -q scripts tests` | pass |
+| `python -m pytest -q` | **88 passed** (Python 3.13.18 locally; CI uses 3.12) |
+| `python scripts/audit_pump_geometry.py` | runs; `[NOT QUALIFIED]` candidate envelope, as recorded |
+| `python scripts/validate_printer_constraints.py` | consistent; 18 fit-input gaps; physical fit NOT TESTABLE |
+| `python scripts/validate_cad.py` (OpenSCAD 2021.01) | exit 0; every mode and topology result matches the 2026-12-12 matrix |
+| `pio run -d firmware/platformio` | **blocked locally**: this session's network refuses the PlatformIO registry (`api.registry.platformio.org`, `collector.platformio.org`) |
+
+The latest hosted CI, [run 49082282516](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49082282516) on `2f313ce`, passed all three jobs. Its PlatformIO log shows that the **unpinned** `platform = espressif32` resolved to **Espressif 32 9.0.0** with **Arduino core 4.0.0** (`framework-arduinoespressif32 @ 4.40000.0`, esp32s3-libs 4.0.0), `toolchain-xtensa-esp-elf 15.2.0+20251204`, AccelStepper 1.64.0. The board is `ESP32-S3-DevKitC-1-N8 (8 MB QD, No PSRAM)`. Earlier records gave only "PlatformIO 6.2.0" (the Core CLI version), not the platform/core versions, so the toolchain had been floating without a record.
+
+**Local firmware reproduction (scratch, not committed).** The same `main.cpp`, board and build flags were built with the GitHub-hosted **pioarduino platform `61.04.00`**. That platform carries the same arduino-esp32 **4.0.0** release, esp32-arduino-libs IDF **6.1.1** (`051e4c4eb20`) and xtensa-esp-elf **15.2.0_20251204**. AccelStepper came from the `1.64` git tag. Only PlatformIO's build-script integration differs: pioarduino's `pioarduino-build.py` replaces the registry package's repackaged `platformio-build.py`. Size: RAM 23,056 B, flash 316,717 B, against CI's 22,864 / 305,169. The emulator evidence below comes from this reproduction; the new CI job reruns it on the registry build.
+
+### qemu_esp32 emulation results (SIMULATED)
+
+1. **Boots and stays up on an 8 MB DevKitC model.** The firmware prints all four banner lines over USB Serial/JTAG only, as expected with `ARDUINO_USB_CDC_ON_BOOT=1`. No panic and no reset occurred in the observed window.
+2. **Safe outputs hold.** The emulated GPIO logic analyzer (`la-pins=0x7fe`, GPIO1–10) shows STEP (GPIO1), DIR (GPIO2) and vacuum (GPIO8) never going high, EN (GPIO10, active-low) driven high and staying high, and the button inputs (GPIO4–7, 9) pulled up.
+3. **Flash-size mismatch.** The build's bootloader header declares **8 MB** (header byte 3 = `0x3f`). On qemu_esp32's `esp32s3-supermini` model (ESP32-S3FH4R2, **4 MB**) ESP-IDF aborts at boot: `spi_flash: Detected size(4096k) smaller than the size in the binary image header(8192k). Probe failed.` → `assert failed`. **The current PlatformIO target will not boot on a 4 MB SuperMini.** The exact board in use is still unconfirmed, so the target was not changed. It was annotated in `platformio.ini`; see the plan for the decision gate.
+4. **EN drive ordering.** `setup()` used to call `Serial.begin`, `delay(50)` and the NVS read before `forceSafeOutputs()`. Under `-icount shift=3` (deterministic emulated time, 8 ns per instruction, *not* calibrated to the 240 MHz part), EN was first driven high at ≈148.3–149.3 ms before the change and ≈102.9 ms after it, in two runs each. Without `-icount` the absolute times are host-dependent: one run each gave 414.9 ms and 427.9 ms, which are not comparable. The fix changes ordering only. **The window from reset to `setup()` (ROM, bootloader, core start-up) stays undriven and needs a hardware pull on the driver's EN input.** The emulator reports a floating pad as logical 0 and does not model the breakout's resistor.
+5. **First-boot NVS error.** `Preferences.begin("pump", true)` (read-only) fails with `nvs_open failed: NOT_FOUND` on a fresh NVS. Its return value was ignored. Defaults were still used, because the `getFloat` defaults apply, but the condition went unreported.
+
+### qemu_esp32 issues found and reported upstream
+
+Issues are disabled on HelaFaye/qemu_esp32 (the API returned HTTP 410), so both reports and the fix are in **[qemu_esp32 PR #5](https://github.com/HelaFaye/qemu_esp32/pull/5)** (branch `fix/boot-flash-size-and-graceful-stop`, commit `2ad833f`):
+- `boards.boot()` sized emulated flash from the image *length* (minimum 4 MB) and ignored the header's declared size. Unpadded 8 MB images therefore aborted in `spi_flash` on the DevKitC model.
+- `Node.stop()` sent SIGKILL, so QEMU's exit notifier never flushed the logic-analyzer VCD. A 3 s capture came out 0 bytes.
+
+PR #5 local verification: the new `firmware/test_boards.py` gives 22 passed (20 of them fail against the unpatched file). `radio/ faults/ kicad/ la/` plus the new tests give 48 passed, 1 skipped. A real QEMU boot of this firmware works unpadded on the DevKitC model and still aborts on the SuperMini model, as intended. Its own hosted CI had not been checked when this entry was written. **This repository does not depend on PR #5:** `scripts/qemu_firmware_smoke.py` pads the image itself and stops QEMU with SIGTERM, and CI pins qemu_esp32 `28de0a4`.
+
+### Defects fixed in this repository
+
+| Area | Defect (evidence) | Change | Regression test |
+|---|---|---|---|
+| Gerber wrapper | The one-side-per-GOO guard read sides only from X2 `%TF.FileFunction` headers, so header-less `board.gtl` + `board.gbl` were superimposed without error | Protel extensions `.gtl/.gto/.gts` (top) and `.gbl/.gbo/.gbs` (bottom) also identify the side | `test_protel_extensions_reject_top_and_bottom_without_x2_headers` |
+| Gerber wrapper | The X1-compatible attribute comments the Gerber specification defines (`G04 #@! TF.FileFunction,…*`, written by KiCad when extended X2 output is off) were ignored, so the side **and negative-polarity** checks were silently skipped | Read both attribute forms | `test_x1_comment_form_attributes_are_read` |
+| Calibration coupon PNG | Inclusive PIL rectangle ends made the border, QFN pads (15 px against 14 px nominal, spaces 13 px against 14 px), exposed pad (179 against 178 px) and outer coupon (1001 against 1000 px) one pixel (18 µm) larger than nominal; bars and gaps were already exact | `fill_box()` draws exact widths; feature origins unchanged; shebang moved to line 1 | `test_coupon_features_are_exactly_their_nominal_pixel_widths` |
+| KiCad raster script | Unused `uvtools_command()` called `shutil.which` without importing `shutil` (dead `NameError` path from the removed `.goo` route) | Removed | existing suite |
+| Firmware | EN/vacuum safe levels were driven only after serial, delay and NVS work; the NVS read-only open failure went unreported | `forceSafeOutputs()` first in `setup()` (re-asserted after peripheral setup); `begin()` result checked | `test_firmware_drives_safe_outputs_before_serial_delay_and_nvs` (source-order check) plus the emulator job |
+| Build reproducibility | Platform and library floated (`espressif32`, `^1.64`) | Pinned `espressif32 @ 9.0.0`, `AccelStepper @ 1.64.0`, the versions CI already resolved | CI |
+
+Not changed (recorded instead): exposure polarity, mirroring, datums, image origin, CAD geometry, the actuator gate (`MARS5_ENABLE_ACTUATORS=0`), and the board target. A latent `millis()` wrap comparison (`millis() >= phaseDeadlineMs`) sits in the actuator-gated code, which cannot be compiled while the gate holds. Fix it with the signed-difference idiom when actuator work is reviewed.
+
+### New emulator check and CI
+
+- `scripts/qemu_firmware_smoke.py merge` builds a full-chip image from `pio project metadata --json-output` (offsets from PlatformIO, chip size from the bootloader header). `run` boots it on a qemu_esp32 board with the GPIO logic analyzer and checks: the four banner lines, no panic/assert/flash-size abort, a single boot, STEP/DIR/vacuum never high, and EN held high. It writes `report.json`. The pure logic is tested by `tests/test_qemu_firmware_smoke.py` (21 tests, including a check that its pin constants match `main.cpp`).
+- `.github/workflows/ci.yml`: the existing `firmware` job now also merges the image and uploads `mars5-firmware`. The new dependent job **`firmware-qemu`** builds (or restores from cache) qemu_esp32's QEMU at the pinned ref, boots the image on `esp32s3-devkitc`, and uploads logs/VCD/report. No separate workflow was added. The job never touches hardware or a printer.
+- Local end-to-end run of the new script on unpatched qemu_esp32 `28de0a4` with the reproduced build: **RESULT: PASS** (10/10 checks).
+
+### After-change local results
+
+`python -m compileall -q scripts tests`: pass. `python -m pytest -q`: **112 passed**. CAD and constraint outputs unchanged (no CAD edits). The hosted CI result for this branch is recorded in the follow-up entry or commit, once observed.
+
+### Remaining unverified / blocked
+
+- The exact ESP32-S3 SuperMini revision and its flash size remain unknown. This decides whether the target must change to a 4 MB profile (see the plan).
+- The EN pull resistor on the TMC2209 breakout, and the boot-time state of every actuator line, remain unverified on hardware. The emulator does not model them.
+- The registry-built image (platform 9.0.0) has not yet run in the emulator; the first `firmware-qemu` CI run will show it.
+- Everything recorded earlier stays open: the GOO seed/UVtools runtime, printer measurements, adapter A, process chemistry and all physical qualification.
+
+### Ordered next steps
+
+1. Check the first `firmware-qemu` CI run on this branch and record its run link and logs.
+2. Identify the exact SuperMini (module marking, e.g. ESP32-S3FH4R2) and decide the PlatformIO board/flash/partition profile. Prove it with the qemu_esp32 `esp32s3-supermini` model before any hardware flash.
+3. Specify a hardware pull on the driver EN line (disabled by default) from the exact breakout schematic.
+4. Track qemu_esp32 PR #5. After it merges, bump `QEMU_ESP32_REF` and drop the local padding and SIGTERM workaround only if that is still useful.
+5. Continue the existing GOO-seed and metrology workstreams unchanged.
+
 ## Merge completion — 2026-12-12
 
 **PR #1:** [merged into `main`](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/pull/1).  

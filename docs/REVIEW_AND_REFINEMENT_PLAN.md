@@ -6,6 +6,16 @@ Current project status: experimental / pre-alpha
 
 See [Progress and Handoff](PROGRESS_AND_HANDOFF.md) for the current continuation record and [Verification Matrix](VERIFICATION_MATRIX.md) for per-subsystem evidence and release gates.
 
+## Audit priorities — 2026-12-15
+
+From the full audit recorded in [Progress and Handoff](PROGRESS_AND_HANDOFF.md):
+
+- **P0 (before any hardware flash):** decide the firmware board profile from the exact SuperMini module. The current `esp32-s3-devkitc-1` target declares 8 MB flash, and qemu_esp32 shows it aborting at boot on a 4 MB ESP32-S3FH4R2. If the module is 4 MB, switch to a 4 MB flash/partition profile in a reviewed change and prove it on the `esp32s3-supermini` emulator model first.
+- **P0 (electrical):** add a hardware pull that holds the TMC2209 EN input disabled from power-on. Firmware drives EN high only once `setup()` starts. Repeat for every actuator control line (STEP, vacuum MOSFET gate) and check boot strapping states.
+- **P1:** keep the `firmware-qemu` CI job green. Extend it before any actuator work (for example button inputs over QMP, still with no actuation). When actuator code is reviewed, fix the gated `millis()` wrap comparison.
+- **P1:** track qemu_esp32 PR #5 (flash sizing, graceful stop) and bump the pinned ref once it merges.
+- **Done 2026-12-15:** Gerber one-side guard covers Protel extensions and X1 attribute comments; calibration coupon features are exact-width; PlatformIO platform/library pinned; dead `uvtools_command()` removed.
+
 ## Design intent
 
 Use the Mars 5 Ultra's 405 nm monochrome LCD as an exposure source for a thin UV-curable PCB resist film. Register a copper-clad board against a repeatable datum, meter the resist volume, expose a calibrated mask, and separate the board from the FEP without disturbing the resist image. The dispenser and handling hardware should be external and reversible.

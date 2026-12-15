@@ -363,3 +363,36 @@ def test_gbrjob_rejects_absolute_paths_and_empty_file_lists(tmp_path):
             seed, [empty], tmp_path / "out.goo", "TopLeft",
             job_file_functions=["Copper,L1,Top"],
         )
+
+
+def test_protel_extensions_reject_top_and_bottom_without_x2_headers(tmp_path):
+    # Audit 2026-12-15: side detection read only X2 headers, so header-less
+    # .gtl + .gbl artwork was superimposed into one output without error.
+    seed = make_file(tmp_path / "seed.goo")
+    outline = make_file(tmp_path / "board-Edge_Cuts.gko")
+    top = make_file(tmp_path / "board.gtl")
+    bottom = make_file(tmp_path / "board.gbl")
+    with pytest.raises(ValueError, match="separate invocations"):
+        module.validate_inputs(seed, [outline, top, bottom], tmp_path / "both.goo", "TopLeft")
+    for one_side in ([top, make_file(tmp_path / "board.gts")], [bottom, make_file(tmp_path / "board.gbs")]):
+        assert module.validate_inputs(
+            seed, [outline, *one_side], tmp_path / "one.goo", "TopLeft"
+        )[1] == [outline.resolve(), *(item.resolve() for item in one_side)]
+
+
+def test_x1_comment_form_attributes_are_read(tmp_path):
+    # The Gerber specification's X1-compatible attribute comments (written by
+    # KiCad when extended X2 output is disabled) must feed the same guards.
+    top = make_file(tmp_path / "board-F_Cu.gbr", b"G04 #@! TF.FileFunction,Copper,L1,Top*\n%ADD10C,0.1*%\n")
+    assert module.gerber_file_function(top) == "Copper,L1,Top"
+    seed = make_file(tmp_path / "seed.goo")
+    outline = make_file(tmp_path / "board-Edge_Cuts.gko")
+    bottom = make_file(tmp_path / "board-B_Cu.gbr", b"G04 #@! TF.FileFunction,Copper,L2,Bot*\n")
+    with pytest.raises(ValueError, match="separate invocations"):
+        module.validate_inputs(seed, [outline, top, bottom], tmp_path / "both.goo", "TopLeft")
+    negative = make_file(
+        tmp_path / "neg-F_Cu.gbr",
+        b"G04 #@! TF.FileFunction,Copper,L1,Top*\nG04 #@! TF.FilePolarity,Negative*\n",
+    )
+    with pytest.raises(ValueError, match="FilePolarity"):
+        module.validate_inputs(seed, [outline, negative], tmp_path / "neg.goo", "TopLeft")

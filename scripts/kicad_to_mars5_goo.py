@@ -31,15 +31,6 @@ def mm_to_px(mm: float) -> int:
     return int(math.floor(mm / PIXEL_MM + 0.5))
 
 
-def uvtools_command() -> str:
-    """Find the current UVtools CLI, preferring its documented command name."""
-    for name in ("UVtoolsCmd", "uvtools"):
-        found = shutil.which(name)
-        if found:
-            return found
-    raise RuntimeError("UVtools CLI not found; install a supported build and record its version")
-
-
 def rasterize_svg(svg_path: Path, output_png: Path) -> None:
     """Rasterize while preserving alpha; do not flatten transparency to black."""
     subprocess.run(

@@ -72,7 +72,15 @@ bool validCalibration() {
 }
 
 void loadCalibration() {
-  preferences.begin("pump", true);
+  // Read-only open fails with NOT_FOUND until the namespace has been written;
+  // the Arduino core logs that as an error. Treat it as "no stored calibration".
+  if (!preferences.begin("pump", true)) {
+    stepsPerUl = calibration::defaultStepsPerUl;
+    suckBackUl = calibration::defaultSuckBackUl;
+    filmThicknessUm = calibration::defaultFilmThicknessUm;
+    Serial.println("[INFO] No stored pump calibration; defaults loaded in RAM.");
+    return;
+  }
   stepsPerUl = preferences.getFloat("s", calibration::defaultStepsPerUl);
   suckBackUl = preferences.getFloat("sb", calibration::defaultSuckBackUl);
   filmThicknessUm = preferences.getFloat("t", calibration::defaultFilmThicknessUm);
@@ -184,6 +192,13 @@ void updatePumpStateMachine() {
 }
 
 void setup() {
+  // Drive the driver-enable and vacuum outputs to their safe levels before any
+  // serial, delay or NVS work. In qemu_esp32 (2026-12-15, -icount shift=3) this
+  // drives EN ~46 ms of emulated time earlier than the former order (after
+  // Serial.begin, delay(50) and the NVS read); emulated time is not wall-clock.
+  // The interval from reset to this line (ROM, bootloader, core start-up) still
+  // needs a hardware pull on the driver's EN input; firmware cannot cover it.
+  forceSafeOutputs();
   Serial.begin(115200);
   delay(50);
   loadCalibration();
@@ -196,7 +211,7 @@ void setup() {
 
   pump.setMaxSpeed(2400.0f);
   pump.setAcceleration(4000.0f);
-  forceSafeOutputs();
+  forceSafeOutputs();  // Re-assert after peripheral setup.
 
   Serial.println();
   Serial.println("Mars 5 Ultra PCB station controller");

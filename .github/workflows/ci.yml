@@ -80,3 +80,88 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install platformio
       - run: pio run -d firmware/platformio
+      - name: Merge the build into one full-chip image for emulation
+        run: |
+          pio project metadata -d firmware/platformio -e esp32s3_supermini --json-output > "$RUNNER_TEMP/pio-metadata.json"
+          python scripts/qemu_firmware_smoke.py merge --metadata "$RUNNER_TEMP/pio-metadata.json" \
+            --env esp32s3_supermini -o "$RUNNER_TEMP/mars5-flash.bin"
+          cp firmware/platformio/.pio/build/esp32s3_supermini/firmware.elf "$RUNNER_TEMP/mars5-firmware.elf"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mars5-firmware
+          path: |
+            ${{ runner.temp }}/mars5-flash.bin
+            ${{ runner.temp }}/mars5-firmware.elf
+          retention-days: 7
+
+  firmware-qemu:
+    # Boots the compiled image on qemu_esp32's ESP32-S3 model and checks the
+    # non-actuating contract (banner, no reset, STEP/DIR/vacuum low, EN high).
+    # SIMULATED evidence only: logical pad levels, no board/driver/electrical model.
+    name: ESP32-S3 firmware in qemu_esp32
+    needs: firmware
+    runs-on: ubuntu-24.04
+    env:
+      QEMU_ESP32_REF: 28de0a40a0aa0ddcdc314c435323cc5a87193764
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: HelaFaye/qemu_esp32
+          ref: ${{ env.QEMU_ESP32_REF }}
+          path: qemu_esp32
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        id: qemu-cache
+        with:
+          path: ${{ runner.temp }}/qemu-dist
+          key: qemu-esp32-xtensa-${{ env.QEMU_ESP32_REF }}
+      - name: Install QEMU build/runtime packages from Ubuntu repositories
+        run: |
+          if [ -f /etc/apt/sources.list.d/ubuntu.sources ]; then
+            ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+          elif [ -f /etc/apt/sources.list ]; then
+            ubuntu_sources=/etc/apt/sources.list
+          else
+            echo "Could not locate the Ubuntu package source list"
+            exit 1
+          fi
+          sudo apt-get update \
+            -o "Dir::Etc::sourcelist=${ubuntu_sources}" \
+            -o "Dir::Etc::sourceparts=-" \
+            -o "APT::Get::List-Cleanup=0"
+          sudo apt-get install -y \
+            -o "Dir::Etc::sourcelist=${ubuntu_sources}" \
+            -o "Dir::Etc::sourceparts=-" \
+            ninja-build libglib2.0-dev libpixman-1-dev libgcrypt20-dev libslirp-dev flex bison
+      - name: Build qemu_esp32's patched QEMU
+        if: steps.qemu-cache.outputs.cache-hit != 'true'
+        run: |
+          qemu_esp32/patches/espressif-qemu/build.sh "$RUNNER_TEMP/esp-qemu"
+          mkdir -p "$RUNNER_TEMP/qemu-dist/bios"
+          cp "$RUNNER_TEMP/esp-qemu/build/qemu-system-xtensa" "$RUNNER_TEMP/qemu-dist/"
+          cp "$RUNNER_TEMP"/esp-qemu/pc-bios/esp32* "$RUNNER_TEMP/qemu-dist/bios/"
+      - uses: actions/download-artifact@v4
+        with:
+          name: mars5-firmware
+          path: ${{ runner.temp }}/mars5
+      - name: Boot and check the non-actuating firmware (emulated DevKitC, 8 MB)
+        env:
+          QEMU_XTENSA: ${{ runner.temp }}/qemu-dist/qemu-system-xtensa
+          QEMU_BIOS: ${{ runner.temp }}/qemu-dist/bios
+        run: |
+          python scripts/qemu_firmware_smoke.py run --qemu-esp32 qemu_esp32 \
+            --flash "$RUNNER_TEMP/mars5/mars5-flash.bin" --board esp32s3-devkitc \
+            --workdir "$RUNNER_TEMP/smoke"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mars5-qemu-smoke
+          path: |
+            ${{ runner.temp }}/smoke/*.log
+            ${{ runner.temp }}/smoke/*.vcd
+            ${{ runner.temp }}/smoke/*.json
+            ${{ runner.temp }}/smoke/*.txt
+          retention-days: 14

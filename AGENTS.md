@@ -127,7 +127,9 @@ Never promote a claim without new evidence. A generated STL is not a fit test. A
 
 ### Firmware and electrical controls
 
-- The current PlatformIO target `esp32-s3-devkitc-1` is a provisional generic ESP32-S3 compile target, not a confirmed board profile for the exact SuperMini revision.
+- The current PlatformIO target `esp32-s3-devkitc-1` is a provisional generic ESP32-S3 compile target, not a confirmed board profile for the exact SuperMini revision. Its image declares 8 MB flash and aborts at boot on qemu_esp32's 4 MB `esp32s3-supermini` (ESP32-S3FH4R2) model. Confirm the module's flash size and use a matching board/partition profile before flashing any SuperMini.
+- Keep the PlatformIO platform and libraries pinned (`espressif32 @ 9.0.0`, `AccelStepper @ 1.64.0`). Change a pin deliberately and record the reason and the resolved core/toolchain versions.
+- Firmware drives the driver EN line safe only once `setup()` runs. Actuator lines need hardware pulls that hold them safe through reset, ROM and bootloader.
 - Keep `MARS5_ENABLE_ACTUATORS=0`; the compile-time assertion is intentional. Do not enable pump, vacuum, servo, Wi-Fi, HTTP, or printer control in ordinary CI.
 - Before any actuator implementation, identify the exact board and driver schematic, verify GPIO assignments and boot states, fuse and power rails, USB VBUS isolation, motor current/Rsense and thermal margin, and add a physical normally-closed E-stop that removes actuator power.
 - The archived firmware has an open fallback AP and unauthenticated actuator routes. It is retained only as historical source and must not be flashed.
@@ -162,5 +164,6 @@ Never promote a claim without new evidence. A generated STL is not a fit test. A
 - Run Python compileall and pytest for script changes; add deterministic tests for bounds, polarity, orientation, path handling and mocked protocol failure cases.
 - Run `python scripts/validate_cad.py` for CAD changes; inspect component count/mesh properties separately when required.
 - Run `pio run -d firmware/platformio` for firmware changes; this is compile evidence only. Use qemu_esp32 only where the model covers the tested SoC/peripheral behavior.
+- Emulate firmware with `scripts/qemu_firmware_smoke.py`: `merge --metadata <pio project metadata --json-output> -o flash.bin`, then `run --qemu-esp32 <checkout> --flash flash.bin --workdir <dir>` with `QEMU_XTENSA`/`QEMU_BIOS` set. CI job `firmware-qemu` does this at the pinned `QEMU_ESP32_REF`. Stop QEMU with SIGTERM, not SIGKILL, or the logic-analyzer VCD is lost. Emulated pad levels are logical (a floating pin reads 0), and times are emulated, not wall-clock, unless calibrated with `-icount`. Results are SIMULATED evidence only.
 - Keep UVtools conversion and physical resin tests outside CI until reproducible fixtures and safe isolation exist.
 - Update progress, refinement plan and verification matrix with exact commands, logs, CI links, blockers, evidence level and next safe tasks.

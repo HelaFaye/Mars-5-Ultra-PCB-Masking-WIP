@@ -56,7 +56,9 @@ Before energizing any controller or actuator, specify and verify:
 - capacitor voltage/ripple/current rating and placement at VMOT;
 - physical, normally-closed emergency stop that removes actuator energy;
 - USB VBUS / external 5 V power muxing or isolation verified against the actual SuperMini schematic;
-- sensor pull-ups, signal conditioning, cable routing and failure behavior.
+- sensor pull-ups, signal conditioning, cable routing and failure behavior;
+- a hardware pull holding the stepper driver's EN input **disabled** from power-on. The firmware drives EN (GPIO10) high only once `setup()` runs. qemu_esp32 shows the pin undriven through ROM, bootloader and core start-up (2026-12-15, SIMULATED). Confirm the breakout's own EN resistor from its schematic;
+- the module's flash size. The current build declares 8 MB and aborts at boot on a 4 MB ESP32-S3FH4R2 SuperMini in emulation.
 
 A series diode on the external buck output does not by itself prove that the USB port cannot back-feed the board's 5 V rail. Confirm the board power topology and test it with current-limited supplies before connecting USB and external power simultaneously.
 

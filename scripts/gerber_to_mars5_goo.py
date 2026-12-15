@@ -19,6 +19,10 @@ VALID_EXTENSIONS = {".gbr", ".gko", ".gtl", ".gto", ".gts", ".gbl", ".gbo", ".gb
 OUTLINE_SUFFIXES = ("edge_cuts", "edge-cuts", "edge.cuts", "outline", "profile")
 DRILL_EXTENSIONS = {".drl", ".xln"}
 ANCHORS = ("TopLeft", "MiddleCenter", "None")
+# Protel/Altium layer extensions with a fixed board side. They identify the side even
+# when a file carries no Gerber X2 FileFunction attribute.
+TOP_SIDE_EXTENSIONS = {".gtl", ".gto", ".gts"}
+BOTTOM_SIDE_EXTENSIONS = {".gbl", ".gbo", ".gbs"}
 
 
 def is_board_outline(path: Path) -> bool:
@@ -143,14 +147,24 @@ def expand_gbrjob_inputs(
     return expanded
 
 def gerber_x2_attribute(path: Path, attribute: str) -> str | None:
-    """Read one Gerber X2 TF attribute from the header, if present."""
+    """Read one Gerber X2 TF attribute from the header, if present.
+
+    Accepts both the X2 extended-command form (``%TF.FileFunction,...*%``) and the
+    X1-compatible comment form the Gerber specification defines for the same
+    attributes (``G04 #@! TF.FileFunction,...*``), which KiCad writes when its
+    extended X2 option is off. Missing either form would silently skip the
+    side and polarity guards below.
+    """
     prefix = f"%TF.{attribute},"
+    comment_prefix = f"G04 #@! TF.{attribute},"
     try:
         with path.open("r", encoding="ascii", errors="replace") as stream:
             for line in stream:
                 line = line.strip()
                 if line.startswith(prefix) and line.endswith("*%"):
                     return line[len(prefix):-2].strip()
+                if line.startswith(comment_prefix) and line.endswith("*"):
+                    return line[len(comment_prefix):-1].strip()
                 if line.startswith("%ADD"):
                     break
     except OSError as exc:
@@ -226,6 +240,11 @@ def validate_inputs(seed: Path, gerber_files: list[Path], output: Path, anchor: 
     if "bot" in selected_side_tokens:
         observed_sides.add("bottom")
     for item in gerber_artwork:
+        suffix = item.suffix.lower()
+        if suffix in TOP_SIDE_EXTENSIONS:
+            observed_sides.add("top")
+        if suffix in BOTTOM_SIDE_EXTENSIONS:
+            observed_sides.add("bottom")
         function = gerber_file_function(item)
         if function:
             function_parts = {part.strip().casefold() for part in function.split(",")}
