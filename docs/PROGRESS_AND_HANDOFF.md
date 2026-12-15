@@ -58,22 +58,28 @@ Not changed (recorded instead): exposure polarity, mirroring, datums, image orig
 
 ### After-change local results
 
-`python -m compileall -q scripts tests`: pass. `python -m pytest -q`: **112 passed**. CAD and constraint outputs unchanged (no CAD edits). The hosted CI result for this branch is recorded in the follow-up entry or commit, once observed.
+`python -m compileall -q scripts tests`: pass. `python -m pytest -q`: **112 passed**. CAD and constraint outputs unchanged (no CAD edits).
+
+**Hosted CI on audit commit `a2edc384f6489cf2f026087bb38354cea96f4412`:** [run 49455621303](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49455621303) passed all **four** jobs.
+- Python: 112 passed.
+- OpenSCAD export validation: passed.
+- PlatformIO: `Espressif 32 (9.0.0)`, RAM 22,864 B, flash 305,265 B. The merged 8 MB image held bootloader 20,096 B at 0x0, partitions 3,072 B at 0x8000, boot_app0 8,192 B at 0xe000 and the app 311,168 B at 0x10000.
+- **`firmware-qemu`**: QEMU was built cold at qemu_esp32 `28de0a4`. The **registry-built** image passed all 10 checks on `esp32s3-devkitc` (EN first high at 249,184,597 ns emulated time, without `-icount`; no edges on STEP/DIR/vacuum). This closes the "registry-built image not yet emulated" gap below for the DevKitC model only.
+
+qemu_esp32 PR #5 hosted CI on its head: "Espressif QEMU patches" (new `test_boards.py` plus qtests) **success**, run 49454499063. "Firmware in QEMU" (gbagate, meshcore-bare, t-deck, t-display-s3, wifi-start, all through the changed `boot()`) **success**, run 49454499070.
 
 ### Remaining unverified / blocked
 
 - The exact ESP32-S3 SuperMini revision and its flash size remain unknown. This decides whether the target must change to a 4 MB profile (see the plan).
 - The EN pull resistor on the TMC2209 breakout, and the boot-time state of every actuator line, remain unverified on hardware. The emulator does not model them.
-- The registry-built image (platform 9.0.0) has not yet run in the emulator; the first `firmware-qemu` CI run will show it.
 - Everything recorded earlier stays open: the GOO seed/UVtools runtime, printer measurements, adapter A, process chemistry and all physical qualification.
 
 ### Ordered next steps
 
-1. Check the first `firmware-qemu` CI run on this branch and record its run link and logs.
-2. Identify the exact SuperMini (module marking, e.g. ESP32-S3FH4R2) and decide the PlatformIO board/flash/partition profile. Prove it with the qemu_esp32 `esp32s3-supermini` model before any hardware flash.
-3. Specify a hardware pull on the driver EN line (disabled by default) from the exact breakout schematic.
-4. Track qemu_esp32 PR #5. After it merges, bump `QEMU_ESP32_REF` and drop the local padding and SIGTERM workaround only if that is still useful.
-5. Continue the existing GOO-seed and metrology workstreams unchanged.
+1. Identify the exact SuperMini (module marking, e.g. ESP32-S3FH4R2) and decide the PlatformIO board/flash/partition profile. Prove it with the qemu_esp32 `esp32s3-supermini` model before any hardware flash.
+2. Specify a hardware pull on the driver EN line (disabled by default) from the exact breakout schematic.
+3. Track qemu_esp32 PR #5. After it merges, bump `QEMU_ESP32_REF` and drop the local padding and SIGTERM workaround only if that is still useful.
+4. Continue the existing GOO-seed and metrology workstreams unchanged.
 
 ## Merge completion — 2026-12-12
 
