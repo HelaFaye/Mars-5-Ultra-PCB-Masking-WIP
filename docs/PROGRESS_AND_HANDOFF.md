@@ -18,7 +18,9 @@ Arduino's 4 MB `default.csv` partition table is nvs 0x9000/0x5000, otadata 0xe00
 
 **CI and tests.** The `firmware-qemu` job now boots `esp32s3-supermini`, which is also the script's default board. New test `test_firmware_profile_is_4mb_and_ci_boots_the_supermini_model` pins the profile and the CI board. Local suite: 113 passed.
 
-**Still unverified.** The physical board is not confirmed to be a 4 MB part, so check the module marking before any flash. PSRAM is unused and untested. The hosted CI result for this commit is recorded below once observed. Nothing was flashed to hardware.
+**Still unverified.** The physical board is not confirmed to be a 4 MB part, so check the module marking before any flash. PSRAM is unused and untested. Nothing was flashed to hardware.
+
+**Hosted CI on `31c06f7d0c6c6b0ab1a8b9ff7fef4d93b910f805`:** [run 49601025125](https://github.com/HelaFaye/Mars-5-Ultra-PCB-Masking-WIP/actions/runs/49601025125) passed all four jobs. The registry platform 9.0.0 honored the overrides: `HARDWARE: ESP32S3 240MHz, 320KB RAM, 4MB Flash`, RAM 22,864 B, app 305,265 of 1,310,720 B (23.3%). The merged image is 4 MB. `firmware-qemu` passed all 10 checks on **`esp32s3-supermini`** at qemu_esp32 `f00974f`. Python: 113 passed. `main` was then fast-forwarded from `1e462ad` to `31c06f7`.
 
 ## Full project audit and first qemu_esp32 firmware emulation — 2026-12-15
 
