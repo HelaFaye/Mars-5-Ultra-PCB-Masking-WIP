@@ -148,13 +148,13 @@ jobs:
         with:
           name: mars5-firmware
           path: ${{ runner.temp }}/mars5
-      - name: Boot and check the non-actuating firmware (emulated DevKitC, 8 MB)
+      - name: Boot and check the non-actuating firmware (emulated 4 MB SuperMini)
         env:
           QEMU_XTENSA: ${{ runner.temp }}/qemu-dist/qemu-system-xtensa
           QEMU_BIOS: ${{ runner.temp }}/qemu-dist/bios
         run: |
           python scripts/qemu_firmware_smoke.py run --qemu-esp32 qemu_esp32 \
-            --flash "$RUNNER_TEMP/mars5/mars5-flash.bin" --board esp32s3-devkitc \
+            --flash "$RUNNER_TEMP/mars5/mars5-flash.bin" --board esp32s3-supermini \
             --workdir "$RUNNER_TEMP/smoke"
       - uses: actions/upload-artifact@v4
         if: always()

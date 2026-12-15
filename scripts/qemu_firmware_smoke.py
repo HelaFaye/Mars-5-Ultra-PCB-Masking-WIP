@@ -260,8 +260,9 @@ def main(argv: list[str] | None = None) -> int:
     run = sub.add_parser("run", help="boot a merged image in qemu_esp32 and check it")
     run.add_argument("--qemu-esp32", required=True, help="qemu_esp32 checkout (for firmware/boards.py)")
     run.add_argument("--flash", required=True, help="merged full-chip image")
-    run.add_argument("--board", default="esp32s3-devkitc",
-                     help="qemu_esp32 board; esp32s3-supermini models a 4 MB ESP32-S3FH4R2")
+    run.add_argument("--board", default="esp32s3-supermini",
+                     help="qemu_esp32 board (default: the 4 MB ESP32-S3FH4R2 SuperMini model, "
+                          "matching the firmware's flash profile)")
     run.add_argument("--workdir", required=True)
     run.add_argument("--boot-timeout", type=float, default=60.0)
     run.add_argument("--run-seconds", type=float, default=3.0)

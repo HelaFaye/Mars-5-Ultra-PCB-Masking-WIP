@@ -215,3 +215,17 @@ def test_serial_failures_fail(log):
 
 def test_qemu_exit_during_window_fails():
     assert not module.evaluate(GOOD_LOG, module.parse_vcd(CAPTURED_VCD), alive=False)["pass"]
+
+
+def test_firmware_profile_is_4mb_and_ci_boots_the_supermini_model():
+    # 2026-12-15: the 8 MB DevKitC-1-N8 default aborted at boot on a 4 MB SuperMini.
+    ini = (ROOT / "firmware" / "platformio" / "platformio.ini").read_text()
+    settings = dict(
+        (key.strip(), value.strip())
+        for key, value in re.findall(r"^([\w.]+)\s*=\s*(.+)$", ini, re.M)
+    )
+    assert settings["board_upload.flash_size"] == "4MB"
+    assert int(settings["board_upload.maximum_size"]) == 4 * MB
+    assert settings["board_build.partitions"] == "default.csv"
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text()
+    assert "--board esp32s3-supermini" in workflow

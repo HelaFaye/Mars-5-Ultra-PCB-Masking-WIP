@@ -127,7 +127,7 @@ Never promote a claim without new evidence. A generated STL is not a fit test. A
 
 ### Firmware and electrical controls
 
-- The current PlatformIO target `esp32-s3-devkitc-1` is a provisional generic ESP32-S3 compile target, not a confirmed board profile for the exact SuperMini revision. Its image declares 8 MB flash and aborts at boot on qemu_esp32's 4 MB `esp32s3-supermini` (ESP32-S3FH4R2) model. Confirm the module's flash size and use a matching board/partition profile before flashing any SuperMini.
+- The current PlatformIO target `esp32-s3-devkitc-1` is a provisional generic ESP32-S3 compile target, not a confirmed board profile for the exact SuperMini revision. It overrides the flash geometry to 4 MB (`board_upload.flash_size = 4MB`, `board_build.partitions = default.csv`) so the image boots on qemu_esp32's 4 MB `esp32s3-supermini` (ESP32-S3FH4R2) model. The 8 MB default aborted there at boot. PSRAM is not enabled. Confirm the physical module is a 4 MB part before flashing, and keep CI booting the `esp32s3-supermini` model.
 - Keep the PlatformIO platform and libraries pinned (`espressif32 @ 9.0.0`, `AccelStepper @ 1.64.0`). Change a pin deliberately and record the reason and the resolved core/toolchain versions.
 - Firmware drives the driver EN line safe only once `setup()` runs. Actuator lines need hardware pulls that hold them safe through reset, ROM and bootloader.
 - Keep `MARS5_ENABLE_ACTUATORS=0`; the compile-time assertion is intentional. Do not enable pump, vacuum, servo, Wi-Fi, HTTP, or printer control in ordinary CI.

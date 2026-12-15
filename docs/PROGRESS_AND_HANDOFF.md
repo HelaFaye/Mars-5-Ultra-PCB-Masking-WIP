@@ -1,5 +1,25 @@
 # Progress and Handoff
 
+## Firmware switched to a 4 MB SuperMini flash profile — 2026-12-15
+
+**Requested by the project owner** after the audit showed that the 8 MB `esp32-s3-devkitc-1` image aborts at boot on qemu_esp32's 4 MB ESP32-S3FH4R2 SuperMini model. Branch `ccr-42773056-olmqr7`, starting from `1e462ad` (`main` was at the same commit).
+
+**Change.** Platform `espressif32 @ 9.0.0` has no SuperMini board definition. `lolin_s3_mini` uses the same module, but it would also enable PSRAM (`BOARD_HAS_PSRAM`) and switch the Arduino pin variant, so it was not used. Instead the generic `esp32-s3-devkitc-1` definition (variant `esp32s3`, QIO flash, same flags) is kept, with only its flash geometry overridden:
+- `board_upload.flash_size = 4MB`
+- `board_upload.maximum_size = 4194304`
+- `board_build.partitions = default.csv`
+
+Arduino's 4 MB `default.csv` partition table is nvs 0x9000/0x5000, otadata 0xe000/0x2000, app0 0x10000/0x140000, app1 0x150000/0x140000, spiffs 0x290000/0x160000 and coredump 0x3f0000/0x10000. NVS and app0 keep their former offsets. PSRAM remains disabled. Pins, flags, the actuator gate and all safety behavior are unchanged.
+
+**Local evidence (SIMULATED).** The scratch reproduction (pioarduino `61.04.00`, same Arduino core 4.0.0 and toolchain as CI; see the audit entry) built with the same overrides:
+- `HARDWARE: ... 4MB Flash`; RAM 23,056 B; app 316,813 of 1,310,720 B (24.2%).
+- Bootloader header byte 3 = `0x2f` (4 MB). The partition table decoded as above.
+- `qemu_firmware_smoke.py merge` produced a 4 MB image. `run` on qemu_esp32 **`f00974f`** passed all 10 checks on **`esp32s3-supermini`**, which previously aborted with `Detected size(4096k) smaller than ... (8192k)`, and also on `esp32s3-devkitc`.
+
+**CI and tests.** The `firmware-qemu` job now boots `esp32s3-supermini`, which is also the script's default board. New test `test_firmware_profile_is_4mb_and_ci_boots_the_supermini_model` pins the profile and the CI board. Local suite: 113 passed.
+
+**Still unverified.** The physical board is not confirmed to be a 4 MB part, so check the module marking before any flash. PSRAM is unused and untested. The hosted CI result for this commit is recorded below once observed. Nothing was flashed to hardware.
+
 ## Full project audit and first qemu_esp32 firmware emulation — 2026-12-15
 
 **Branch:** `ccr-42773056-olmqr7`, started from `main` at `2f313ce31a78406c4f0366b88882304b221d0e5b` (clean tree; `origin/ccr-42773056-olmqr7` was at the same commit). This session used a real local clone and working tree, unlike the earlier API-only sessions.
