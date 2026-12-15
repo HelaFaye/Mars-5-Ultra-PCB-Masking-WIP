@@ -68,6 +68,14 @@ Not changed (recorded instead): exposure polarity, mirroring, datums, image orig
 
 qemu_esp32 PR #5 hosted CI on its head: "Espressif QEMU patches" (new `test_boards.py` plus qtests) **success**, run 49454499063. "Firmware in QEMU" (gbagate, meshcore-bare, t-deck, t-display-s3, wifi-start, all through the changed `boot()`) **success**, run 49454499070.
 
+### qemu_esp32 PR #5 merged; emulator pin bumped — 2026-12-15
+
+qemu_esp32 `master` had moved to `bf9832e` (patches 0036–0043, `la-drive`, propagation models), so PR #5 conflicted. Merge commit `1770270` on the PR branch kept both sides:
+- `espressif-qemu.yml`: master's `la/**` trigger and logic-analyzer tests plus the PR's `firmware/boards.py`/`firmware/test_boards.py` trigger and tests.
+- `la/README.md`: both notes.
+
+`boards.py` merged cleanly. Master's new `firmware/gpio-validate` boots `esp32s3-supermini` with a 4 MB image (`CONFIG_ESPTOOLPY_FLASHSIZE_4MB`), which matches the PR's 4 MB `BOARD_FLASH` entry. Locally, `radio/ faults/ kicad/ la/ firmware/test_boards.py` gave 89 passed, 2 skipped. Hosted CI on `1770270` passed all four workflows: Espressif QEMU patches (runs 49458034591 and 49458038855), Firmware in QEMU (49458034595) and Legacy ESP-IDF 4.1 examples (49458034598). PR #5 was merged into qemu_esp32 `master` as **`f00974f8dd68f6b539d19b640d5b5f03a7878a59`**, and this repository's `firmware-qemu` job now pins that ref.
+
 ### Remaining unverified / blocked
 
 - The exact ESP32-S3 SuperMini revision and its flash size remain unknown. This decides whether the target must change to a 4 MB profile (see the plan).
@@ -78,7 +86,7 @@ qemu_esp32 PR #5 hosted CI on its head: "Espressif QEMU patches" (new `test_boar
 
 1. Identify the exact SuperMini (module marking, e.g. ESP32-S3FH4R2) and decide the PlatformIO board/flash/partition profile. Prove it with the qemu_esp32 `esp32s3-supermini` model before any hardware flash.
 2. Specify a hardware pull on the driver EN line (disabled by default) from the exact breakout schematic.
-3. Track qemu_esp32 PR #5. After it merges, bump `QEMU_ESP32_REF` and drop the local padding and SIGTERM workaround only if that is still useful.
+3. Done 2026-12-15: qemu_esp32 PR #5 merged and `QEMU_ESP32_REF` bumped (see below). The smoke script still pads the image and sends SIGTERM itself. That is harmless with the fix and keeps the script usable on older qemu_esp32 checkouts.
 4. Continue the existing GOO-seed and metrology workstreams unchanged.
 
 ## Merge completion — 2026-12-12
