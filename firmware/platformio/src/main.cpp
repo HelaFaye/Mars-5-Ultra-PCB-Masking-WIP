@@ -6,6 +6,7 @@
 // fault behavior have been reviewed and bench-qualified.
 
 #include <Arduino.h>
+#include <driver/gpio.h>
 #include <Preferences.h>
 #include <AccelStepper.h>
 #include <math.h>
@@ -96,6 +97,15 @@ void loadCalibration() {
 
 void forceSafeOutputs() {
   // EN is active-low on the assumed driver wiring: HIGH disables the driver.
+  // Latch the safe level BEFORE pinMode() enables the output driver. The output
+  // latch resets to 0, and Arduino's digitalWrite() is ignored until pinMode()
+  // has registered the pin, so pinMode-then-digitalWrite drove EN low (driver
+  // enabled) between the two calls. qemu_esp32 with the board EN pull-up
+  // modelled showed a ~1 ms low pulse at boot (2026-12-15, emulated time).
+  // gpio_set_level() writes the latch regardless of direction, and pinMode()'s
+  // gpio_config() leaves it unchanged.
+  gpio_set_level(static_cast<gpio_num_t>(pins::enable), 1);
+  gpio_set_level(static_cast<gpio_num_t>(pins::vacuumOutput), 0);
   pinMode(pins::enable, OUTPUT);
   digitalWrite(pins::enable, HIGH);
   pinMode(pins::vacuumOutput, OUTPUT);

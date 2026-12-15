@@ -1,5 +1,24 @@
 # Progress and Handoff
 
+## Driver EN pull-up specified and modelled; EN boot glitch fixed — 2026-12-15
+
+**Requested by the project owner:** "add the hardware pull-up on the driver EN line". Branch `ccr-42773056-olmqr7` from `eeb51c1` (`main` was at the same commit). The repository holds no schematic or PCB, so the pull-up is **specified** in the wiring record and **modelled** in emulation. Nothing was built or bench-tested.
+
+**Specification** (`docs/BOM_and_Wiring.md` §3.1): R_EN, a 10 kΩ pull-up from driver EN to the 3.3 V rail that supplies the driver's VIO, placed at the breakout. The value and placement are DESIGN CHOICES. EN polarity (high = disabled) remains an ASSUMPTION until checked against the exact datasheet revision and breakout schematic. The pre-build checks are listed: breakout EN resistor or jumper and the divider against V_IH, VIO back-feed, and a bench measurement with VM disconnected.
+
+**Emulation found a firmware defect.** `scripts/qemu_firmware_smoke.py run` gained `--en-pull up|none` (default `up`). It models R_EN as a qemu_esp32 board pull (`-device esp32s3.pin-link,pin=10,pull=up`) and adds the check "EN high from power-on": EN at its level after all 0 ns events must be 1, with no low afterwards. Results on qemu_esp32 `f00974f`, `esp32s3-supermini`, 4 MB image:
+
+| Firmware | `--en-pull up` | `--en-pull none` |
+|---|---|---|
+| Before fix (`eeb51c1`) | **FAIL**: EN driven low at ≈437.16 ms for ≈0.94 ms (another run: ≈367.26 ms for ≈1.08 ms) | PASS |
+| After fix | **PASS**: EN high from 0 ns, never low | PASS |
+
+Cause: `forceSafeOutputs()` called `pinMode(EN, OUTPUT)` before `digitalWrite(EN, HIGH)`. The GPIO output latch resets to 0, so the pin drove low (driver enabled) between the calls. In Arduino core 4.0.0, `__digitalWrite()` is ignored until `pinMode()` has registered the pin with the peripheral manager (it logs "IO … is not set as GPIO"), so reordering those two calls cannot fix it. Fix: `gpio_set_level()` (ESP-IDF; writes the latch whatever the direction) sets EN = 1 and vacuum = 0 before `pinMode(OUTPUT)`; `pinMode()`'s `gpio_config()` leaves the latch unchanged. Without a pull-up the pin already read 0, so the glitch was invisible to the earlier check. Emulated durations are not wall-clock; on hardware the window is set by the core's real `pinMode()` path.
+
+**Tests:** five new tests in `tests/test_qemu_firmware_smoke.py` use the two real captures as fixtures (the old one fails the power-on check at 437,163,055 ns, the fixed one passes). They also cover the pull-up check needing the level at 0 ns, the firmware's latch-before-`pinMode` source order (fails against the old `main.cpp`), and CI keeping the pull-up model. Local: compileall pass, pytest **118 passed**. Scratch build (pioarduino reproduction): RAM 23,056 B, app 316,829 of 1,310,720 B.
+
+**Remaining:** build and bench-verify R_EN as specified; pulls for STEP and the vacuum MOSFET gate; boot strapping review. The hosted CI result for this change is recorded below once observed.
+
 ## Firmware switched to a 4 MB SuperMini flash profile — 2026-12-15
 
 **Requested by the project owner** after the audit showed that the 8 MB `esp32-s3-devkitc-1` image aborts at boot on qemu_esp32's 4 MB ESP32-S3FH4R2 SuperMini model. Branch `ccr-42773056-olmqr7`, starting from `1e462ad` (`main` was at the same commit).

@@ -229,3 +229,80 @@ def test_firmware_profile_is_4mb_and_ci_boots_the_supermini_model():
     assert settings["board_build.partitions"] == "default.csv"
     workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text()
     assert "--board esp32s3-supermini" in workflow
+
+
+# Logic-analyzer captures with the board EN pull-up modelled (qemu_esp32 f00974f,
+# esp32s3-supermini, 2026-12-15). The pull applies at 0 ns, just after the analyzer
+# opens. The former forceSafeOutputs() (pinMode before digitalWrite) drove EN low for
+# ~0.94 ms; the fixed one latches EN high first and never drives it low.
+_HEADER = CAPTURED_VCD.split("#427917985")[0].rsplit("$dumpvars", 1)[0]
+_DUMP = "$dumpvars\n" + "".join(f"0{c}\n" for c in "\"#$%&'()*+") + "$end\n"
+PULLUP_OLD_FIRMWARE_VCD = _HEADER + _DUMP + """1+
+#437163055
+0+
+#438106149
+1+
+#505473414
+1%
+#505660260
+1&
+#505742679
+1'
+#505783121
+1(
+#505818491
+1*
+#3557079905
+"""
+PULLUP_FIXED_FIRMWARE_VCD = _HEADER + _DUMP + """1+
+#469032865
+1%
+#469217451
+1&
+#469274703
+1'
+#469318449
+1(
+#469386570
+1*
+#3560398896
+"""
+
+
+def test_pullup_capture_of_fixed_firmware_passes_power_on_check():
+    report = module.evaluate(GOOD_LOG, module.parse_vcd(PULLUP_FIXED_FIRMWARE_VCD), alive=True, en_pullup=True)
+    assert report["pass"], report["checks"]
+    assert report["en_pullup_modelled"] is True
+    names = [c["check"] for c in report["checks"]]
+    assert "GPIO10 (driver EN) high from power-on with the board pull-up" in names
+
+
+def test_pullup_capture_of_former_firmware_shows_the_enable_glitch():
+    report = module.evaluate(GOOD_LOG, module.parse_vcd(PULLUP_OLD_FIRMWARE_VCD), alive=True, en_pullup=True)
+    assert not report["pass"]
+    power_on = [c for c in report["checks"] if "board pull-up" in c["check"]][0]
+    assert not power_on["pass"]
+    assert "first at 437163055 ns" in power_on["detail"]
+
+
+def test_power_on_check_needs_the_pullup_level_at_zero():
+    # Without a board pull EN reads 0 until firmware drives it: the stricter check fails,
+    # while the firmware-only check (en_pullup=False) still passes.
+    wires = module.parse_vcd(CAPTURED_VCD)
+    assert module.evaluate(GOOD_LOG, wires, alive=True)["pass"]
+    assert not module.evaluate(GOOD_LOG, wires, alive=True, en_pullup=True)["pass"]
+
+
+def test_firmware_latches_enable_high_before_enabling_the_output():
+    source = (ROOT / "firmware" / "platformio" / "src" / "main.cpp").read_text()
+    body = source[source.index("void forceSafeOutputs() {"):]
+    body = body[:body.index("\n}\n")]
+    latch = body.index("gpio_set_level(static_cast<gpio_num_t>(pins::enable), 1)")
+    assert latch < body.index("pinMode(pins::enable, OUTPUT)")
+
+
+def test_ci_models_the_board_enable_pullup():
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text()
+    assert "--en-pull none" not in workflow
+    script = SCRIPT.read_text()
+    assert 'default="up"' in script and "esp32s3.pin-link,pin={PIN_ENABLE},pull=up" in script

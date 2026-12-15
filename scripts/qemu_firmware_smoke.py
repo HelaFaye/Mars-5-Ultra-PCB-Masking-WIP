@@ -155,8 +155,13 @@ def ever_high(wire: dict) -> bool:
     return wire["initial"] == "1" or any(level == "1" for _, level in wire["edges"])
 
 
-def evaluate(log: str, wires: dict[str, dict], alive: bool) -> dict:
-    """Check the run against the canonical firmware's non-actuating contract."""
+def evaluate(log: str, wires: dict[str, dict], alive: bool, en_pullup: bool = False) -> dict:
+    """Check the run against the canonical firmware's non-actuating contract.
+
+    en_pullup: the run modelled the board pull-up on driver EN (GPIO10). EN must then be
+    high from the first recorded instant (power-on) and never low. Without it, EN only
+    has to be driven high by the firmware and stay high.
+    """
     checks: list[dict] = []
 
     def check(name: str, ok: bool, detail: str) -> None:
@@ -187,9 +192,23 @@ def evaluate(log: str, wires: dict[str, dict], alive: bool) -> dict:
               final_level(w) == "1" and not falls_after_high,
               f"first driven high at {rises[0] if rises else None} ns virtual; "
               f"falls after high={len(falls_after_high)}")
+        if en_pullup:
+            # The analyzer opens when the GPIO block is realized, a moment before the
+            # board pull-up's pin-link applies; both happen at 0 ns, before any CPU
+            # instruction. The power-on level is the level after every t=0 event.
+            at_power_on = w["initial"]
+            for t, level in w["edges"]:
+                if t <= 0:
+                    at_power_on = level
+            lows = [t for t, level in w["edges"] if t > 0 and level != "1"]
+            check(f"GPIO{PIN_ENABLE} (driver EN) high from power-on with the board pull-up",
+                  at_power_on == "1" and not lows,
+                  f"level at 0 ns={at_power_on}; low/unknown edges after 0 ns={len(lows)}"
+                  + (f" (first at {lows[0]} ns)" if lows else ""))
     return {
         "pass": all(item["pass"] for item in checks),
         "checks": checks,
+        "en_pullup_modelled": en_pullup,
         "en_first_high_ns": next((t for t, level in (w or {"edges": []})["edges"] if level == "1"), None),
         "evidence_level": "SIMULATED (qemu_esp32 ESP32-S3 model; logical pad levels, no electrical model)",
     }
@@ -217,10 +236,16 @@ def cmd_run(args: argparse.Namespace) -> int:
     workdir = Path(args.workdir).resolve()
     workdir.mkdir(parents=True, exist_ok=True)
     vcd = workdir / "gpio.vcd"
+    extra = [
+        "-global", f"driver=esp32s3.gpio,property=la-file,value={vcd}",
+        "-global", f"driver=esp32s3.gpio,property=la-pins,value={LA_PINS_MASK:#x}",
+    ]
+    if args.en_pull == "up":
+        # The specified board resistor from driver EN to 3.3 V (docs/BOM_and_Wiring.md):
+        # qemu_esp32's pin-link with no device is a pull on the board. Logical only.
+        extra += ["-device", f"esp32s3.pin-link,pin={PIN_ENABLE},pull=up"]
     node = boot(args.board, str(Path(args.flash).resolve()), str(workdir), name="mars5",
-                no_reboot=True, extra=[
-                    "-global", f"driver=esp32s3.gpio,property=la-file,value={vcd}",
-                    "-global", f"driver=esp32s3.gpio,property=la-pins,value={LA_PINS_MASK:#x}"])
+                no_reboot=True, extra=extra)
     try:
         banner = node.wait_for(re.escape(BANNER_DONE), args.boot_timeout)
         if banner:
@@ -237,7 +262,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         node.stop()
     log = node.log()
     wires = parse_vcd(vcd.read_text()) if vcd.exists() else {}
-    report = evaluate(log, wires, alive)
+    report = evaluate(log, wires, alive, en_pullup=args.en_pull == "up")
     report.update({"board": args.board, "flash": str(args.flash), "qemu_esp32": str(args.qemu_esp32)})
     (workdir / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     for item in report["checks"]:
@@ -263,6 +288,9 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--board", default="esp32s3-supermini",
                      help="qemu_esp32 board (default: the 4 MB ESP32-S3FH4R2 SuperMini model, "
                           "matching the firmware's flash profile)")
+    run.add_argument("--en-pull", choices=("up", "none"), default="up",
+                     help="model the board pull-up on driver EN (GPIO10), as specified in "
+                          "docs/BOM_and_Wiring.md (default), or none for firmware-only drive")
     run.add_argument("--workdir", required=True)
     run.add_argument("--boot-timeout", type=float, default=60.0)
     run.add_argument("--run-seconds", type=float, default=3.0)

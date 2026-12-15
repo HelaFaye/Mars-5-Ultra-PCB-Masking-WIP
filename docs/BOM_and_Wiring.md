@@ -34,7 +34,7 @@ Current PlatformIO target `esp32-s3-devkitc-1` is a provisional generic ESP32-S3
 |---|---:|---|
 | Stepper STEP | 1 | Assumed assignment; actuator disabled |
 | Stepper DIR | 2 | Assumed assignment; actuator disabled |
-| Stepper EN | 10 | Assumed active LOW driver; output held HIGH by baseline |
+| Stepper EN | 10 | Assumed active LOW driver; output held HIGH by baseline; **board pull-up R_EN to 3.3 V specified** (section 3.1, not yet built) |
 | Small / medium / large / prime buttons | 4, 5, 6, 7 | Input-only placeholders; no actuator action |
 | Vacuum output | 8 | Held LOW by baseline |
 | Vacuum button | 9 | Input-only placeholder; no actuator action |
@@ -57,12 +57,31 @@ Before energizing any controller or actuator, specify and verify:
 - physical, normally-closed emergency stop that removes actuator energy;
 - USB VBUS / external 5 V power muxing or isolation verified against the actual SuperMini schematic;
 - sensor pull-ups, signal conditioning, cable routing and failure behavior;
-- a hardware pull holding the stepper driver's EN input **disabled** from power-on. The firmware drives EN (GPIO10) high only once `setup()` runs. qemu_esp32 shows the pin undriven through ROM, bootloader and core start-up (2026-12-15, SIMULATED). Confirm the breakout's own EN resistor from its schematic;
+- the stepper driver EN pull-up specified in section 3.1 (not yet built or bench-verified);
 - the module's flash size. Since 2026-12-15 the build targets a 4 MB part (Arduino `default.csv` partitions) and boots on the emulated ESP32-S3FH4R2 SuperMini. An 8 MB build aborts at boot on a 4 MB module. Confirm the physical module marking before flashing.
 
 A series diode on the external buck output does not by itself prove that the USB port cannot back-feed the board's 5 V rail. Confirm the board power topology and test it with current-limited supplies before connecting USB and external power simultaneously.
 
 A generic TMC2209 Vref value is not accepted. Calculate and verify motor current using the exact breakout's Rsense and the driver manufacturer's formula.
+
+## 3.1 Stepper driver EN pull-up — specified 2026-12-15, not built
+
+**Requirement.** The stepper driver must stay disabled from power-on until the firmware deliberately enables it. Firmware cannot cover reset, ROM, bootloader and core start-up, during which GPIO10 is not driven (qemu_esp32, SIMULATED). The EN input therefore needs a board resistor holding it at the disable level.
+
+| Item | Specification | Evidence state |
+|---|---|---|
+| R_EN | Pull-up from driver EN to the 3.3 V logic rail that also supplies the driver's logic input (VIO) and the ESP32-S3 | DESIGN CHOICE |
+| Value | 10 kΩ, 1 %, 0603 or through-hole | DESIGN CHOICE (common logic pull-up; not derived from a measured breakout) |
+| Polarity | EN high = driver disabled (active-low enable) | ASSUMPTION: consistent with the existing pin map; confirm against the exact driver datasheet revision and breakout schematic |
+| Placement | At the driver breakout's EN pin, so the line is held even with the controller unplugged | DESIGN CHOICE |
+| Firmware | `forceSafeOutputs()` latches EN high with `gpio_set_level()` **before** `pinMode(OUTPUT)`, so enabling the output never drives EN low | STATIC-VERIFIED (source order test); SIMULATED (below) |
+
+**Before building, verify:**
+1. The exact breakout's schematic. Some breakouts tie EN to ground through a resistor or a solder jumper. A hard jumper must be opened. With a resistor, R_EN and that resistor form a divider: confirm the resulting EN voltage exceeds the driver's V_IH at the actual VIO, from the datasheet (record its revision and page).
+2. The power path. Pull up to the rail that powers the driver's VIO. Pulling up to an ESP32 rail that is live while VIO is unpowered can back-feed VIO through the input's protection structure. Confirm this against the board power design (see the USB VBUS item above).
+3. On the bench, with motor power (VM) disconnected and a current-limited supply: measure EN at power-on, during the ESP32's reset/boot and with the controller unplugged. EN must stay at or above V_IH throughout. Record instrument, values and date before marking this BENCH-VERIFIED.
+
+**Emulation (SIMULATED, 2026-12-15).** `scripts/qemu_firmware_smoke.py run` models R_EN by default as a qemu_esp32 board pull (`esp32s3.pin-link,pin=10,pull=up`). It requires EN to be high at 0 ns and never low afterwards. With R_EN modelled, the former firmware drove EN low for about 0.94–1.08 ms of emulated time at boot (between `pinMode(OUTPUT)` and `digitalWrite(HIGH)`); the fixed firmware keeps EN high throughout. The model is logical only. It does not represent the resistor value, divider voltages, V_IH, rise times or back-feeding.
 
 ## 4. Mechanical / actuator constraints
 
